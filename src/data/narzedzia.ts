@@ -157,7 +157,7 @@ export const NARZEDZIA: Narzedzie[] = [
     nazwa: 'Kalkulator urlopu wypoczynkowego',
     krotko: 'Ile dni urlopu: 20 czy 26, ze szkołą i stażem z umów zlecenia od 2026 r., na niepełny etat i część roku.',
     kategoria: 'urlopy',
-    przepisy: ['kodeksPracy', 'zmianaStazu2025'],
+    przepisy: ['kodeksPracy', 'zmianaStazu2025', 'urlopowe'],
     sprawdzono: '2026-11-11',
   },
   {

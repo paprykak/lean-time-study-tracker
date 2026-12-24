@@ -72,9 +72,10 @@ describe('służba BHP: teksty wyniku', () => {
 
   it('250 i 251: komisja i przedstawiciel pracowników', () => {
     expect(opisSluzby(250, 'tak', 'magazyn').komisja).toBe('Nie jest obowiązkowa');
-    expect(opisSluzby(250, 'tak', 'magazyn').zagrozenie).not.toContain('komisję');
+    expect(opisSluzby(250, 'tak', 'magazyn').zagrozenie).not.toContain('z komisji BHP');
+    expect(opisSluzby(250, 'tak', 'magazyn').komisjaOpis).toContain('od 251');
     expect(opisSluzby(251, 'tak', 'magazyn').komisja).toBe('Musi być');
-    expect(opisSluzby(251, 'tak', 'magazyn').zagrozenie).toContain('komisję');
+    expect(opisSluzby(251, 'tak', 'magazyn').zagrozenie).toContain('z komisji BHP');
   });
 
   it('600, 601 i 1200: pełne etaty z odmianą', () => {
@@ -92,6 +93,19 @@ describe('służba BHP: teksty wyniku', () => {
     expect(opisSluzby(11, 'nie', 'hurt').kto).toContain('dopiero po szkoleniu');
     expect(opisSluzby(51, 'tak', 'hurt').kto).toContain('więcej niż 50');
     expect(opisSluzby(101, 'tak', 'hurt').kto).toContain('VII Ka 1053/17');
+  });
+
+  it('nieznana kategoria: tekst uwzględnia odpowiedź o szkoleniu', () => {
+    expect(opisSluzby(30, 'tak', 'nie-wiem').kto).toContain('Pracodawca ma szkolenie, więc może robić to sam, jeśli');
+    expect(opisSluzby(30, 'nie', 'nie-wiem').kto).toMatch(/dopiero po szkoleniu.*musi mieć kategorię ryzyka najwyżej 3/);
+    expect(opisSluzby(30, 'tak', 'hurt').kto).toContain('pozwala na to kategoria ryzyka tej działalności');
+  });
+
+  it('skrót dla czytnika ekranu podaje to, co zmieniają listy i próg 600', () => {
+    expect(opisSluzby(30, 'tak', 'hurt').glos).toContain('sam wykonuje zadania służby: tak');
+    expect(opisSluzby(30, 'tak', 'magazyn').glos).toContain('sam wykonuje zadania służby: nie');
+    expect(opisSluzby(600, 'tak', 'hurt').glos).toContain('część etatu');
+    expect(opisSluzby(601, 'tak', 'hurt').glos).toContain('1 osoba na pełny etat');
   });
 });
 
@@ -111,6 +125,7 @@ describe('liczba pracowników', () => {
     ['1.200', 'ulamek'],
     ['-5', 'nie-liczba'],
     ['sto', 'nie-liczba'],
+    ['12 5', 'nie-liczba'],
     ['500001', 'za-duzo'],
   ] as const)('„%s” → błąd %s', (t, b) => {
     expect(wczytajLiczbe(t)).toEqual({ blad: b });

@@ -43,7 +43,7 @@ export const GRUPY = {
   hurt: { nazwa: 'Handel hurtowy', pelna: 'Handel hurtowy, z wyłączeniem handlu pojazdami samochodowymi', kod: 'G-46', kategoria: 3 },
   detal: { nazwa: 'Handel detaliczny', pelna: 'Handel detaliczny, z wyłączeniem handlu detalicznego pojazdami samochodowymi', kod: 'G-47', kategoria: 3 },
   spozywcza: { nazwa: 'Produkcja żywności', pelna: 'Produkcja artykułów spożywczych', kod: 'C-10', kategoria: 4 },
-  drewno: { nazwa: 'Wyroby z drewna', pelna: 'Produkcja wyrobów z drewna oraz korka, z wyłączeniem mebli', kod: 'C-16', kategoria: 6 },
+  drewno: { nazwa: 'Wyroby z drewna', pelna: 'Produkcja wyrobów z drewna oraz korka, z wyłączeniem mebli; produkcja wyrobów ze słomy i materiałów używanych do wyplatania', kod: 'C-16', kategoria: 6 },
   guma: { nazwa: 'Guma i tworzywa', pelna: 'Produkcja wyrobów z gumy i tworzyw sztucznych', kod: 'C-22', kategoria: 5 },
   metal: { nazwa: 'Wyroby z metalu', pelna: 'Produkcja metalowych wyrobów gotowych, z wyłączeniem maszyn i urządzeń', kod: 'C-25', kategoria: 5 },
   elektryczne: { nazwa: 'Sprzęt elektryczny', pelna: 'Produkcja urządzeń elektrycznych', kod: 'C-27', kategoria: 4 },
@@ -67,15 +67,15 @@ export function doTrzeciej(d: Dzialalnosc): boolean | null {
 export type BladLiczby = 'pusta' | 'ulamek' | 'zero' | 'za-duzo' | 'nie-liczba';
 
 export const KOMUNIKATY_LICZBY: Record<BladLiczby, string> = {
-  pusta: 'Wpisz liczbę pracowników, na przykład 120.',
+  pusta: 'Wpisz liczbę pracowników, na przykład 130.',
   ulamek: 'Wpisz całą liczbę osób, bez kropki i przecinka, na przykład 1200. Przepis mówi o pracownikach, a nie o etatach.',
   zero: 'Liczba pracowników musi być większa od zera.',
   'za-duzo': 'Sprawdź liczbę pracowników: wpisz najwyżej 500 000.',
-  'nie-liczba': 'Wpisz liczbę pracowników cyframi, na przykład 120.',
+  'nie-liczba': 'Wpisz samą liczbę, bez minusa, liter i kropek, na przykład 130.',
 };
 
 export function wczytajLiczbe(tekst: string): { liczba: number } | { blad: BladLiczby } {
-  const t = tekst.replace(/[\s\u00a0\u202f]/g, '');
+  const t = tekst.trim().replace(/(\d)\s(?=\d{3}(?!\d))/g, '$1'); // spacja tylko jako separator tysięcy
   if (!t) return { blad: 'pusta' };
   if (/^\d+[.,]\d*$/.test(t)) return { blad: 'ulamek' };
   if (!/^\d+$/.test(t)) return { blad: 'nie-liczba' };
@@ -120,6 +120,8 @@ export interface OpisSluzby {
   zagrozenie: string;
   komisja: string;
   komisjaOpis: string;
+  /** Skrót zmian poza werdyktem dla czytnika ekranu (region aria-live). */
+  glos: string;
   uwagi: string[];
 }
 
@@ -134,9 +136,12 @@ function ktoDoStu(n: number, szkolenie: Szkolenie, d: Dzialalnosc): string {
     n <= PROG_SAM
       ? `przy najwyżej ${PROG_SAM} pracownikach kategoria ryzyka nie ma znaczenia`
       : `przy ${PROG_SAM + 1}–${PROG_SAM_RYZYKO} pracownikach grupa działalności musi mieć kategorię ryzyka najwyżej 3`;
+  const spelniony = n <= PROG_SAM ? warunek : `przy ${PROG_SAM + 1}–${PROG_SAM_RYZYKO} pracownikach pozwala na to kategoria ryzyka tej działalności, najwyżej 3`;
   const sam = mozeSam(n, szkolenie, d);
-  if (sam === 'tak') return `${podstawa} Pracodawca może też robić to sam, bo ma ukończone szkolenie, a ${warunek}.`;
-  if (sam === 'po-szkoleniu') return `${podstawa} Pracodawca może robić to sam dopiero po szkoleniu do zadań służby BHP; ${warunek}.`;
+  if (sam === 'tak') return `${podstawa} Pracodawca może też robić to sam, bo ma ukończone szkolenie, a ${spelniony}.`;
+  if (sam === 'po-szkoleniu') return `${podstawa} Pracodawca może robić to sam dopiero po szkoleniu do zadań służby BHP; ${spelniony}.`;
+  if (sam === 'zalezy' && szkolenie === 'tak') return `${podstawa} Pracodawca ma szkolenie, więc może robić to sam, jeśli grupa działalności firmy ma kategorię ryzyka najwyżej 3.`;
+  if (sam === 'zalezy' && szkolenie === 'nie') return `${podstawa} Pracodawca może robić to sam dopiero po szkoleniu do zadań służby BHP; ${warunek}.`;
   if (sam === 'zalezy') return `${podstawa} Pracodawca może robić to sam, jeśli ma ukończone szkolenie do zadań służby BHP; ${warunek}.`;
   return n > PROG_SAM_RYZYKO
     ? `${podstawa} Pracodawca nie może robić tego sam, bo zatrudnia więcej niż ${PROG_SAM_RYZYKO} pracowników.`
@@ -152,6 +157,7 @@ export function opisSluzby(n: number, szkolenie: Szkolenie, d: Dzialalnosc): Opi
     : `Obowiązek zaczyna się od ${PROG_KOMISJI + 1} pracowników (art. 237¹² § 1). Pracodawca i tak konsultuje sprawy BHP z pracownikami lub ich przedstawicielami (art. 237¹¹ᵃ § 1).`;
 
   if (!musiSluzbe(n)) {
+    const sam = { tak: 'tak', 'po-szkoleniu': 'dopiero po szkoleniu', zalezy: 'to zależy, opis niżej', nie: 'nie' }[mozeSam(n, szkolenie, d)];
     if (n === PROG_SLUZBY) uwagi.push('Przy dokładnie 100 pracownikach przepisy się różnią: Kodeks pracy wymaga służby od „więcej niż 100”, a § 1 ust. 3 rozporządzenia mówi „od 100 do 600”. Przyjmujemy próg z Kodeksu, bo ustawa stoi wyżej niż rozporządzenie.');
     uwagi.push('Inspektor pracy może nakazać utworzenie służby BHP także przy mniejszej liczbie pracowników, jeśli uzasadniają to stwierdzone zagrożenia zawodowe (art. 237¹¹ § 4).');
     return {
@@ -160,10 +166,11 @@ export function opisSluzby(n: number, szkolenie: Szkolenie, d: Dzialalnosc): Opi
       kto: ktoDoStu(n, szkolenie, d),
       wymiar: 'Przepis nie podaje liczby godzin. Czas pracy tej osoby ma zapewniać pełną realizację zadań służby BHP (§ 2 ust. 3 rozporządzenia).',
       kwalifikacje: 'Pracownik: zawód technika BHP albo studia z BHP (także podyplomowe). Specjalista spoza zakładu: takie studia i co najmniej rok stażu w służbie BHP albo co najmniej 5 lat pracy na stanowisku inspektora pracy w PIP (§ 4). Do tego szkolenie dla służby BHP (art. 237¹¹ § 2).',
-      podleglosc: 'Pracownik, któremu powierzono te zadania: bezpośrednio pracodawcy (§ 1 ust. 5 rozporządzenia; o nieaktualnym odesłaniu w tym przepisie piszemy niżej).',
+      podleglosc: 'Pracownik, któremu powierzono te zadania: bezpośrednio pracodawcy (§ 1 ust. 5 rozporządzenia; dlaczego tak przyjmujemy, piszemy w „Jak liczymy”).',
       zagrozenie: `${PRZELOZONY} Pracownik albo specjalista, który wykonuje zadania służby BHP, może od razu wstrzymać niebezpieczną maszynę (§ 3 pkt 5 i § 3a).`,
       komisja,
       komisjaOpis,
+      glos: `Komisja BHP: ${komisja}. Pracodawca sam wykonuje zadania służby: ${sam}.`,
       uwagi,
     };
   }
@@ -186,9 +193,10 @@ export function opisSluzby(n: number, szkolenie: Szkolenie, d: Dzialalnosc): Opi
     wymiar,
     kwalifikacje: 'Jedyna osoba w komórce: wymagania starszego inspektora. Osoba kierująca komórką wieloosobową: wymagania specjalisty (§ 4 ust. 3 rozporządzenia, tabela niżej). Każda osoba w służbie: szkolenie dla służby BHP (art. 237¹¹ § 2).',
     podleglosc: 'Bezpośrednio pracodawcy, a w spółce lub innej jednostce osobie, która nią zarządza, albo upoważnionej osobie z organu zarządzającego (§ 1 ust. 5 rozporządzenia).',
-    zagrozenie: `${PRZELOZONY} Służba BHP może od razu wstrzymać niebezpieczną maszynę (§ 3 pkt 5 rozporządzenia).${musiKomisje(n) ? ' Sprawę może też wnieść na komisję przedstawiciel pracowników (art. 237¹¹ᵃ § 2 i 5).' : ''}`,
+    zagrozenie: `${PRZELOZONY} Służba BHP może od razu wstrzymać niebezpieczną maszynę (§ 3 pkt 5 rozporządzenia).${musiKomisje(n) ? ' Wniosek do pracodawcy o usunięcie zagrożenia mogą złożyć pracownicy lub ich przedstawiciele z komisji BHP (art. 237¹¹ᵃ § 2 i 5).' : ''}`,
     komisja,
     komisjaOpis,
+    glos: `Komisja BHP: ${komisja}. W służbie co najmniej ${etaty ? `${osob(etaty.minimum)} na pełny etat` : '1 osoba, także na część etatu'}.`,
     uwagi,
   };
 }

@@ -16,6 +16,8 @@ describe('służba i komisja BHP', () => {
     'komisja bhp od ilu pracowników',
     'komisja bhp skład',
     'behapowiec',
+    'bhpowiec',
+    'kategoria ryzyka',
     'czy firma musi mieć behapowca',
     'co może behapowiec',
     'inspektor bhp',
@@ -50,6 +52,8 @@ describe('służba i komisja BHP', () => {
     ['bhp ile m2 na pracownika w biurze', 'powierzchnia-na-pracownika'],
     ['praca przy maszynie', 'drgania-w-pracy'],
     ['kara za bhp', 'kara-porzadkowa'],
+    ['komisja lekarska', 'kalkulator-l4'],
+    ['badania kierowcy kategoria', 'badania-kierowcy'],
   ])('„%s” zostaje: %s', (q, slug) => {
     expect(pierwszy(q)).toBe(slug);
   });
@@ -68,6 +72,8 @@ describe('urlop: odmowa, przesunięcie, wysłanie, 14 dni', () => {
     'urlop 14 dni z rzędu',
     'czy trzeba wziąć 14 dni urlopu',
     'czy muszę wykorzystać urlop',
+    'odmówić urlopu',
+    'odmówić urlopu rodzicielskiego',
   ])('„%s” → kalkulator-urlopu', (q) => {
     expect(pierwszy(q)).toBe('kalkulator-urlopu');
   });
@@ -79,6 +85,12 @@ describe('urlop: odmowa, przesunięcie, wysłanie, 14 dni', () => {
     ['urlop na wypowiedzeniu czy pracodawca może odmówić', 'urlop-w-okresie-wypowiedzenia'],
     ['zaległy urlop do kiedy wykorzystać', 'zalegly-urlop'],
     ['urlop do 30 września', 'zalegly-urlop'],
+    ['wysłać na zaległy urlop', 'zalegly-urlop'],
+    ['wysłać na badania', 'badania-lekarskie-w-pracy'],
+    ['wysłać na szkolenie', 'szkolenie-okresowe-bhp'],
+    ['wysłać do domu', 'co-wolno-na-l4'],
+    ['14 dni wypowiedzenia', 'okres-wypowiedzenia'],
+    ['odmówić urlopu szkoleniowego', 'urlop-szkoleniowy'],
     ['odmowa nadgodzin', 'odmowa-nadgodzin'],
   ])('„%s” zostaje: %s', (q, slug) => {
     expect(pierwszy(q)).toBe(slug);

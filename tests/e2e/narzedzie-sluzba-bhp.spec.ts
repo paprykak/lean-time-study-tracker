@@ -9,7 +9,7 @@ test.describe('służba i komisja BHP', () => {
     await page.goto(adresNarzedzia('sluzba-i-komisja-bhp'));
   });
 
-  test('120 pracowników na start: służba tak, komisja nie, pytania o małą firmę schowane', async ({ page }) => {
+  test('130 pracowników na start: służba tak, komisja nie, pytania o małą firmę schowane', async ({ page }) => {
     await expect(page.locator('[data-w="werdykt"]')).toHaveText(/^Musi\smieć\ssłużbę\sBHP$/);
     await expect(page.locator('[data-w="komisja"]')).toHaveText(/^Nie\sjest\sobowiązkowa$/);
     await expect(page.locator('[data-w="wymiar"]')).toContainText(/także\sna\sczęść\setatu/);
@@ -47,8 +47,9 @@ test.describe('służba i komisja BHP', () => {
     await expect(kto).toContainText(/dopiero\spo\sszkoleniu/);
     await page.getByLabel('Liczba pracowników').fill('10');
     await page.getByLabel('Szkolenie pracodawcy').selectOption('tak');
-    await page.getByLabel(/Działalność firmy/).selectOption('magazyn');
+    await expect(page.getByLabel(/Działalność firmy/)).toBeHidden();
     await expect(kto).toContainText(/może\steż\srobić\sto\ssam/);
+    await expect(page.locator('[data-w="glos"]')).toContainText(/zadania\ssłużby:\stak/);
   });
 
   test('błędna liczba: komunikat, pole oznaczone, po poprawie wynik wraca', async ({ page }) => {

@@ -205,7 +205,7 @@ export const AKTY = {
   urlopowe: {
     nazwa: 'Rozporządzenie w sprawie szczegółowych zasad udzielania urlopu wypoczynkowego, ustalania i wypłacania wynagrodzenia za czas urlopu oraz ekwiwalentu pieniężnego za urlop',
     publikator: 'Dz.U. 1997 nr 2 poz. 14',
-    uwaga: 'zmiany: Dz.U. 2002 poz. 1810, 2003 poz. 2290, 2006 poz. 1591, 2009 poz. 1353 (bez tekstu jednolitego); § 6 i § 14–19',
+    uwaga: 'zmiany: Dz.U. 2002 poz. 1810, 2003 poz. 2290, 2006 poz. 1591, 2009 poz. 1353 (bez tekstu jednolitego); § 5 (uzgodnienie przesuniętego terminu), § 6 i § 14–19',
     adres: eli(1997, 14),
     sprawdzono: '2026-11-11',
   },
