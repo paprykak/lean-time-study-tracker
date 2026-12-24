@@ -109,7 +109,7 @@ export const ZMIANY: Zmiana[] = [
     tytul: 'Sprzeciw w ZUS bez komisji lekarskiej',
     opis: 'Na sprzeciw od orzeczenia lekarza orzecznika masz nadal 14 dni od doręczenia. Rozpatrzy go inny lekarz orzecznik, a w sprawach szczególnie skomplikowanych trzech lekarzy. ZUS ma 30 dni na orzeczenie, po terminie możesz wnieść ponaglenie. Dotyczy to też spraw w toku. Od orzeczenia z kontroli L4 sprzeciwu nie ma.',
     przepis: 'art. 85e ust. 4–9 i art. 85f ustawy o systemie ubezpieczeń społecznych; art. 38 ust. 1 ustawy, Dz.U. 2026 poz. 26',
-    link: { slug: 'swiadczenie-rehabilitacyjne', kotwica: 'sprzeciw', tekst: 'Jak wnieść sprzeciw' },
+    link: { slug: 'sprzeciw-od-orzeczenia-zus', tekst: 'Policz termin i weź wzór sprzeciwu' },
   },
   {
     id: 'internet',
@@ -127,7 +127,7 @@ export const ZMIANY: Zmiana[] = [
     tytul: 'Sąd może cofnąć do ZUS więcej decyzji',
     opis: 'Dotyczy decyzji, która kończy sprawę bez pełnego rozstrzygnięcia, albo decyzji wydanej z rażącym naruszeniem procedury (z wyjątkiem pierwszej decyzji o prawie do świadczenia). Sąd może ją uchylić, a ZUS rozpatruje wtedy sprawę od nowa. Do odwołań wniesionych przed 3 stycznia 2027 r. stosuje się dawny przepis.',
     przepis: 'art. 477¹⁴ § 2¹ i 2² Kodeksu postępowania cywilnego; art. 2 ustawy, Dz.U. 2026 poz. 1608',
-    link: { slug: 'renta-z-tytulu-niezdolnosci-do-pracy', kotwica: 'sprzeciw', tekst: 'Jak odwołać się od decyzji ZUS' },
+    link: { slug: 'sprzeciw-od-orzeczenia-zus', tekst: 'Jak odwołać się od decyzji ZUS' },
   },
   {
     id: 'upal',

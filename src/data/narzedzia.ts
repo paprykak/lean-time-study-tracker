@@ -961,6 +961,14 @@ export const NARZEDZIA: Narzedzie[] = [
     sprawdzono: '2026-12-24',
   },
   {
+    slug: 'sprzeciw-od-orzeczenia-zus',
+    nazwa: 'Sprzeciw i odwołanie od ZUS',
+    krotko: 'Pismo z ZUS: ile dni na sprzeciw od orzeczenia albo odwołanie od decyzji, dokąd wysłać. Z wzorem.',
+    kategoria: 'wynagrodzenie',
+    przepisy: ['systemUbezpieczen', 'emerytury', 'zasilkowa', 'wypadkowa', 'zmianaKontroliZwolnien2026', 'kpc', 'zmianaKpcZus2026', 'kpaTerminy', 'kodeksCywilny', 'dniWolne', 'kosztySadowe'],
+    sprawdzono: '2026-12-24',
+  },
+  {
     slug: 'przerwy-w-pracy',
     nazwa: 'Przerwy w pracy',
     krotko: 'Ile przerw przy zmianie 8 i 12 godzin, które są płatne, przy monitorze, na karmienie, dla młodocianych.',

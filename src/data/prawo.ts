@@ -864,6 +864,13 @@ export const AKTY = {
     adres: eli(2026, 1608),
     sprawdzono: '2026-12-24',
   },
+  kpaTerminy: {
+    nazwa: 'Kodeks postępowania administracyjnego',
+    publikator: 'Dz.U. 2025 poz. 1691',
+    uwaga: 'tekst jednolity, bez późniejszych zmian; art. 43–46 (doręczenie), 57 (terminy: sobota i dzień wolny, nadanie na poczcie), 58 (przywrócenie terminu), 63 (treść pisma); w sprawach z ZUS przez art. 123 ustawy o systemie ubezpieczeń społecznych i art. 124 ustawy o emeryturach i rentach z FUS',
+    adres: eli(2025, 1691),
+    sprawdzono: '2026-12-24',
+  },
   zmianaPitInternet2026: {
     nazwa: 'Ustawa z 22 października 2026 r. o zmianie ustawy o podatku dochodowym od osób fizycznych i innych ustaw (ulga na internet)',
     publikator: 'Dz.U. 2026 poz. 1541',
