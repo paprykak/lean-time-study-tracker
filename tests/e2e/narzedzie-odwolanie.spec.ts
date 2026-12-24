@@ -85,7 +85,7 @@ test('sprostowanie do pracodawcy w sobotę 2 stycznia 2027 r.: złóż w czwarte
   await page.getByLabel('Sprawa', { exact: true }).selectOption('sprostowanie-wniosek');
   await page.locator('#o-data').fill('2026-12-19');
   await expect(page.locator('[data-w="koniec"]')).toHaveText(/^2\sstycznia\s2027\sr\.$/);
-  await expect(page.locator('[data-w="praktycznie"]')).toHaveText(/^To\ssobota\.\sJeśli\szakład\snie\sprzyjmuje\spism\stego\sdnia,\sbezpieczniej\szłóż\spismo\sdo\spracodawcy\snajpóźniej\sw\sostatnim\sdniu\sroboczym\sprzed\stą\sdatą,\sczyli\sw\sczwartek\s31\sgrudnia\s2026\sr\.:\sliczy\ssię\sdzień,\sw\sktórym\spismo\sdo\sniego\sdotrze,\sa\snie\sdzień\snadania\s\(art\.\s61\s§\s1\sKodeksu\scywilnego\)\.$/);
+  await expect(page.locator('[data-w="praktycznie"]')).toHaveText(/^To\ssobota\.\sJeśli\szakład\snie\sprzyjmuje\spism\stego\sdnia,\sbezpieczniej\szłóż\swniosek\sdo\spracodawcy\snajpóźniej\sw\sostatnim\sdniu\sroboczym\sprzed\stą\sdatą,\sczyli\sw\sczwartek\s31\sgrudnia\s2026\sr\.:\sKodeks\spracy\snie\smówi,\sczy\swystarczy\snadanie\sna\spoczcie,\swięc\sprzyjmij,\sże\sliczy\ssię\sdzień,\sw\sktórym\swniosek\sdo\sniego\sdotrze\.$/);
 });
 
 test('dziś po dniu „Zdąż do” (25 grudnia 2026 r.): linijki już nie ma, status mówi o dniu z art. 115 KC', async ({ page }) => {
@@ -95,4 +95,9 @@ test('dziś po dniu „Zdąż do” (25 grudnia 2026 r.): linijki już nie ma, s
   await page.locator('#o-data').fill('2026-12-03');
   await expect(page.locator('[data-w="status"]')).toHaveText(/^Pierwsza\sdata\sminęła/);
   await expect(page.locator('[data-w="praktycznie"]')).toBeHidden();
+});
+
+test('orzeczenia Sądu Najwyższego: co przejrzeliśmy, a nie „nie mogliśmy sprawdzić”', async ({ page }) => {
+  await expect(page.locator('main')).not.toContainText(/nie\smogliśmy\ssprawdzić/);
+  await expect(page.locator('main')).toContainText(/nie\sznaleźliśmy\srozstrzygnięcia,\sczy\sart\.\s115\sprzesuwa\ste\sterminy/);
 });

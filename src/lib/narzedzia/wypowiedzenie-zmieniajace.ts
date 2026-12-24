@@ -176,7 +176,7 @@ export function opisZmieniajacego(r: WypowiedzenieZmieniajace, dzis: string): Op
     odwolanieZdanie: zdanieArt115(r.odwolanie, 'sad'),
     uwaga: r.pouczenie
       ? UWAGA_POUCZENIE
-      : `Bez pouczenia możesz odmówić do końca okresu wypowiedzenia (art. 42 § 3 zdanie trzecie Kodeksu pracy). Tego dnia nie przesuwamy z soboty ani dnia wolnego: następnego dnia obowiązują już nowe warunki.${r.prog ? ' Staż osiąga próg w trakcie wypowiedzenia, więc okres się wydłuża (art. 42 § 1 Kodeksu pracy, wyrok Sądu Najwyższego I PKN 34/99), ale termin na odmowę liczymy od krótszego okresu.' : ''} Liczy się dzień, w którym odmowa dotrze do pracodawcy.`,
+      : `Bez pouczenia możesz odmówić do końca okresu wypowiedzenia (art. 42 § 3 zdanie trzecie Kodeksu pracy). Tego dnia nie przesuwamy z soboty ani dnia wolnego${r.prog ? '.' : ': następnego dnia obowiązują już nowe warunki.'}${r.prog ? ' Staż osiąga próg w trakcie wypowiedzenia, więc okres się wydłuża (art. 42 § 1 Kodeksu pracy, wyrok Sądu Najwyższego I PKN 34/99), ale termin na odmowę liczymy od krótszego okresu.' : ''} Liczy się dzień, w którym odmowa dotrze do pracodawcy.`,
   };
 }
 

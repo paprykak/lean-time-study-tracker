@@ -42,6 +42,7 @@ import {
   linijkaDniaWolnego,
   terminPracownika,
   zdanieArt115,
+  type RodzajLinijki,
   type RodzajTerminu,
   type TerminPracownika,
 } from './terminy';
@@ -158,6 +159,12 @@ export function stanTerminuPracownika(t: TerminPracownika, dzis: string): { teks
 }
 
 /** Dopisek pod terminem pracownika: data według art. 115 KC i jedno zdanie, kiedy przesunięcie działa. */
+/** Stan pozwu o wydanie świadectwa: między „zdąż do” a dniem z art. 115 KC tak samo jak w przedawnienie.ts. */
+const STAN_WYDANIA = {
+  'w-terminie': '',
+  'tylko-art-115': ': pierwsza data minęła, więc roszczenie jest prawdopodobnie przedawnione',
+  'po-terminie': ': termin minął',
+};
 const dopiskArt115 = (t: TerminPracownika, rodzaj: RodzajTerminu) => (t.rozne ? ` ${ETYKIETA_ART_115}: ${dataPoPolsku(t.wedlugArt115)}; ${zdanieArt115(t, rodzaj)}` : '');
 const zdaz = (t: TerminPracownika) => `${t.rozne ? 'zdąż do' : 'do'} ${dataPoPolsku(t.zdazDo)}`;
 
@@ -193,7 +200,7 @@ export function opisSwiadectwa(d: DaneSwiadectwa, dzis: string): OpisSwiadectwa 
   }
 
   // Terminy pracownika: wniosek o sprostowanie, pozew po odmowie albo wariant ostrożny bez odpowiedzi.
-  const terminyPracownika: { termin: TerminPracownika; nazwa: string; rodzaj: RodzajTerminu; klucz: string; ostrozny?: boolean }[] = [];
+  const terminyPracownika: { termin: TerminPracownika; nazwa: string; rodzaj: RodzajLinijki; klucz: string; ostrozny?: boolean }[] = [];
   if (t.sprostowanie) {
     const s = stanTerminuPracownika(t.sprostowanie, dzis);
     pozycje.push({
@@ -202,9 +209,9 @@ export function opisSwiadectwa(d: DaneSwiadectwa, dzis: string): OpisSwiadectwa 
       wartosc: puste(d.wniosek) ? `${zdaz(t.sprostowanie)}: ${s.tekst}` : zdaz(t.sprostowanie),
       // Po złożeniu wniosku dopisek o art. 115 KC jest zbędny (zostaje tylko data); uwaga niżej mówi, czy zdążył.
       opis: `14 dni od otrzymania świadectwa (art. 97 § 2¹); do tego dnia wniosek powinien dotrzeć do pracodawcy.${puste(d.wniosek) ? dopiskArt115(t.sprostowanie, 'pracodawca') : ''}`,
-      praktycznie: puste(d.wniosek) ? linijkaDniaWolnego(t.sprostowanie, 'pracodawca', dzis) : '',
+      praktycznie: puste(d.wniosek) ? linijkaDniaWolnego(t.sprostowanie, 'sprostowanie', dzis) : '',
     });
-    if (puste(d.wniosek) && puste(d.odmowa)) terminyPracownika.push({ termin: t.sprostowanie, nazwa: 'Wniosek o sprostowanie', rodzaj: 'pracodawca', klucz: 'sprostowanie' });
+    if (puste(d.wniosek) && puste(d.odmowa)) terminyPracownika.push({ termin: t.sprostowanie, nazwa: 'Wniosek o sprostowanie', rodzaj: 'sprostowanie', klucz: 'sprostowanie' });
     if (!puste(d.wniosek) && d.wniosek! > t.sprostowanie.zdazDo) {
       const wPrzesunietym = d.wniosek! <= t.sprostowanie.wedlugArt115;
       uwagi.push(
@@ -264,7 +271,7 @@ export function opisSwiadectwa(d: DaneSwiadectwa, dzis: string): OpisSwiadectwa 
       : {
           klucz: 'wydanie-sad',
           etykieta: 'Gdy nie wyda świadectwa',
-          wartosc: `pozew ${zdaz(t.przedawnienie)}${dzis > t.przedawnienie.wedlugArt115 ? ': termin minął' : ''}`,
+          wartosc: `pozew ${zdaz(t.przedawnienie)}${STAN_WYDANIA[fazaTerminu(t.przedawnienie, dzis).faza]}`,
           opis: `Pozew o zobowiązanie pracodawcy do wydania świadectwa, w każdym czasie przed przedawnieniem (art. 97¹ § 1 i 3): 3 lata (art. 291 § 1), liczone od ostatniego dnia umowy. Gdy pracodawca nie istnieje albo z innych przyczyn pozew przeciw niemu jest niemożliwy, pozew o ustalenie prawa do świadectwa (art. 97¹ § 2).${dopiskArt115(t.przedawnienie, 'przedawnienie')}`,
           praktycznie: linijkaDniaWolnego(t.przedawnienie, 'przedawnienie', dzis),
         },
@@ -320,7 +327,7 @@ export function opisSwiadectwa(d: DaneSwiadectwa, dzis: string): OpisSwiadectwa 
       status = `Wysyłka z przyczyn obiektywnych: najpóźniej ${dataPoPolsku(t.wysylka!)}`;
       statusKlasa = 'wkrotce';
     } else {
-      status = `Pracodawca miał wydać świadectwo ${dni(-r)} temu${dzis > t.przedawnienie.wedlugArt115 ? '; pozew o wydanie mógł się już przedawnić (art. 291 § 1)' : ''}`;
+      status = `Pracodawca miał wydać świadectwo ${dni(-r)} temu${dzis > t.przedawnienie.zdazDo ? '; pozew o wydanie mógł się już przedawnić (art. 291 § 1)' : ''}`;
       statusKlasa = 'po-terminie';
     }
   } else {

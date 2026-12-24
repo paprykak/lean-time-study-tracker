@@ -14,7 +14,7 @@
 // kasacja oddalona; teza potwierdzona w przytoczeniach, np. SO w Poznaniu, VII U 1955/14). Sprawdzone w SAOS
 // 15.11.2026 r. (orkiestrator): I PK 2/13 (id 102031) powtarza tę linię („W judykaturze Sądu Najwyższego przyjmuje się…
 // od chwili nawiązania stosunku pracy do daty jego ustania z upływem okresu wypowiedzenia”, z odesłaniem do I PKN 34/99);
-// II PK 12/11 (id 95376) dotyczy jednego odszkodowania przy kilku wypowiedzeniach i tej tezy nie zawiera, więc go nie cytujemy.
+// II PK 12/11 (id 95376) w uzasadnieniu powtarza tę tezę z odesłaniem do I PKN 34/99 (teza nagłówkowa dotyczy odszkodowania).
 // Dłuższy okres liczymy od tego samego doręczenia.
 import { dodajDni, koniecOkresu, pelneMiesiace } from './terminy';
 

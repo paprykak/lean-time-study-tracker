@@ -90,3 +90,20 @@ describe('terminy3, weryfikacja K-1: linijka sprzeciwu z dniem dzisiejszym', () 
     expect(opisKary(d, '2026-12-14').praktycznie).toBe('');
   });
 });
+
+describe('jakość 6: stan terminu na sprzeciw (C-5)', () => {
+  const minal = 'Termin na sprzeciw minął: Kodeks pracy nie przewiduje przywrócenia tego terminu';
+  const a = { naruszenie: '2026-12-01', wiadomosc: '2026-12-02', ukaranie: '2026-12-06' };
+  const b = { naruszenie: '2026-12-16', wiadomosc: '2026-12-16', ukaranie: '2026-12-17' };
+  it.each([
+    [a, '2026-12-13', ''],
+    [a, '2026-12-14', 'Sprzeciw: pierwsza data minęła; ostatni dzień według art. 115 KC: dziś'],
+    [a, '2026-12-15', minal],
+    [a, '2026-12-20', minal],
+    [b, '2026-12-24', ''],
+    [b, '2026-12-25', 'Sprzeciw: pierwsza data minęła; ostatni dzień według art. 115 KC: 28 grudnia 2026 r.'],
+    [b, '2026-12-28', 'Sprzeciw: pierwsza data minęła; ostatni dzień według art. 115 KC: dziś'],
+    [b, '2026-12-29', minal],
+  ])('%o, dziś %s', (d, dzis, tekst) => expect(opisKary(d, dzis).sprzeciwStan.replace(/\s/g, ' ')).toBe(tekst));
+  it('bez dnia dzisiejszego: pusty', () => expect(opisKary(a).sprzeciwStan).toBe(''));
+});

@@ -61,6 +61,7 @@ const faq = [
         <dl class="wynik-lista" data-wiersz="art115" hidden={!o.art115}>
           <div><dt>{ETYKIETA_ART_115}</dt><dd data-w="art115">{o.art115}</dd></div>
         </dl>
+        <p class="status-terminu" data-w="sprzeciw-stan" data-status={o.sprzeciwKlasa} hidden={!o.sprzeciwStan}>{o.sprzeciwStan}</p>
       </div>
       <p class="meta mt-2" data-w="praktycznie" hidden={!o.praktycznie}>{o.praktycznie}</p>
       <p class="meta mt-2" data-w="zdanie" hidden={!o.zdanie}>{o.zdanie}</p>
@@ -140,12 +141,16 @@ const faq = [
         form.querySelector<HTMLElement>('[data-wiersz="art115"]')!.hidden = true;
         w('zdanie').hidden = true;
         w('praktycznie').hidden = true;
+        w('sprzeciw-stan').hidden = true;
         for (const k of ['ostatni', '2tyg', '3mies', 'zatarcie']) w(k).textContent = '—';
         return;
       }
       const o = opisKary(d, dzisWPolsce());
       w('etykieta').textContent = typografia(o.etykieta);
       w('sprzeciw').textContent = typografia(o.sprzeciw);
+      w('sprzeciw-stan').textContent = typografia(o.sprzeciwStan);
+      w('sprzeciw-stan').dataset.status = o.sprzeciwKlasa;
+      w('sprzeciw-stan').hidden = !o.sprzeciwStan;
       w('praktycznie').textContent = typografia(o.praktycznie);
       w('praktycznie').hidden = !o.praktycznie;
       form.querySelector<HTMLElement>('[data-wiersz="art115"]')!.hidden = !o.art115;

@@ -72,3 +72,14 @@ test('sprzeciw już po terminie (dziś 14 grudnia 2026 r.): bez linijki', async 
   await expect(page.locator('[data-w="sprzeciw"]')).toHaveText(/^13\sgrudnia\s2026\sr\.$/);
   await expect(page.locator('[data-w="praktycznie"]')).toBeHidden();
 });
+
+test('po terminie na sprzeciw: strona mówi, że minął; przy błędzie danych stan znika', async ({ page }) => {
+  await page.clock.setFixedTime(new Date('2026-12-20T10:00:00+01:00'));
+  await page.goto(NARZEDZIE_KARA);
+  await page.getByLabel('Dzień naruszenia').fill('2026-12-01');
+  await page.getByLabel('Kiedy pracodawca się o nim dowiedział').fill('2026-12-02');
+  await page.getByLabel('Dzień zawiadomienia o karze').fill('2026-12-06');
+  await expect(page.locator('[data-w="sprzeciw-stan"]')).toHaveText(/^Termin\sna\ssprzeciw\sminął/);
+  await page.getByLabel('Dzień zawiadomienia o karze').fill('');
+  await expect(page.locator('[data-w="sprzeciw-stan"]')).toBeHidden();
+});
