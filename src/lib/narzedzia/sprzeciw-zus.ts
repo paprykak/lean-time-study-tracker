@@ -8,7 +8,8 @@
 // - liczenie terminu sprzeciwu: KPA (t.j. Dz.U. 2025 poz. 1691) przez art. 124 ustawy o FUS i art. 123 ustawy systemowej:
 //   art. 57 § 1 (bez dnia doręczenia), § 4 (sobota i dzień wolny), § 5 (nadanie na poczcie, e-Doręczenia), art. 63 (treść);
 // - decyzja: art. 83 ust. 2–7 ustawy systemowej, art. 477⁹–477¹⁴ KPC (t.j. Dz.U. 2026 poz. 468, zmiana poz. 1608 od
-//   3.01.2027); termin liczy wspólna funkcja `terminOdwolania` z co-wolno-na-l4.ts (art. 112 i 115 KC przez art. 165 § 1 KPC);
+//   3.01.2027); miesiąc według art. 112 i 115 KC przez art. 165 § 1 KPC. Wynik jest ten sam co `terminOdwolania` z co-wolno-na-l4.ts
+//   (pilnuje tego test); bez importu, bo tamten moduł dokłada 8 KB tekstów i przekracza budżet JS strony;
 // - kontrola L4: art. 59 ust. 7, 8 i 10 ustawy zasiłkowej; sprzeciw wyłącza art. 85f ust. 1.
 // Przyjęte interpretacje (na stronie w „Jak liczymy”):
 // - orzeczenie doręczone w 2026 r. z terminem kończącym się w 2027 r.: nadal 14 dni od doręczenia (oba brzmienia są takie
@@ -17,8 +18,9 @@
 // - art. 477⁹ § 3¹ KPC (odrzucenie odwołania bez sprzeciwu) nie dotyczy kontroli L4: tam sprzeciwu wnieść nie można;
 // - 7 dni z art. 58 § 2 KPA na prośbę o przywrócenie terminu: ustawa o ZUS nie powtarza tego terminu, podajemy go jako
 //   bezpieczniejszy wariant.
-import { OD_2027, stanTerminu, terminOdwolania, type KlasaStatusu } from './co-wolno-na-l4';
-import { dataPoPolsku, dodajDni, dzienWolnyArt115, fazaTerminu, linijkaDniaWolnego, poprawnaData, terminPracownika, type TerminPracownika } from './terminy';
+import { odmiana } from '../redakcja';
+import type { KlasaStatusu } from './co-wolno-na-l4';
+import { dataPoPolsku, dniMiedzy, dodajDni, dodajMiesiace, dzienWolnyArt115, fazaTerminu, linijkaDniaWolnego, poprawnaData, terminPracownika, zostaloDni, type TerminPracownika } from './terminy';
 
 export const PISMA = {
   orzeczenie: 'Pierwsze orzeczenie lekarza orzecznika',
@@ -40,6 +42,8 @@ export type Sprawa = keyof typeof SPRAWY;
 export const SPRZECIWY = { tak: 'Tak, w terminie', spozniony: 'Tak, po terminie', nie: 'Nie', bez: 'Nie przysługiwał albo nie było orzeczenia' } as const;
 export type Sprzeciw = keyof typeof SPRZECIWY;
 
+/** Nowy tryb orzekania w ZUS (art. 85c–85j ustawy o systemie ubezpieczeń społecznych). */
+export const OD_2027 = '2027-01-01';
 export const DNI_SPRZECIWU = 14;
 /** Wcześniej inne były zasady soboty w KPA; stare pisma i tak są dawno po terminie. */
 export const NAJWCZESNIEJ = '2018-01-01';
@@ -95,6 +99,9 @@ export function bladPisma(d: DanePisma, dzis: string): string | null {
 /** Sprzeciw: 14 dni od doręczenia, bez dnia doręczenia; koniec w sobotę albo dzień wolny przesuwa art. 57 § 4 KPA (ta sama reguła co art. 115 KC). */
 export const terminSprzeciwu = (doreczenie: string): TerminPracownika => terminPracownika(dodajDni(doreczenie, DNI_SPRZECIWU));
 
+/** Odwołanie: miesiąc od doręczenia decyzji (art. 477⁹ § 1 KPC). */
+export const terminOdwolaniaZus = (doreczenie: string): TerminPracownika => terminPracownika(dodajMiesiace(doreczenie, 1));
+
 /** Pismo po kontroli L4 to także „orzeczenie” w sprawie zasiłku po kontroli. */
 const rodzaj = (d: DanePisma): Pismo => (d.sprawa === 'zasilek' && d.pismo !== 'decyzja' ? 'kontrola' : d.pismo);
 
@@ -113,6 +120,13 @@ const nazwaDnia = (data: string) => {
   const p = dzienWolnyArt115(data);
   return p === 'sobota' || p === 'niedziela' ? p : `dzień wolny od pracy (${p})`;
 };
+
+function stanTerminu(koniec: string, dzis: string): { tekst: string; klasa: KlasaStatusu } {
+  const r = dniMiedzy(dzis, koniec);
+  if (r < 0) return { tekst: `Termin minął ${odmiana(-r, ['dzień', 'dni', 'dni'])} temu`, klasa: 'po-terminie' };
+  if (r === 0) return { tekst: 'Dziś ostatni dzień', klasa: 'pilne' };
+  return { tekst: zostaloDni(r), klasa: r <= 3 ? 'pilne' : r <= 7 ? 'wkrotce' : 'w-terminie' };
+}
 
 /** Status: do daty „zdąż do” liczymy do niej, potem do dnia przesuniętego z dnia wolnego. */
 function stanPisma(t: TerminPracownika, dzis: string): { tekst: string; klasa: KlasaStatusu } {
@@ -339,7 +353,7 @@ function wzorOdwolania(sprawa: Sprawa, doreczenie: string, sprzeciw: Sprzeciw, p
 }
 
 function opisDecyzji(d: DanePisma, dzis: string): OpisPisma {
-  const { termin: t } = terminOdwolania(d.doreczenie);
+  const t = terminOdwolaniaZus(d.doreczenie);
   const f = fazaTerminu(t, dzis);
   const po = f.faza === 'po-terminie';
   const przesuniety = f.faza === 'tylko-art-115';

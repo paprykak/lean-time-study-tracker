@@ -2,8 +2,9 @@
 import { describe, expect, it } from 'vitest';
 import { przygotuj, szukaj } from '../szukaj-narzedzi';
 import { indeksNarzedzi } from '../indeks-narzedzi';
-import { terminOdwolania } from './co-wolno-na-l4';
-import { PISMA, SPRAWY, SPRZECIWY, bladPisma, opisPisma, pytanieOSprzeciw, terminSprzeciwu, type DanePisma, type Pismo, type Sprawa, type Sprzeciw } from './sprzeciw-zus';
+import { OD_2027 as OD_2027_L4, terminOdwolania } from './co-wolno-na-l4';
+import { dodajDni } from './terminy';
+import { OD_2027, PISMA, SPRAWY, SPRZECIWY, bladPisma, opisPisma, pytanieOSprzeciw, terminOdwolaniaZus, terminSprzeciwu, type DanePisma, type Pismo, type Sprawa, type Sprzeciw } from './sprzeciw-zus';
 
 const dane = (x: Partial<DanePisma> = {}): DanePisma => ({ pismo: 'orzeczenie', sprawa: 'renta', doreczenie: '2026-12-24', sprzeciw: 'tak', ...x });
 const calosc = (o: object) => JSON.stringify(o);
@@ -25,7 +26,11 @@ describe('termin sprzeciwu: 14 dni od doręczenia, sobota i dzień wolny', () =>
   });
 });
 
-describe('termin odwołania ze wspólnej funkcji', () => {
+describe('termin odwołania', () => {
+  it('ten sam co w „Co wolno na L4” dla każdego dnia 2026–2028', () => {
+    expect(OD_2027).toBe(OD_2027_L4);
+    for (let d = '2026-01-01'; d < '2029-01-01'; d = dodajDni(d, 1)) expect(terminOdwolaniaZus(d)).toEqual(terminOdwolania(d).termin);
+  });
   it.each([
     ['2026-12-09', '2027-01-09', '2027-01-11'],
     ['2026-12-31', '2027-01-31', '2027-02-01'],
@@ -34,7 +39,7 @@ describe('termin odwołania ze wspólnej funkcji', () => {
     ['2028-01-31', '2028-02-29', '2028-02-29'],
     ['2027-11-24', '2027-12-24', '2027-12-27'],
   ])('doręczenie %s: zdąż do %s, ostatni dzień %s', (d, zdaz, ostatni) => {
-    expect(terminOdwolania(d).termin).toMatchObject({ zdazDo: zdaz, wedlugArt115: ostatni });
+    expect(terminOdwolaniaZus(d)).toMatchObject({ zdazDo: zdaz, wedlugArt115: ostatni });
   });
 });
 
