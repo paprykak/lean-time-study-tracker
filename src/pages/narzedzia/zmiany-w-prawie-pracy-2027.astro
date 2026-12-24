@@ -12,6 +12,7 @@ import { ROKI_KOSZTU } from '../../lib/narzedzia/koszt-pracodawcy';
 import { netto } from '../../lib/narzedzia/netto';
 import { SYTUACJE, ZMIANY, kiedy, opisZmian } from '../../lib/narzedzia/zmiany-2027';
 import { dataPoPolsku, dzisWPolsce } from '../../lib/narzedzia/terminy';
+import { PROGI_ZEZWOLEN, okresWystawienia } from '../../lib/narzedzia/zezwolenie-wozek';
 
 const dzis = dzisWPolsce();
 const start = opisZmian([], dzis);
@@ -23,6 +24,7 @@ const wSobote = swietaWSobote(2027).map((s) => dataPoPolsku(s.data).replace(' 20
 // Stan przeglądu aktów: jedna data z rejestru narzędzi.
 const stan = dataPoPolsku(NARZEDZIA.find((n) => n.slug === 'zmiany-w-prawie-pracy-2027')!.sprawdzono);
 const kwota = (x: number) => `${liczba(x)} zł`;
+const zezwoleniaDo2027 = PROGI_ZEZWOLEN.find((z) => z.waznoDo === '2027-12-31')!;
 
 const faq = [
   {
@@ -134,12 +136,14 @@ const faq = [
       <li><strong>Od 1 kwietnia:</strong> nowe kwoty jednorazowych odszkodowań za wypadek przy pracy; policzy je <a href="/narzedzia/odszkodowanie-za-wypadek-przy-pracy">kalkulator odszkodowania</a>.</li>
       <li><strong>Od 1 czerwca:</strong> waloryzacja zasiłku dla bezrobotnych (art. 228 ust. 1 ustawy o rynku pracy); policzy go <a href="/narzedzia/zasilek-dla-bezrobotnych">kalkulator zasiłku</a>.</li>
       <li><strong>Do 15 września:</strong> płaca minimalna na 2028 r. (art. 2 ust. 5 ustawy o minimalnym wynagrodzeniu za pracę).</li>
+      <li><strong>Do 31 grudnia:</strong> najdłużej do tego dnia są ważne imienne zezwolenia na wózek, które pracodawca wystawił {okresWystawienia(zezwoleniaDo2027)} (§ 18 pkt 3 rozporządzenia o wózkach); swoją datę sprawdzisz w <a href="/narzedzia/waznosc-uprawnien-udt">narzędziu o ważności uprawnień</a>.</li>
     </ul>
 
     <h2 id="jak-liczymy">Jak powstała ta lista</h2>
     <p>
       Sprawdziliśmy wszystkie akty z Dziennika Ustaw z lat 2025 i 2026 z datą wejścia w życie od 20 grudnia 2026 r. do 1 kwietnia
-      2027 r., obwieszczenia na 2027 r. z Monitora Polskiego oraz starsze ustawy, których część zaczyna działać w 2027 r.
+      2027 r., obwieszczenia na 2027 r. z Monitora Polskiego, starsze ustawy, których część zaczyna działać w 2027 r., oraz ostatnie
+      dni ważności zezwoleń na wózki od pracodawcy.
       Na liście są te, które dotyczą pracowników, zleceniobiorców, kierowców i osób z emeryturą albo rentą. Ustawy budżetowej na 2027 r., która ustala składki pracodawcy na Fundusz Pracy i dwa inne fundusze, do {stan}
       nie ogłoszono; na Twoją wypłatę te składki nie wpływają. Czy zmiana już obowiązuje i za ile dni wejdzie w życie,
       liczymy z dzisiejszej daty w Twojej przeglądarce.

@@ -24,6 +24,7 @@ describe('zmiany 2027: lista', () => {
       krwiodawcy: '2027-01-01',
       ppk: '2027-04-01',
       cysterny: '2026-12-18',
+      'zezwolenia-wozki': '2027-01-01',
     });
     expect(zmiana('cysterny').do).toBe('2027-01-16');
     expect(zmiana('karta-ukr')).toMatchObject({ do: '2027-03-04', termin: true });
@@ -45,6 +46,16 @@ describe('zmiany 2027: lista', () => {
     const o = zmiana('najnizszy-zasilek').opis.replace(/\s/g, ' ');
     expect(o).toMatch(/ok\. 4 ?271 zł/);
     expect(o).toMatch(/4 ?147 zł/);
+  });
+
+  it('zezwolenia na wózki: daty z § 18 pkt 2 i 3 (Dz.U. 2020 poz. 852) i link do kalkulatora ważności', () => {
+    const z = zmiana('zezwolenia-wozki');
+    expect(z.opis).toContain('wystawił od 1 stycznia 2005 r. do 31 grudnia 2014 r., jest ważne najdłużej do 31 grudnia 2026 r.');
+    expect(z.opis).toContain('Wystawione od 1 stycznia 2015 r.: najdłużej do 31 grudnia 2027 r.');
+    expect(z.opis).not.toContain('2023');
+    expect(z.przepis).toContain('§ 18 pkt 2 i 3');
+    expect(z.link.slug).toBe('waznosc-uprawnien-udt');
+    expect(zmianyDla(['wozek']).map((x) => x.id)).toEqual(['zezwolenia-wozki']);
   });
 
   it('każda zmiana ma podstawę, istniejącą sytuację i narzędzie z rejestru', () => {
@@ -88,7 +99,7 @@ describe('zmiany 2027: wybór i daty', () => {
   });
 
   it('podsumowanie: liczba zmian i najbliższa data', () => {
-    expect(opisZmian([], '2026-12-24')).toMatchObject({ liczba: '15 zmian', najblizsza: 'Najbliższa data: 1 stycznia 2027 r. (za 8 dni).' });
+    expect(opisZmian([], '2026-12-24')).toMatchObject({ liczba: '16 zmian', najblizsza: 'Najbliższa data: 1 stycznia 2027 r. (za 8 dni).' });
     expect(opisZmian([], '2027-01-02').najblizsza).toBe('Najbliższa data: 3 stycznia 2027 r. (jutro).');
     expect(opisZmian(['emerytura'], '2026-12-31')).toMatchObject({ liczba: '1 zmiana', najblizsza: 'Najbliższa data: 1 stycznia 2027 r. (jutro).' });
     expect(opisZmian(['emerytura'], '2027-01-05')).toMatchObject({ liczba: '1 zmiana', najblizsza: 'Ta zmiana już obowiązuje.' });
@@ -104,9 +115,9 @@ describe('zmiany 2027: wybór i daty', () => {
     expect(opisZmian(['kierowca'], '2027-01-17')).toMatchObject({ liczba: '0 zmian', ids: ['cysterny'] });
     // Cała lista: po 1 lutego zostaje termin wniosku o kartę, a cysterny nie wchodzą do liczby.
     expect(opisZmian([], '2027-01-12').najblizsza).toContain('16 stycznia 2027 r. (za 4 dni)');
-    expect(opisZmian([], '2027-02-02')).toMatchObject({ liczba: '14 zmian', najblizsza: 'Najbliższa data: 4 marca 2027 r. (za 30 dni), ostatni dzień na wniosek o kartę pobytu, który daje legalny pobyt do decyzji.' });
+    expect(opisZmian([], '2027-02-02')).toMatchObject({ liczba: '15 zmian', najblizsza: 'Najbliższa data: 4 marca 2027 r. (za 30 dni), ostatni dzień na wniosek o kartę pobytu, który daje legalny pobyt do decyzji.' });
     expect(opisZmian([], '2027-03-05').najblizsza).toBe('Najbliższa data: 1 kwietnia 2027 r. (za 27 dni).');
-    expect(opisZmian([], '2027-06-01')).toMatchObject({ liczba: '13 zmian', najblizsza: 'Wszystkie zmiany z tej listy już obowiązują.' });
+    expect(opisZmian([], '2027-06-01')).toMatchObject({ liczba: '14 zmian', najblizsza: 'Wszystkie zmiany z tej listy już obowiązują.' });
   });
 
   it('zmiany czasowe stoją na końcu listy, więc nieaktualne nie rozdzielają aktualnych', () => {

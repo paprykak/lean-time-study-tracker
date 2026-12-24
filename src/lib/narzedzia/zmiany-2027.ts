@@ -19,7 +19,9 @@
 // - renta wdowia: 25% zamiast 15% od 1 stycznia 2027 r. (art. 13 ustawy z 26 lipca 2024 r., Dz.U. 2024 poz. 1243; art. 95a
 //   ustawy o emeryturach i rentach z FUS);
 // - PPK: co 4 lata od 1 kwietnia wpłaty wracają mimo rezygnacji (art. 23 ust. 5–9 ustawy o PPK). Ustawa nie podaje roku:
-//   ust. 5 i 6 weszły w życie 1 stycznia 2023 r. (art. 144 pkt 4, Dz.U. 2018 poz. 2215), więc kolejne lata to 2023 i 2027.
+//   ust. 5 i 6 weszły w życie 1 stycznia 2023 r. (art. 144 pkt 4, Dz.U. 2018 poz. 2215), więc kolejne lata to 2023 i 2027;
+// - imienne zezwolenia na wózki od pracodawcy: § 18 pkt 2 i 3 rozporządzenia o wózkach (Dz.U. 2020 poz. 852); daty
+//   i zastrzeżenia z zezwolenie-wozek.ts.
 // Czego nie wpisujemy: projektów i ustaw nieogłoszonych. Ustawy budżetowej na 2027 r. (stopy składek na FP, FS i FGŚP) nie
 // było w Dzienniku Ustaw 24 grudnia 2026 r.
 import { PLACA_MINIMALNA } from '../../data/prawo';
@@ -27,12 +29,14 @@ import { odmiana } from '../redakcja';
 import { minimalnaPodstawa } from './chorobowe';
 import { liczba, zl } from './format';
 import { dataPoPolsku, dniMiedzy } from './terminy';
+import { PROGI_ZEZWOLEN, okresWystawienia } from './zezwolenie-wozek';
 
 export const SYTUACJE = {
   umowa: 'Umowa o pracę',
   zlecenie: 'Zlecenie',
   zus: 'L4 albo sprawa w ZUS',
   upal: 'Praca w upale',
+  wozek: 'Wózek widłowy',
   pit: 'Roczny PIT',
   emerytura: 'Emerytura albo renta',
   kierowca: 'Jazda cysterną z paliwem',
@@ -61,6 +65,8 @@ export interface Zmiana {
 const p = PLACA_MINIMALNA[2027];
 const p26 = PLACA_MINIMALNA[2026];
 const kwota = (x: number) => `${liczba(x)} zł`;
+/** Zezwolenia na wózki według punktu § 18: 2 (z lat 2005–2014) i 3 (od 2015 r.). */
+const zezwolenie = (punkt: 2 | 3) => PROGI_ZEZWOLEN.find((x) => x.punkt === punkt)!;
 
 export const ZMIANY: Zmiana[] = [
   {
@@ -125,6 +131,15 @@ export const ZMIANY: Zmiana[] = [
     opis: 'Przy prawie do renty rodzinnej po małżonku i do własnej emerytury albo renty dostajesz jedno świadczenie w całości i 25% drugiego (do końca 2026 r. 15%). Warunki: wiek emerytalny, wspólność małżeńska do śmierci małżonka, prawo do renty rodzinnej nabyte najwcześniej 5 lat przed tym wiekiem i brak nowego małżeństwa. Suma nie przekroczy trzykrotności najniższej emerytury.',
     przepis: 'art. 95a ust. 1–4 ustawy o emeryturach i rentach z FUS; art. 13 ustawy, Dz.U. 2024 poz. 1243',
     link: { slug: 'dorabianie-do-renty', tekst: 'Sprawdź, ile wolno dorobić' },
+  },
+  {
+    id: 'zezwolenia-wozki',
+    od: '2027-01-01',
+    sytuacje: ['wozek'],
+    tytul: 'Wózki: kończą się zezwolenia od pracodawcy',
+    opis: `Imienne zezwolenie na wózek, które pracodawca wystawił ${okresWystawienia(zezwolenie(2))}, jest ważne najdłużej do ${dataPoPolsku(zezwolenie(2).waznoDo)} Wystawione ${okresWystawienia(zezwolenie(3))}: najdłużej do ${dataPoPolsku(zezwolenie(3).waznoDo)} Potem do obsługi wózka podnośnikowego z mechanicznym podnoszeniem potrzebne jest zaświadczenie UDT. Przepis nie przewiduje przedłużenia zezwolenia, a gdy jest na nim wcześniejsza data końca, liczy się ona.`,
+    przepis: '§ 18 pkt 2 i 3 rozporządzenia o wózkach jezdniowych z napędem silnikowym, Dz.U. 2020 poz. 852',
+    link: { slug: 'waznosc-uprawnien-udt', tekst: 'Sprawdź, do kiedy zezwolenie jest ważne' },
   },
   {
     id: 'internet',
