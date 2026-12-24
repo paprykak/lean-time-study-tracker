@@ -81,7 +81,7 @@ export const HASLA: Record<string, string[]> = {
   'waznosc-uprawnien-udt': ['UDT', 'wózek widłowy', 'uprawnienia na wózek', 'suwnica', 'przedłużenie uprawnień'],
   'badania-udt': ['przegląd wózka', 'UDT', 'konserwacja', 'wózek widłowy'],
   'mobbing-i-dyskryminacja': ['nękanie', 'molestowanie', 'równe traktowanie', 'odszkodowanie za mobbing', 'gorsze traktowanie'],
-  'sad-pracy-czy-pip': ['inspekcja pracy', 'skarga na pracodawcę', 'zgłoszenie do PIP', 'anonimowa skarga', 'pozew', 'koszty sądowe', 'pozwać pracodawcę', 'gdzie zgłosić pracodawcę'],
+  'sad-pracy-czy-pip': ['inspekcja pracy', 'skarga na pracodawcę', 'zgłoszenie do PIP', 'anonimowa skarga', 'pozew', 'koszty sądowe', 'pozwać pracodawcę', 'gdzie zgłosić pracodawcę', 'skarga PIP'],
   // Runda 2 (2026-11-13): hasła z podpowiedzi wyszukiwarki Google (pl), nie z głowy; źródła w raporcie pakietu.
   'waznosc-uprawnien-sep': ['uprawnienia elektryczne', 'uprawnienia sepowskie', 'SEP do 1 kV', 'elektryk'],
   'czy-potrzebne-uprawnienia-udt': ['paleciak', 'wózek paletowy', 'zwyżka', 'podest ruchomy', 'podnośnik koszowy'],
@@ -150,6 +150,8 @@ export const HASLA: Record<string, string[]> = {
   // Podpowiedzi „czy pracodawca może zmusić do nadgodzin”, „odmowa nadgodzin”, „czy muszę zostać po godzinach”,
   // „czy nadgodziny są obowiązkowe”, „odmowa nadgodzin dziecko do lat 8”, „nadgodziny ile maksymalnie”.
   'odmowa-nadgodzin': ['odmowa nadgodzin', 'czy muszę zostać po godzinach', 'zostać po godzinach', 'każą zostać dłużej', 'czy nadgodziny są obowiązkowe', 'zmuszanie do nadgodzin', 'nadgodziny w ciąży', 'nadgodziny dziecko do lat 8', 'nadgodziny bez zgody', 'limit nadgodzin', 'nadgodziny ile maksymalnie', '150 godzin nadliczbowych'],
+  // Pakiet „odsetki” (2026-12-24): sprawa niezapłaconej pensji; „spóźniona wypłata” zostaje przy terminie wypłaty, a „zaległa wypłata” przy przedawnieniu.
+  'odsetki-za-spozniona-wyplate': ['odsetki', 'wezwanie do zapłaty wynagrodzenia', 'pracodawca nie płaci', 'nie dostałem wypłaty', 'nie dostałam wypłaty', 'nie dostałem pensji', 'nie dostałam pensji', 'brak wypłaty', 'niewypłacone wynagrodzenie', 'opóźnienie w wypłacie wynagrodzenia', 'odejście z winy pracodawcy', 'rozwiązanie umowy z winy pracodawcy', 'fundusz gwarantowanych świadczeń pracowniczych', 'FGŚP', 'upadłość pracodawcy'],
 };
 
 /**
