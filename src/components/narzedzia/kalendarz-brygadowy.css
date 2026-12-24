@@ -247,6 +247,10 @@ span.znak[data-z="W"] {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(8rem, 1fr));
 }
+.miejsce:has(input:disabled) {
+  opacity: 0.3;
+  cursor: not-allowed;
+}
 .miejsce:has(input:checked) {
   outline: 3px solid var(--color-akcent);
   outline-offset: 1px;
@@ -782,10 +786,16 @@ span.znak[data-z="W"] {
     color: #6b7480;
     font-weight: 400;
   }
-  .kartka-tabela-5 td,
-  .kartka-tabela-6 td {
+  .kartka-tabela-5 td {
     height: 2.95mm;
     font-size: 6.5pt;
+  }
+  .kartka-tabela-6 td,
+  .kartka-tabela-6 th {
+    height: 2.4mm;
+    padding-block: 0;
+    font-size: 6pt;
+    line-height: 1;
   }
   .kartka-tabela-3 td,
   .kartka-tabela-2 td {

@@ -197,6 +197,10 @@ describe('kalendarz brygadowy: wpisane dni', () => {
     // Urlop wpisany w dzień wolny z cyklu nie jest zmianą na urlopie.
     expect(podsumujRok({ ...o, zmienione: new Map([[wolny, 'U']]) }, 2027).urlop).toBe(0);
   });
+  it('pomyłka L4 → urlop na te same dni nie zostawia L4 w dniach wolnych', () => {
+    const l4 = { ...o, zmienione: ustawDni(o, '2027-07-05', '2027-07-18', 'L').zmienione };
+    expect([...new Set(ustawDni(l4, '2027-07-05', '2027-07-18', 'U').zmienione.values())]).toEqual(['U']);
+  });
   it('wysyłany grafik nie zdradza L4: w dniu ze zmianą jest wolne, w dniu wolnym nie ma żadnego wpisu', () => {
     const { zmienione } = ustawDni(o, '2027-07-05', '2027-07-18', 'L');
     const wyslane = bezL4({ ...o, zmienione });

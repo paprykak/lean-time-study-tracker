@@ -2,7 +2,7 @@ import AxeBuilder from '@axe-core/playwright';
 import { expect, test, type Page } from '@playwright/test';
 import jsQR from 'jsqr';
 import { adresNarzedzia } from '../../src/data/narzedzia';
-import { SYSTEMY, odczytajStan } from '../../src/lib/narzedzia/brygady';
+import { SYSTEMY, odczytajStan, systemZId } from '../../src/lib/narzedzia/brygady';
 
 // Kalendarz brygadowy: od dotknięcia zmiany do kalendarza, linku, kodu QR, pliku i kartki. Zegar ustawiony na czwartek
 // 24 grudnia 2026 r. (Wigilia, dzień wolny od pracy), żeby daty w testach się nie starzały.
@@ -90,6 +90,15 @@ test('link dla brygady: odbiorca wybiera tylko brygadę i ma swój kalendarz', a
   await page.getByLabel('popołudnie, 4. z 4').check({ force: true });
   expect(new URL(page.url()).hash).toMatch(/d=2026-12-12.*i=3/);
   await expect(page.locator('[data-nazwa="1"]')).toHaveValue('Zielona');
+  // Miejsca, w którym nie ma dziś żadnej brygady, nie da się wskazać ani palcem, ani strzałką.
+  await expect(page.getByLabel('rano, 2. z 4')).toBeDisabled();
+  await expect(w(page, 'tylko-brygady')).toBeVisible();
+  await page.getByLabel('popołudnie, 4. z 4').press('ArrowRight');
+  expect(new URL(page.url()).hash).toMatch(/d=2026-12-12.*n=A\.Zielona.*i=\d/);
+  await page.getByRole('button', { name: 'Ułóż własny grafik' }).click();
+  await expect(page.getByLabel('rano, 2. z 4')).toBeEnabled();
+  await page.goBack();
+  await expect(w(page, 'dzis')).toHaveText(/^(?:Nocka|Rano|Popołudnie|Wolne)/);
 });
 
 test('zmiana dnia: dodatkowe wolne liczy się w miesiącu, a L4 nie wychodzi w wysłanym linku', async ({ page }) => {
@@ -163,6 +172,8 @@ test('praca tygodniami i własny cykl', async ({ page }) => {
   // Wigilia jest wolna, a następny dzień roboczy to poniedziałek 28 grudnia: tydzień nocny.
   await expect(w(page, 'dzis')).toHaveText('Wolne');
   await expect(w(page, 'wolne')).toHaveText(/^Wolne\sdo\sniedzieli\s27\sgrudnia\swłącznie\.\sPotem\sw\sponiedziałek\snocka\sod\s22:00\.$/);
+  // Święta w sobotę (1 maja i 25 grudnia 2027 r.): inny dzień wolny, a nie porównanie z „pracą od poniedziałku do piątku”.
+  await expect(w(page, 'wymiar')).toHaveText(/^W\s2027\sroku\s2\sświęta\swypadają\sw\ssobotę\s\(1\smaja,\s25\sgrudnia\)/);
   await page.locator('[data-w="rok"]').selectOption('2026');
   await expect(page.locator('[data-dzien="2026-12-23"]')).toHaveAttribute('aria-label', /popołudnie/);
   await expect(page.locator('[data-dzien="2026-12-28"]')).toHaveAttribute('aria-label', /nocka\s22:00–6:00/);
@@ -218,6 +229,8 @@ test('przypadkowe dotknięcie innego cyklu niczego nie kasuje, a wpisane dni prz
   await page.locator('[name="system"][value="4b"]').check();
   await expect(w(page, 'dzis')).toHaveText('Wskaż swoje miejsce w cyklu');
   await expect(w(page, 'po-zmianie')).toBeVisible();
+  await page.evaluate(() => (location.hash = 'tresc'));
+  await expect(page).toHaveURL(pelny);
   await page.locator('[name="system"][value="4a"]').check();
   await expect(w(page, 'dzis')).toHaveText(/^Nocka/);
   expect(page.url()).toBe(pelny);
@@ -323,7 +336,7 @@ test('kartki: rok osoby i rok brygad mieszczą się na jednej stronie A4 w każd
   test.skip(browserName !== 'chromium' || info.project.name !== 'komputer', 'PDF tworzy tylko Chromium');
   test.setTimeout(60_000);
   const strony = async () => ((await page.pdf({ preferCSSPageSize: true, printBackground: true })).toString('latin1').match(/\/Type\s*\/Page[^s]/g) ?? []).length;
-  for (const x of SYSTEMY) {
+  for (const x of [...SYSTEMY, systemZId('x8-RRPPNN-6')!, systemZId('x8-RRPPNNWWWW-5')!]) {
     await page.goto('about:blank');
     await page.goto(`${ADRES}#s=${x.id}&d=2026-12-21&r=2027`);
     await expect(page.locator('.miesiac')).toHaveCount(12);

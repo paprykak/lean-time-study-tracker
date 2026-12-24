@@ -159,9 +159,15 @@ export function uruchomKalendarz(korzen: HTMLElement) {
     }
     w('do-dzis').hidden = dzisiaj;
     const wybrane = stan && stan.sys.id === sys.id ? dzienCyklu(sys, startBrygady(sys, stan.start, stan.moja), d) : -1;
+    // Grafik z linku brygady: do wyboru są tylko miejsca jego brygad. Inne przesunęłoby grafik wszystkich, a klawiatura po
+    // drodze zaznacza kolejne pola.
+    const wspolny = [stan, odlozony].find((x) => x?.wspolny && x.sys.id === sys.id);
+    const brygadyDnia = wspolny && wspolny.nazwy.map((_, i) => dzienCyklu(sys, startBrygady(sys, wspolny.start, i), d));
+    w('tylko-brygady').hidden = !wspolny;
     const kafel = (poz: number) => {
       const pole = el('input', { klasa: 'sr-only', atrybuty: { type: 'radio', name: 'miejsce', value: String(poz), autocomplete: 'off', 'aria-label': typografia(nazwaMiejsca(sys, poz)) } });
       pole.checked = poz === wybrane;
+      pole.disabled = !!brygadyDnia && !brygadyDnia.includes(poz);
       const znak = sys.tygodniami ? zmianaTygodnia(sys, poz).kod : (sys.cykl[poz] as KodDnia);
       const { ktory, z } = miejsceWCiagu(sys.cykl, poz);
       return el('label', { klasa: 'miejsce', z: znak }, [
@@ -188,7 +194,7 @@ export function uruchomKalendarz(korzen: HTMLElement) {
         : bladGodziny
           ? dlugoscZFormularza() === 12
             ? 'Wpisz początek dniówki: godzinę przed południem, na przykład 7:00.'
-            : 'Wpisz początek zmiany rannej, najpóźniej 7:59, na przykład 6:00. Przy późniejszym nocka zaczynałaby się dopiero następnego dnia.'
+            : 'Wpisz początek zmiany rannej, najpóźniej 7:59, na przykład 6:00. Przy późniejszym nocka zaczynałaby się dopiero następnego dnia: zostaw wtedy 6:00 i patrz na same litery.'
           : null,
       bladDnia ? poleDnia : bladGodziny ? polePierwszej : undefined,
     );
@@ -216,8 +222,9 @@ export function uruchomKalendarz(korzen: HTMLElement) {
 
   /** `nowy`: osobny wpis w historii, więc „Wstecz” wraca do poprzedniego ekranu (wybór brygady). */
   const zapiszAdres = (nowy = false) => {
-    if (!stan) return;
-    const cel = `#${zapiszStan(stan, stan.dlaBrygady)}`;
+    const st = stan ?? odlozony;
+    if (!st) return;
+    const cel = `#${zapiszStan(st, st.dlaBrygady)}`;
     if (location.hash === cel) return;
     if (nowy) history.pushState(null, '', cel);
     else history.replaceState(history.state, '', cel);
@@ -344,8 +351,11 @@ export function uruchomKalendarz(korzen: HTMLElement) {
     const etat = `pełny etat (${liczba(c.wymiar)} h)`;
     const wpisane = [...st.zmienione].filter(([d, k]) => k === 'W' && d.startsWith(String(st.rok)) && pracuje(kodZCyklu(st.sys, o.start, d))).length;
     const wpisaneOpis = wpisane ? ` Wpisane w kalendarzu: ${wpisane}.` : '';
+    const wSobote = st.sys.tygodniami ? swietaOsoby(o, st.rok).filter((x) => dt(x.data) === 6) : [];
     w('wymiar').textContent = typografia(
-      st.sys.dlugosc === 8 && dolozyc > 0
+      wSobote.length
+        ? `W ${st.rok} roku ${odmiana(wSobote.length, ['święto wypada', 'święta wypadają', 'świąt wypada'])} w sobotę (${wSobote.map((x) => dzienIMiesiac(x.data)).join(', ')}). Przy pełnym etacie pracodawca daje za każde inny dzień wolny, bo święto w sobotę obniża wymiar czasu pracy (art. 130 § 2 Kodeksu pracy).${wpisaneOpis} Termin ustala zakład. Urlop to osobne dni.`
+        : st.sys.dlugosc === 8 && !st.sys.tygodniami && dolozyc > 0
         ? `Sam cykl ma w ${st.rok} roku ${odmiana(c.wolneWCyklu, ['wolny dzień', 'wolne dni', 'wolnych dni'])}. Wolnych musi być co najmniej tyle, ile ma ktoś, kto pracuje od poniedziałku do piątku: ${c.wolneNalezne}. Dlatego zakład dokłada wolne do cyklu, przy pełnym etacie przez cały rok ok. ${odmiana(dolozyc, ['dzień', 'dni', 'dni'])}.${wpisaneOpis} Dokładną liczbę podadzą kadry, bo liczy się ją w okresach rozliczeniowych. Urlop to osobne dni.`
         : c.roznica >= st.sys.dlugosc
           ? `Sam cykl ma w ${st.rok} roku ${liczba(c.godziny)} h, o ${liczba(c.roznica)} h więcej niż ${etat}. Zakład zwykle wyrównuje to wolnymi, przy pełnym etacie przez cały rok ok. ${odmiana(zmian, ['dzień', 'dni', 'dni'])}.${wpisaneOpis} Dokładną liczbę podadzą kadry, bo liczy się ją w okresach rozliczeniowych. Urlop to osobne dni.`
@@ -462,8 +472,7 @@ export function uruchomKalendarz(korzen: HTMLElement) {
     w('zmien-brygade').hidden = !stan?.wspolny;
     w('po-zmianie').hidden = !(kreator && !stan && odlozony?.zmienione.size);
     for (const e of korzen.querySelectorAll<HTMLElement>('[data-gotowe]')) e.hidden = !gotowe;
-    // Druk z menu przeglądarki daje kartkę z grafikiem, a przed ułożeniem grafiku zwykłą stronę.
-    document.body.classList.toggle('druk-grafiku', gotowe);
+    if (!gotowe) rysujKartke(false);
     pokazGrupe();
     pokazWlasny();
     pokazMiejsca();
@@ -516,6 +525,8 @@ export function uruchomKalendarz(korzen: HTMLElement) {
 
   /** Kartkę budujemy dopiero do druku: to kilkaset pól, a na ekranie jej nie widać. */
   const rysujKartke = (brygady: boolean, kod?: SVGElement) => {
+    // Druk pokazuje samą kartkę tylko wtedy, gdy jest zbudowana: przeglądarka bez zdarzenia beforeprint wydrukuje zwykłą stronę.
+    document.body.classList.toggle('druk-grafiku', !!stan && !stan.dlaBrygady);
     if (!stan || stan.dlaBrygady) return kartka.replaceChildren();
     const st = stan;
     const o = osoba(st);
@@ -720,7 +731,7 @@ export function uruchomKalendarz(korzen: HTMLElement) {
   const zmienCykl = () => {
     if (stan) odlozony = stan;
     const sys = systemZFormularza();
-    stan = odlozony && sys && sys.id === odlozony.sys.id ? odlozony : null;
+    stan = odlozony && sys && sys.id === odlozony.sys.id ? { ...odlozony, pierwsza: pierwszaZFormularza() ?? odlozony.pierwsza } : null;
     rysuj();
   };
   const fokus = (id: string) => {
@@ -856,6 +867,7 @@ export function uruchomKalendarz(korzen: HTMLElement) {
       case 'kod':
         return void kodQr(linkBrygady(stan)).then(
           (svg) => {
+            komunikat('komunikat-brygady', '');
             w('kod').replaceChildren(svg);
             oknoKodu.showModal();
           },

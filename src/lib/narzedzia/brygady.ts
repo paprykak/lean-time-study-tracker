@@ -321,7 +321,8 @@ export function bezL4(o: Osoba): Map<string, KodDnia> {
 
 /**
  * Wpisuje to samo w kilka dni naraz (urlop od–do). Jeden dzień zmieniamy dokładnie tak, jak wskazano. W zakresie L4 trafia
- * w każdy dzień, a urlop, wolne i zamiana tylko w dni, w które z cyklu jest zmiana. `null` przywraca cykl.
+ * w każdy dzień, a urlop, wolne i zamiana tylko w dni, w które z cyklu jest zmiana; w dniach wolnych z cyklu znika wtedy
+ * wcześniejszy wpis (pomyłkowe L4 nie zostaje w środku urlopu). `null` przywraca cykl.
  * Zwraca nową mapę i liczbę dni, w których po zmianie jest wskazany kod.
  */
 export function ustawDni(o: Osoba, od: string, doDnia: string, kod: KodDnia | null): { zmienione: Map<string, KodDnia>; dni: number } {
@@ -329,7 +330,10 @@ export function ustawDni(o: Osoba, od: string, doDnia: string, kod: KodDnia | nu
   let dni = 0;
   for (const d of dniZakresu(od, doDnia)) {
     const zCyklu = kodZCyklu(o.sys, o.start, d);
-    if (kod !== null && od !== doDnia && kod !== 'L' && !pracuje(zCyklu)) continue;
+    if (kod !== null && od !== doDnia && kod !== 'L' && !pracuje(zCyklu)) {
+      zmienione.delete(d);
+      continue;
+    }
     if (kod === null || kod === zCyklu) zmienione.delete(d);
     else zmienione.set(d, kod);
     dni++;

@@ -106,6 +106,7 @@ const faq = [
           </div>
           <p class="meta mt-1" data-w="miejsce-dzien"></p>
           <div class="miejsca mt-2" data-w="miejsca"></div>
+          <p class="meta mt-2" data-w="tylko-brygady" hidden>To grafik Twojej brygady, więc wybierasz jedną z jego brygad. Nie ma tu Twojej zmiany? <button type="button" class="link" data-od-nowa>Ułóż własny grafik</button></p>
           <p data-w="do-dzis" hidden><button type="button" class="link inline-flex min-h-11 items-center" data-wskaz="dzis">Wróć do dzisiejszego dnia</button></p>
         </fieldset>
 
@@ -151,6 +152,7 @@ const faq = [
         <p class="zmien mt-3" data-w="zmien" hidden>
           <button type="button" class="link inline-flex min-h-11 items-center" data-kreator>Zmień cykl albo miejsce w cyklu</button>
           <button type="button" class="link inline-flex min-h-11 items-center" data-w="zmien-brygade" data-zmien-brygade hidden>Zmień brygadę</button>
+          <button type="button" class="link inline-flex min-h-11 items-center" data-od-nowa>To nie mój grafik</button>
         </p>
         <noscript><p class="wynik-uwaga">Kalendarz układa się w przeglądarce i potrzebuje JavaScriptu. Cykle i godziny znajdziesz w tabeli poniżej.</p></noscript>
       </div>
@@ -220,7 +222,7 @@ const faq = [
       <div class="zakres-dni mt-4">
         <label for="k-do" class="etykieta-pola">Do którego dnia?</label>
         <input id="k-do" type="date" class="pole mt-1" aria-describedby="k-do-opis k-do-blad" />
-        <p id="k-do-opis" class="meta mt-1">Jeden dzień? Zostaw. Dłuższy urlop? Wpisz ostatni dzień: zmienimy tylko dni, w które masz zmianę.</p>
+        <p id="k-do-opis" class="meta mt-1">Jeden dzień? Zostaw. Dłuższy urlop? Wpisz ostatni dzień: zmienimy tylko dni ze zmianą. L4 wpisze się w każdy dzień.</p>
         <p id="k-do-blad" class="blad-pola" role="alert" hidden></p>
       </div>
       <div class="wybor-dnia mt-4" data-w="wybor-dnia"></div>
