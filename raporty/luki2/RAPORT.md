@@ -2,7 +2,23 @@
 
 Gałąź `fabryka/luki2`. Dwa nowe narzędzia: `/narzedzia/potracenia-z-wyplaty` („Komornik i potrącenia z wypłaty”)
 i `/narzedzia/nieobecnosc-nieusprawiedliwiona` („Nieusprawiedliwiona nieobecność i porzucenie pracy”).
-Wynik pełnego checku: @@CHECK@@
+Wynik pełnego checku: **czerwony przez jeden test cudzej strony**, poza tym zielony (niżej).
+
+## Wyniki testów (24.12.2026 r., bez iPhone'a)
+
+| Kontrola | Wynik |
+|---|---|
+| `astro check`, testy jednostkowe | bez błędów, 2803 z 2803 |
+| Kontrola SEO i budżet rozmiaru | 152 strony, 0 błędów |
+| E2E i axe (komputer, Android) | 2524 zaliczone, **1 niezaliczony**, 361 pominiętych z założenia |
+| Lighthouse, build produkcji (`check:start`) | zaliczone; uruchomione osobno, bo `npm run check` kończy się na E2E |
+
+Niezaliczony: `uklad-320.spec.ts`, `posilki-profilaktyczne` przy 320 px. Podpowiedź „nie znam” ma 68,5 px, a w polu jest 67 px.
+Test tak samo nie przechodzi na stanie bazowym (`70b4855`), więc nie jest to skutek tego pakietu. Cudzych stron nie zmieniam,
+dlatego strona zostaje bez zmian, a ostatni commit nie ma w tytule „pełny check zielony”.
+
+**Gotowa poprawka:** w `src/pages/narzedzia/posilki-profilaktyczne.astro:74` usunąć `placeholder="nie znam"`; pod polem jest już
+„Puste pole: nie znam.”. Sprawdzona lokalnie i cofnięta: testy tej strony (komputer i Android) przechodzą.
 
 ## Badanie popytu 2
 
@@ -79,7 +95,8 @@ SR dla Wrocławia-Śródmieścia, X P 167/16 (SAOS 292860).
 Dwóch niezależnych weryfikatorów dostało pliki i teksty przepisów, bez moich wniosków. Prawny zgłosił 12 znalezisk
 (najważniejsze: źle liczone jednodniowe wynagrodzenie, brak informacji o zasiłku po własnym wypowiedzeniu i o sumowaniu dochodów),
 kodu i UX 20 (najważniejsze: warunek ochrony zlecenia, termin podany bez założenia, brak ostrzeżenia o pensji poniżej minimalnej).
-Poprawione wszystkie poza jednym: „rzucam pracę” zostaje przy okresie wypowiedzenia, bo to narzędzie też odpowiada.
+Poprawione wszystkie poza dwoma hasłami: „rzucam pracę” zostaje przy okresie wypowiedzenia, bo to narzędzie też odpowiada,
+a „rzucić palenie” nadal trafia do nieobecności.
 Poprawek nie oglądał już drugi raz weryfikator; sprawdziły je testy.
 
 ## Propozycje na następną rundę
