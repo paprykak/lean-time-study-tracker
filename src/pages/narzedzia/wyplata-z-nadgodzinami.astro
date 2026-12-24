@@ -124,7 +124,7 @@ const faq = [
   import { typografia } from '../../lib/typografia.mjs';
   import { odmiana } from '../../lib/redakcja';
   import { ustawDzisiejszeWartosci } from '../../lib/narzedzia/dzis-w-formularzu';
-  import { liczPoPowrocie, pokazBlad } from '../../lib/narzedzia/formularz';
+  import { liczPoPowrocie, pokazBlad, pokazSzczegoly } from '../../lib/narzedzia/formularz';
 
   // „w czerwcu”, „we wrześniu”
   const wMiesiacu = (m: number) => `${m === 9 ? 'we' : 'w'} ${nazwaMiesiaca(m, 'miejscownik')}`;
@@ -155,9 +155,9 @@ const faq = [
         : ['noc'];
       pokazBlad(form.querySelector<HTMLElement>('[data-blad="dane"]')!, blad, zle.map(el));
       const uwaga = w('uwaga');
+      pokazSzczegoly(form, !blad);
       if (blad) {
         w('netto').textContent = '—';
-        uwaga.hidden = true;
         return;
       }
       const r = wyplataZDodatkami({

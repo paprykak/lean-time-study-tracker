@@ -101,7 +101,7 @@ const faq = [
   import { dataPoPolsku, dniMiedzy, poprawnaData } from '../../lib/narzedzia/terminy';
   import { typografia } from '../../lib/typografia.mjs';
   import { ustawDzisiejszeWartosci } from '../../lib/narzedzia/dzis-w-formularzu';
-  import { liczPoPowrocie, pokazBlad } from '../../lib/narzedzia/formularz';
+  import { liczPoPowrocie, pokazBlad, pokazSzczegoly } from '../../lib/narzedzia/formularz';
 
   const form = document.querySelector<HTMLFormElement>('[data-robocze]');
   if (form) {
@@ -129,9 +129,9 @@ const faq = [
         zle = [el('n')];
       }
       pokazBlad(form.querySelector<HTMLElement>('[data-blad="dane"]')!, blad, zle);
+      pokazSzczegoly(form, !blad);
       if (blad) {
         w('robocze').textContent = '—';
-        w('opis').textContent = '';
         return;
       }
       const r = dniRobocze(od, do_, soboty);

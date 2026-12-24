@@ -132,7 +132,7 @@ const faq = [
   import { liczba } from '../../lib/narzedzia/format';
   import { kwotyNaDzien, odszkodowanie } from '../../lib/narzedzia/odszkodowanie-wypadek';
   import { dataPoPolsku, dzisWPolsce, poprawnaData } from '../../lib/narzedzia/terminy';
-  import { liczPoPowrocie, pokazBlad } from '../../lib/narzedzia/formularz';
+  import { liczPoPowrocie, pokazBlad, pokazSzczegoly } from '../../lib/narzedzia/formularz';
 
   const form = document.querySelector<HTMLFormElement>('[data-odszkodowanie]');
   if (form) {
@@ -155,9 +155,9 @@ const faq = [
       }
       pokazBlad(form.querySelector<HTMLElement>('[data-blad="dane"]')!, blad, zlePole ? el(zlePole) : []);
       const uwaga = w('uwaga');
+      pokazSzczegoly(form, !blad);
       if (blad) {
         w('razem').textContent = '—';
-        uwaga.hidden = true;
         return;
       }
       const r = odszkodowanie({ dataDecyzji: data, procent, poprzedni, niezdolnosc: el('niezdolnosc').checked });

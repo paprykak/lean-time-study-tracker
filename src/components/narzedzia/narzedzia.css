@@ -136,6 +136,29 @@
   display: none;
 }
 
+/* Błędne dane w polach (pokazSzczegoly w src/lib/narzedzia/formularz.ts): wiersze z „—” zamiast poprzednich wartości, reszta
+   szczegółów niewidoczna. visibility zostawia miejsce, więc strona nie skacze. Wiersz, którego opis albo obecność też
+   zależy od danych (dt z data-w, data-wiersz), i lista tworzona w całości przez skrypt (data-w) znikają razem z opisami. */
+.kalkulator-wynik[data-bez-wyniku] .wynik-lista dd,
+.kalkulator-wynik[data-bez-wyniku] .wynik-lista dt[data-w],
+.kalkulator-wynik[data-bez-wyniku] .status-terminu,
+.kalkulator-wynik[data-bez-wyniku] [aria-live] .meta,
+.kalkulator-wynik[data-bez-wyniku] [data-wiersz],
+.kalkulator-wynik[data-bez-wyniku] > [data-w]:not(h2):not([aria-live]) {
+  visibility: hidden;
+}
+.kalkulator-wynik[data-bez-wyniku] .wynik-lista dd {
+  position: relative;
+}
+.kalkulator-wynik[data-bez-wyniku] .wynik-lista:not([data-w]) > div:not([data-wiersz]) > dt:not([data-w]) + dd::before {
+  content: '—';
+  position: absolute;
+  top: 0;
+  left: 0;
+  color: var(--color-tekst);
+  visibility: visible;
+}
+
 /* Status terminu (szkolenia, uprawnienia): kolor i tekst, nigdy sam kolor. */
 .status-terminu {
   display: inline-flex;

@@ -149,7 +149,7 @@ const faq = [
   import { godz, wpisanaLiczba, zl } from '../../lib/narzedzia/format';
   import { typografia } from '../../lib/typografia.mjs';
   import { ustawDzisiejszeWartosci } from '../../lib/narzedzia/dzis-w-formularzu';
-  import { liczPoPowrocie, pokazBlad } from '../../lib/narzedzia/formularz';
+  import { liczPoPowrocie, pokazBlad, pokazSzczegoly } from '../../lib/narzedzia/formularz';
 
   const form = document.querySelector<HTMLFormElement>('[data-przestoj]');
   if (form) {
@@ -178,6 +178,7 @@ const faq = [
         : rodzaj !== 'bez-stawki' && !(stawka > 0) ? ['stawka']
         : ['stale', 'zmienne', 'zgodz'].filter((n) => !(liczba(n) >= 0));
       pokazBlad(b, blad, zle.map((n) => form.elements.namedItem(n) as HTMLInputElement));
+      pokazSzczegoly(form, !blad);
       if (blad) {
         w('kwota').textContent = '—';
         return;

@@ -120,7 +120,7 @@ const faq = [
 </StronaNarzedzia>
 
 <script>
-  import { liczPoPowrocie, pokazBlad } from '../../lib/narzedzia/formularz';
+  import { liczPoPowrocie, pokazBlad, pokazSzczegoly } from '../../lib/narzedzia/formularz';
   import { kosztPracodawcy, type RokKosztu } from '../../lib/narzedzia/koszt-pracodawcy';
   import { wpisanaLiczba, zl } from '../../lib/narzedzia/format';
   import { ustawDzisiejszeWartosci } from '../../lib/narzedzia/dzis-w-formularzu';
@@ -142,6 +142,7 @@ const faq = [
         : !(wypadkowa >= 0.4 && wypadkowa <= 8.12) ? 'Stopa wypadkowa wynosi od 0,40% do 8,12%.'
         : null;
       pokazBlad(b, blad, !(brutto > 0 && brutto < 1_000_000) ? el('brutto') : el('wypadkowa'));
+      pokazSzczegoly(form, !blad);
       if (blad) {
         w('koszt').textContent = '—';
         return;

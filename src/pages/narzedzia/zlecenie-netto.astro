@@ -130,7 +130,7 @@ const faq = [
 </StronaNarzedzia>
 
 <script>
-  import { liczPoPowrocie, pokazBlad } from '../../lib/narzedzia/formularz';
+  import { liczPoPowrocie, pokazBlad, pokazSzczegoly } from '../../lib/narzedzia/formularz';
   import { nettoZlecenie, type StatusZleceniobiorcy } from '../../lib/narzedzia/zlecenie';
   import { wpisanaLiczba, zl } from '../../lib/narzedzia/format';
   import { typografia } from '../../lib/typografia.mjs';
@@ -147,6 +147,7 @@ const faq = [
       const b = form.querySelector<HTMLElement>('[data-blad="brutto"]')!;
       const blad = !(brutto > 0 && brutto < 1_000_000) ? 'Wpisz kwotę brutto z umowy, na przykład 3000.' : null;
       pokazBlad(b, blad, el('brutto'));
+      pokazSzczegoly(form, !blad);
       if (blad) {
         w('netto').textContent = '—';
         return;

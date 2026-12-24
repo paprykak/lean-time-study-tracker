@@ -128,7 +128,7 @@ const faq = [
   import { typografia } from '../../lib/typografia.mjs';
   import { odmiana } from '../../lib/redakcja';
   import { ustawDzisiejszeWartosci } from '../../lib/narzedzia/dzis-w-formularzu';
-  import { liczPoPowrocie, pokazBlad } from '../../lib/narzedzia/formularz';
+  import { liczPoPowrocie, pokazBlad, pokazSzczegoly } from '../../lib/narzedzia/formularz';
 
   const form = document.querySelector<HTMLFormElement>('[data-po-ustaniu]');
   if (form) {
@@ -156,9 +156,9 @@ const faq = [
       }
       pokazBlad(form.querySelector<HTMLElement>('[data-blad="dane"]')!, blad, zle);
       const status = w('status');
+      pokazSzczegoly(form, !blad);
       if (blad) {
         w('dni').textContent = '—';
-        status.hidden = true;
         return;
       }
       const r = zasilekPoUstaniu({ ustanie, poczatek, koniec, przyczyna: el('przyczyna').value as PrzyczynaPo, wylaczenie: el('wylaczenie').checked });

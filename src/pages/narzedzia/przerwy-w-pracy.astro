@@ -147,7 +147,7 @@ const faq = [
   import { godzinyIMinuty } from '../../lib/narzedzia/czas-pracy';
   import { wpisanaLiczba } from '../../lib/narzedzia/format';
   import { typografia } from '../../lib/typografia.mjs';
-  import { liczPoPowrocie, pokazBlad } from '../../lib/narzedzia/formularz';
+  import { liczPoPowrocie, pokazBlad, pokazSzczegoly } from '../../lib/narzedzia/formularz';
 
   const form = document.querySelector<HTMLFormElement>('[data-przerwy]');
   if (form) {
@@ -166,6 +166,7 @@ const faq = [
         : zlyMonitor ? 'Godziny przy monitorze: od połowy do całej zmiany (poniżej połowy ta przerwa nie przysługuje).'
         : null;
       pokazBlad(b, blad, pole(!(h > 0 && h <= 24) ? 'godziny' : !(n >= 0 && n <= 60) ? 'niewliczana' : 'monitorGodzin'));
+      pokazSzczegoly(form, !blad);
       if (blad) {
         w('wliczane').textContent = '—';
         return;

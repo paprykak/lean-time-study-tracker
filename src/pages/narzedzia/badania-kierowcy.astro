@@ -129,7 +129,7 @@ const faq = [
         </div>
       </div>
       <dl class="wynik-lista">
-        <div data-w="wiersz-60"><dt>60. urodziny</dt><dd data-w="dzien60">{v.dzien60}</dd></div>
+        <div data-w="wiersz-60" data-wiersz><dt>60. urodziny</dt><dd data-w="dzien60">{v.dzien60}</dd></div>
         <div><dt>Kto płaci</dt><dd data-w="placi">{v.placi}</dd></div>
         <div><dt>Opłata za badanie lekarskie</dt><dd data-w="oplata-lek">{v.oplataLek}</dd></div>
         <div><dt>Psychotesty</dt><dd data-w="oplata-psy">{v.oplataPsy}</dd></div>
@@ -224,7 +224,7 @@ const faq = [
   import { ustawDzisiejszeWartosci } from '../../lib/narzedzia/dzis-w-formularzu';
   import { plikIcs } from '../../lib/narzedzia/kalendarz-ics';
   import { typografia } from '../../lib/typografia.mjs';
-  import { liczPoPowrocie, pokazBlad } from '../../lib/narzedzia/formularz';
+  import { liczPoPowrocie, pokazBlad, pokazSzczegoly } from '../../lib/narzedzia/formularz';
 
   const form = document.querySelector<HTMLFormElement>('[data-kierowca]');
   if (form) {
@@ -261,17 +261,11 @@ const faq = [
     const pokazBledy = () => {
       for (const n of POLA_DAT) pokazBlad(form.querySelector<HTMLElement>(`[data-blad="${n}"]`)!, bledy.get(n) ?? null, pole(n));
     };
-    const pusty = () => {
+    const pusty = (kierowca: boolean) => {
+      pokazSzczegoly(form, false);
+      pisz('naglowek-lek', kierowca ? 'Następne badanie lekarskie najpóźniej' : 'Następne badanie okresowe');
       pisz('lek', 'Wpisz daty');
-      ustawStatus('status-lek', null);
-      ustawStatus('status-psy', null);
-      w('lek-opis').textContent = '';
-      w('lek-ostroznie').hidden = true;
-      w('psy-ostroznie').hidden = true;
       w('psy').textContent = '—';
-      w('psy-opis').textContent = '';
-      w('uwaga').hidden = true;
-      w('wiersz-60').hidden = true;
       wydarzenia = [];
       ics.disabled = true;
     };
@@ -318,8 +312,9 @@ const faq = [
         blad('psyTermin', null);
       }
       pokazBledy();
-      if (!ok) return pusty();
+      if (!ok) return pusty(kierowca);
 
+      pokazSzczegoly(form, true);
       const r = widok({ rola, urodzenie: v('urodzenie'), lek: v('lek'), lekTermin: v('lekTermin') || null, psy: v('psy'), psyTermin: v('psyTermin') || null }, dzis);
       pisz('naglowek-lek', r.naglowekLek);
       pisz('lek', r.lek);

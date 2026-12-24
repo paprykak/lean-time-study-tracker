@@ -227,7 +227,7 @@ const faq = [
   import { delegacjaZagraniczna, ileDietZagranicznych, stawki, wWalucie, type Dojazd } from '../../lib/narzedzia/delegacja-zagraniczna';
   import { dniMiedzy, poprawnaData } from '../../lib/narzedzia/terminy';
   import { ustawDzisiejszeWartosci } from '../../lib/narzedzia/dzis-w-formularzu';
-  import { liczPoPowrocie, pokazBlad } from '../../lib/narzedzia/formularz';
+  import { liczPoPowrocie, pokazBlad, pokazSzczegoly } from '../../lib/narzedzia/formularz';
   import { odmiana } from '../../lib/redakcja';
 
   const form = document.querySelector<HTMLFormElement>('[data-zagraniczna]');
@@ -269,9 +269,8 @@ const faq = [
     };
 
     const pusto = () => {
-      for (const k of ['razem', 'dieta', 'potracenie', 'noclegi', 'dojazd', 'komunikacja']) w(k).textContent = '—';
-      w('czas').textContent = '';
-      form.querySelector<HTMLElement>('[data-wiersz="pln"]')!.hidden = true;
+      pokazSzczegoly(form, false);
+      w('razem').textContent = '—';
     };
 
     const przelicz = () => {
@@ -329,6 +328,7 @@ const faq = [
         dojazd: el('dojazd').value as Dojazd,
         komunikacja: el('komunikacja').checked,
       });
+      pokazSzczegoly(form, true);
       w('razem').textContent = wWalucie(r.razem, s.waluta);
       w('czas').textContent = `Za granicą: ${czasPodrozy(r.czas)}`;
       w('dieta').textContent = `${wWalucie(r.dietaPrzedPotraceniem, s.waluta)} (${ileDietZagranicznych(r.liczbaDiet)} po ${wWalucie(s.dieta, s.waluta)})`;

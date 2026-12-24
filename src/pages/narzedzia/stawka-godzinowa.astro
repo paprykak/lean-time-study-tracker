@@ -97,7 +97,7 @@ const faq = [
   import { wpisanaLiczba, zl } from '../../lib/narzedzia/format';
   import { typografia } from '../../lib/typografia.mjs';
   import { ustawDzisiejszeWartosci } from '../../lib/narzedzia/dzis-w-formularzu';
-  import { liczPoPowrocie, pokazBlad } from '../../lib/narzedzia/formularz';
+  import { liczPoPowrocie, pokazBlad, pokazSzczegoly } from '../../lib/narzedzia/formularz';
 
   const form = document.querySelector<HTMLFormElement>('[data-stawka]');
   if (form) {
@@ -108,6 +108,7 @@ const faq = [
       const b = form.querySelector<HTMLElement>('[data-blad="pensja"]')!;
       const blad = !(pensja > 0 && pensja < 1_000_000) ? 'Wpisz pensję brutto, na przykład 6000.' : null;
       pokazBlad(b, blad, form.elements.namedItem('pensja') as HTMLInputElement);
+      pokazSzczegoly(form, !blad);
       if (blad) {
         w('srednio').textContent = '—';
         return;

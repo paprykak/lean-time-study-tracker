@@ -154,6 +154,7 @@ const faq = [
       if (blad || !r) {
         // Cały wynik znika przy błędzie, a nie tylko główna kwota (audyt jakości 6, D-3; wzór: audyt 4, B-1).
         for (const k of ['pierwsze', 'dalej', 'podstawa', 'wskaznik', 'razem', 'koniec']) w(k).textContent = '—';
+        pisz('naglowek', 'Miesięcznie brutto');
         pisz('dalej-opis', 'Po 3 miesiącach, miesięcznie');
         return;
       }

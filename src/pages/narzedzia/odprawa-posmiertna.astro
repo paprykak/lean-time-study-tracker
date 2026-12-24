@@ -129,7 +129,7 @@ const faq = [
   import { odprawaPosmiertna } from '../../lib/narzedzia/odprawa-posmiertna';
   import { odmiana } from '../../lib/redakcja';
   import { typografia } from '../../lib/typografia.mjs';
-  import { liczPoPowrocie, pokazBlad } from '../../lib/narzedzia/formularz';
+  import { liczPoPowrocie, pokazBlad, pokazSzczegoly } from '../../lib/narzedzia/formularz';
 
   const form = document.querySelector<HTMLFormElement>('[data-posmiertna]');
   if (form) {
@@ -149,9 +149,9 @@ const faq = [
       else if (!(ubezpieczenie >= 0)) blad = 'Wpisz kwotę z ubezpieczenia albo 0.';
       const zlePole = !(pensja > 0 && pensja < 1_000_000) ? 'pensja' : !(lata >= 0 && lata <= 70) ? 'lata' : !(osoby >= 1 && osoby <= 20) ? 'osoby' : 'ubezpieczenie';
       pokazBlad(form.querySelector<HTMLElement>('[data-blad="dane"]')!, blad, el(zlePole));
+      pokazSzczegoly(form, !blad);
       if (blad) {
         w('razem').textContent = '—';
-        w('opis').textContent = '';
         return;
       }
       const r = odprawaPosmiertna({ pensja, lata, osoby, ubezpieczenie });

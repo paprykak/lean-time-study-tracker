@@ -130,7 +130,7 @@ const faq = [
   import { typografia } from '../../lib/typografia.mjs';
   import { odmiana } from '../../lib/redakcja';
   import { ustawDzisiejszeWartosci } from '../../lib/narzedzia/dzis-w-formularzu';
-  import { liczPoPowrocie, pokazBlad } from '../../lib/narzedzia/formularz';
+  import { liczPoPowrocie, pokazBlad, pokazSzczegoly } from '../../lib/narzedzia/formularz';
 
   const form = document.querySelector<HTMLFormElement>('[data-opiekunczy]');
   if (form) {
@@ -160,6 +160,7 @@ const faq = [
         : !(Number.isInteger(ileDni) && ileDni >= 1 && ileDni <= 366) ? ['dni']
         : ['ten', 'lacznie'].filter((_, i) => !(Number.isInteger([ten, lacznie][i]) && [ten, lacznie][i] >= 0));
       pokazBlad(b, blad, zle.map((n) => form.elements.namedItem(n) as HTMLInputElement));
+      pokazSzczegoly(form, !blad);
       if (blad) {
         w('kwota').textContent = '—';
         return;

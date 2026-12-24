@@ -103,7 +103,7 @@ const faq = [
 <script>
   import { wpisanaLiczba } from '../../lib/narzedzia/format';
   import { pomieszczeniePracy } from '../../lib/narzedzia/pomieszczenie-pracy';
-  import { liczPoPowrocie, pokazBlad } from '../../lib/narzedzia/formularz';
+  import { liczPoPowrocie, pokazBlad, pokazSzczegoly } from '../../lib/narzedzia/formularz';
 
   const form = document.querySelector<HTMLFormElement>('[data-pomieszczenie]');
   if (form) {
@@ -125,9 +125,9 @@ const faq = [
       else if (!(zajetaObjetosc >= 0 && zajetaObjetosc <= powierzchnia * wysokosc)) (blad = 'Zajęta objętość nie może być większa niż całe pomieszczenie.'), (zlePole = 'zajetaObjetosc');
       pokazBlad(form.querySelector<HTMLElement>('[data-blad="dane"]')!, blad, zlePole ? el(zlePole) : []);
       const status = w('status');
+      pokazSzczegoly(form, !blad);
       if (blad) {
         w('osoby').textContent = '—';
-        status.hidden = true;
         return;
       }
       const r = pomieszczeniePracy({ powierzchnia, wysokosc, zajetaPowierzchnia, zajetaObjetosc, szkodliwe: el('szkodliwe').checked });

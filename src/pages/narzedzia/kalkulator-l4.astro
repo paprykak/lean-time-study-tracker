@@ -148,7 +148,7 @@ const faq = [
   import { typografia } from '../../lib/typografia.mjs';
   import { odmiana } from '../../lib/redakcja';
   import { ustawDzisiejszeWartosci } from '../../lib/narzedzia/dzis-w-formularzu';
-  import { liczPoPowrocie, pokazBlad } from '../../lib/narzedzia/formularz';
+  import { liczPoPowrocie, pokazBlad, pokazSzczegoly } from '../../lib/narzedzia/formularz';
 
   const form = document.querySelector<HTMLFormElement>('[data-l4]');
   if (form) {
@@ -172,6 +172,7 @@ const faq = [
         : !(Number.isInteger(wykorzystane) && wykorzystane >= 0 && wykorzystane <= 366) ? ['Dni L4 w tym roku: liczba całkowita od 0.', 'wykorzystane']
         : [null, null];
       pokazBlad(b, blad, zle ? el(zle) : []);
+      pokazSzczegoly(form, !blad);
       if (blad) {
         w('razem').textContent = '—';
         return;

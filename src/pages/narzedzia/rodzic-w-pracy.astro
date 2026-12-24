@@ -109,7 +109,7 @@ const faq = [
   import { poprawnaData } from '../../lib/narzedzia/terminy';
   import { ustawDzisiejszeWartosci } from '../../lib/narzedzia/dzis-w-formularzu';
   import { typografia } from '../../lib/typografia.mjs';
-  import { liczPoPowrocie, pokazBlad } from '../../lib/narzedzia/formularz';
+  import { liczPoPowrocie, pokazBlad, pokazSzczegoly } from '../../lib/narzedzia/formularz';
 
   const form = document.querySelector<HTMLFormElement>('[data-rodzic]');
   if (form) {
@@ -123,6 +123,7 @@ const faq = [
       else if (start < urodzenie) blad = 'Dzień początku nie może być przed urodzeniem dziecka.';
       const zle = start < urodzenie && poprawnaData(urodzenie) && poprawnaData(start) ? [el('start')] : [el('urodzenie'), el('start')].filter((p) => !poprawnaData(p.value));
       pokazBlad(form.querySelector<HTMLElement>('[data-blad="dane"]')!, blad, zle);
+      pokazSzczegoly(form, !blad);
       if (blad) {
         w('ile').textContent = '—';
         return;

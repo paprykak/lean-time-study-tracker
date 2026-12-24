@@ -111,7 +111,7 @@ const faq = [
 </StronaNarzedzia>
 
 <script>
-  import { liczPoPowrocie, pokazBlad } from '../../lib/narzedzia/formularz';
+  import { liczPoPowrocie, pokazBlad, pokazSzczegoly } from '../../lib/narzedzia/formularz';
   import { LIMIT_DNI, podsumowanie, sprawdzLimit, type Skierowanie } from '../../lib/narzedzia/praca-tymczasowa';
   import { dataPoPolsku, dzisWPolsce, poprawnaData } from '../../lib/narzedzia/terminy';
   import { odmiana } from '../../lib/redakcja';
@@ -154,14 +154,12 @@ const faq = [
       }
       pokazBlad(form.querySelector<HTMLElement>('[data-blad="skierowania"]')!, blad, zlePola);
       const status = w('status');
+      pokazSzczegoly(form, !blad);
       if (blad || !r) {
-        for (const k of ['data', 'razem', 'okno', 'dalej', 'potem']) w(k).textContent = '—';
-        w('okno-opis').textContent = 'W 36 miesiącach';
-        status.hidden = true;
-        w('uwaga').hidden = true;
+        w('naglowek').textContent = 'Bez przerwy możesz pracować do';
+        w('data').textContent = '—';
         return;
       }
-      status.hidden = false;
       const pisz = (k: string, t: string) => (w(k).textContent = typografia(t));
       pisz('razem', odmiana(r.dniRazem, ['dzień', 'dni', 'dni']));
       pisz('okno', `${r.dniWOknie} z ${LIMIT_DNI} dni`);

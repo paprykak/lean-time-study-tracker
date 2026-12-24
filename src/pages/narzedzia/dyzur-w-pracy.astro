@@ -150,7 +150,7 @@ const faq = [
   import { wpisanaLiczba, zl } from '../../lib/narzedzia/format';
   import { typografia } from '../../lib/typografia.mjs';
   import { ustawDzisiejszeWartosci } from '../../lib/narzedzia/dzis-w-formularzu';
-  import { liczPoPowrocie, pokazBlad } from '../../lib/narzedzia/formularz';
+  import { liczPoPowrocie, pokazBlad, pokazSzczegoly } from '../../lib/narzedzia/formularz';
 
   const form = document.querySelector<HTMLFormElement>('[data-dyzur]');
   if (form) {
@@ -179,9 +179,9 @@ const faq = [
         : zaklad && rodzaj === 'bez-stawki' && liczba('zmienne') > 0 && !(liczba('zgodz') > 0) ? ['Wpisz godziny przepracowane w miesiącach, z których są zmienne składniki.', [el('zgodz')]]
         : [null, []];
       pokazBlad(form.querySelector<HTMLElement>('[data-blad="dane"]')!, blad, zle);
+      pokazSzczegoly(form, !blad);
       if (blad) {
         w('wolne').textContent = '—';
-        w('albo').textContent = '';
         return;
       }
       const r = dyzur({

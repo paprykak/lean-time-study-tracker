@@ -129,7 +129,7 @@ const faq = [
 
 <script>
   import { typografia } from '../../lib/typografia.mjs';
-  import { liczPoPowrocie, pokazBlad } from '../../lib/narzedzia/formularz';
+  import { liczPoPowrocie, pokazBlad, pokazSzczegoly } from '../../lib/narzedzia/formularz';
   import { wpisanaLiczba } from '../../lib/narzedzia/format';
   import { ocenaDrgan, PROG_DZIALANIA_DRGAN, type GrupaDrgan, type OkresDrgan, type RodzajDrgan } from '../../lib/narzedzia/drgania';
 
@@ -165,9 +165,9 @@ const faq = [
       }
       pokazBlad(form.querySelector<HTMLElement>('[data-blad="dane"]')!, blad, zle.map(el));
       const status = w('status');
+      pokazSzczegoly(form, !blad);
       if (blad) {
         w('a8').textContent = '—';
-        status.hidden = true;
         return;
       }
       const r = ocenaDrgan(okresy, rodzaj, grupa);

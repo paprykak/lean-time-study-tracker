@@ -124,7 +124,7 @@ const faq = [
   import { liczba, wpisanaLiczba, zl } from '../../lib/narzedzia/format';
   import { nazwaMiesiaca } from '../../lib/narzedzia/czas-pracy';
   import { typografia } from '../../lib/typografia.mjs';
-  import { liczPoPowrocie, pokazBlad } from '../../lib/narzedzia/formularz';
+  import { liczPoPowrocie, pokazBlad, pokazSzczegoly } from '../../lib/narzedzia/formularz';
 
   // „w czerwcu”, „we wrześniu”
   const wMiesiacu = (m: number) => `${m === 9 ? 'we' : 'w'} ${nazwaMiesiaca(m, 'miejscownik')}`;
@@ -138,6 +138,7 @@ const faq = [
       const b = form.querySelector<HTMLElement>('[data-blad="brutto"]')!;
       const blad = !(brutto > 0 && brutto < 1_000_000) ? 'Wpisz wynagrodzenie brutto, na przykład 6000.' : null;
       pokazBlad(b, blad, el('brutto'));
+      pokazSzczegoly(form, !blad);
       if (blad) {
         w('netto').textContent = '—';
         return;

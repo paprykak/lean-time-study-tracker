@@ -126,7 +126,7 @@ const faq = [
 </StronaNarzedzia>
 
 <script>
-  import { liczPoPowrocie, pokazBlad } from '../../lib/narzedzia/formularz';
+  import { liczPoPowrocie, pokazBlad, pokazSzczegoly } from '../../lib/narzedzia/formularz';
   import { lojalka, type Rozwiazanie } from '../../lib/narzedzia/lojalka';
   import { dataPoPolsku, poprawnaData } from '../../lib/narzedzia/terminy';
   import { wpisanaLiczba, zl } from '../../lib/narzedzia/format';
@@ -154,9 +154,9 @@ const faq = [
         zlePola = [el('ukonczenie'), el('koniecPracy')].filter((p) => !poprawnaData(p.value));
       }
       pokazBlad(form.querySelector<HTMLElement>('[data-blad="dane"]')!, blad, zlePola);
+      pokazSzczegoly(form, !blad);
       if (blad) {
         w('kwota').textContent = '—';
-        w('opis').textContent = '';
         return;
       }
       const r = lojalka({ koszt, ukonczenie, miesiecy, koniecPracy, rozwiazanie: el('rozwiazanie').value as Rozwiazanie });

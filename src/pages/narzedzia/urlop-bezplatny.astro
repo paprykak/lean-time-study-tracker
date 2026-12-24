@@ -196,7 +196,7 @@ const faq = [
   import { dodajMiesiace, poprawnaData } from '../../lib/narzedzia/terminy';
   import { indeksyUnicode } from '../../lib/narzedzia/format';
   import { typografia } from '../../lib/typografia.mjs';
-  import { liczPoPowrocie, pokazBlad } from '../../lib/narzedzia/formularz';
+  import { liczPoPowrocie, pokazBlad, pokazSzczegoly } from '../../lib/narzedzia/formularz';
 
   const form = document.querySelector<HTMLFormElement>('[data-bezplatny]');
   if (form) {
@@ -222,11 +222,9 @@ const faq = [
       pokazBlad(form.querySelector<HTMLElement>('[data-blad="dane"]')!, blad, pole ? el(pole) : []);
       const lista = w('lista');
       const ubezpieczenia = w('ubezpieczenia');
+      pokazSzczegoly(form, !blad);
       if (blad) {
         w('glowna').textContent = '—';
-        w('opis').textContent = '';
-        lista.replaceChildren();
-        ubezpieczenia.replaceChildren();
         return;
       }
       const t = tekstyWyniku({

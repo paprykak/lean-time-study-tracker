@@ -171,7 +171,7 @@ const faq = [
   import { wpisanaLiczba } from '../../lib/narzedzia/format';
   import { typografia } from '../../lib/typografia.mjs';
   import { ustawDzisiejszeWartosci } from '../../lib/narzedzia/dzis-w-formularzu';
-  import { liczPoPowrocie, pokazBlad } from '../../lib/narzedzia/formularz';
+  import { liczPoPowrocie, pokazBlad, pokazSzczegoly } from '../../lib/narzedzia/formularz';
 
   const form = document.querySelector<HTMLFormElement>('[data-nadgodziny-okres]');
   if (form) {
@@ -232,11 +232,9 @@ const faq = [
         }
       }
       pokazBlad(b, blad, [...zle].map(el));
+      pokazSzczegoly(form, !!r);
       if (!r) {
-        for (const k of POLA) w(k).textContent = k === 'glowna' ? '—' : k === 'uwaga' ? '' : '—';
-        w('opis').textContent = '';
-        w('uwaga').hidden = true;
-        delete w('limit').dataset.stan;
+        w('glowna').textContent = '—';
         return;
       }
       const t = tekstyWyniku(r, etat, liczby.nieobecnosc);

@@ -251,7 +251,7 @@ const faq = [
   import { godz, liczba, wpisanaLiczba, zl } from '../../lib/narzedzia/format';
   import { odmiana } from '../../lib/redakcja';
   import { ustawDzisiejszeWartosci } from '../../lib/narzedzia/dzis-w-formularzu';
-  import { liczPoPowrocie, pokazBlad as pokaz } from '../../lib/narzedzia/formularz';
+  import { liczPoPowrocie, pokazBlad as pokaz, pokazSzczegoly } from '../../lib/narzedzia/formularz';
 
   const form = document.querySelector<HTMLFormElement>('[data-dodatek-nocny]');
   if (form) {
@@ -314,9 +314,9 @@ const faq = [
 
       wynik('okres').textContent = `${nazwaMiesiaca(miesiac)} ${rok}`;
       wynik('pracujacy-w-nocy').hidden = !(ok && tryb === 'grafik' && nocNaZmianie.min >= 180);
+      pokazSzczegoly(form, ok);
       if (!ok) {
         wynik('kwota').textContent = '—';
-        wynik('wynik').textContent = 'popraw dane powyżej';
         return;
       }
       const w = dodatekNocny({ rok, miesiac, godziny, procent });

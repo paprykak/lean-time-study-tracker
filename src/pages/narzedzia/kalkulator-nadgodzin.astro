@@ -160,7 +160,7 @@ const faq = [
   import { nazwaMiesiaca } from '../../lib/narzedzia/czas-pracy';
   import { typografia } from '../../lib/typografia.mjs';
   import { ustawDzisiejszeWartosci } from '../../lib/narzedzia/dzis-w-formularzu';
-  import { liczPoPowrocie, pokazBlad } from '../../lib/narzedzia/formularz';
+  import { liczPoPowrocie, pokazBlad, pokazSzczegoly } from '../../lib/narzedzia/formularz';
 
   const form = document.querySelector<HTMLFormElement>('[data-nadgodziny]');
   if (form) {
@@ -181,6 +181,7 @@ const faq = [
       const zleGodziny = Number.isNaN(g100) || Number.isNaN(g50);
       blad('kwota', [pole('kwota')], zlaKwota ? 'Wpisz kwotę w złotych, na przykład 35 albo 6400.' : null);
       blad('godziny', [Number.isNaN(g100) && pole('godziny100'), Number.isNaN(g50) && pole('godziny50')].filter((p): p is HTMLInputElement => !!p), zleGodziny ? 'Wpisz liczbę godzin, na przykład 8 albo 2,5.' : null);
+      pokazSzczegoly(form, !zlaKwota && !zleGodziny);
       if (zlaKwota || zleGodziny) {
         w('razem').textContent = '—';
         return;

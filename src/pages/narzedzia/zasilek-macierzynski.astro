@@ -126,7 +126,7 @@ const faq = [
 </StronaNarzedzia>
 
 <script>
-  import { liczPoPowrocie, pokazBlad } from '../../lib/narzedzia/formularz';
+  import { liczPoPowrocie, pokazBlad, pokazSzczegoly } from '../../lib/narzedzia/formularz';
   import { TYGODNIE_WYLACZNE, tygodnieRodzicielskiego, zasilekMacierzynski } from '../../lib/narzedzia/macierzynski';
   import { wpisanaLiczba, zl } from '../../lib/narzedzia/format';
   import { typografia } from '../../lib/typografia.mjs';
@@ -157,6 +157,7 @@ const faq = [
         : !(Number.isInteger(tygodnie) && tygodnie >= 0 && tygodnie <= maks) ? `Tygodnie rodzicielskiego matki: od 0 do ${maks}.`
         : null;
       pokazBlad(b, blad, !(brutto > 0) ? el('brutto') : el('tygodnie'));
+      pokazSzczegoly(form, !blad);
       if (blad) {
         w('mac-a').textContent = '—';
         return;

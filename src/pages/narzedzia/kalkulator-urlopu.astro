@@ -201,7 +201,7 @@ const faq = [
   import { godzinyIMinuty } from '../../lib/narzedzia/czas-pracy';
   import { odmiana } from '../../lib/redakcja';
   import { typografia } from '../../lib/typografia.mjs';
-  import { liczPoPowrocie, pokazBlad } from '../../lib/narzedzia/formularz';
+  import { liczPoPowrocie, pokazBlad, pokazSzczegoly } from '../../lib/narzedzia/formularz';
 
   const form = document.querySelector<HTMLFormElement>('[data-urlop]');
   if (form) {
@@ -231,6 +231,8 @@ const faq = [
         zly && 'Wpisz pełne lata i miesiące (0–11), na przykład 7 i 4.',
         [Number.isNaN(l) && pole('lata'), (Number.isNaN(m) || m > 11) && pole('miesiace')].filter((p): p is HTMLInputElement => !!p),
       );
+      w('naglowek').textContent = sytuacja === 'pierwsza-praca' ? 'Urlop nabyty do tej pory' : 'Urlop w tym roku';
+      pokazSzczegoly(form, !zly);
       if (zly) {
         w('dni').textContent = '—';
         return;
@@ -244,7 +246,6 @@ const faq = [
         sytuacja,
         miesiaceWRoku: Number.isNaN(mWRoku) ? 12 : Math.min(12, mWRoku),
       });
-      w('naglowek').textContent = sytuacja === 'pierwsza-praca' ? 'Urlop nabyty do tej pory' : 'Urlop w tym roku';
       pisz('dni', Number.isInteger(r.dni) ? odmiana(r.dni, ['dzień', 'dni', 'dni']) : `${liczba(Math.round(r.dni * 100) / 100)} dnia`);
       pisz('godziny', godzinyIMinuty(r.godziny));
       pisz('podstawowy', `${r.wymiarPodstawowy} dni${el !== em ? `, na ${el}/${em} etatu ${odmiana(r.wymiarRoczny, ['dzień', 'dni', 'dni'])}` : ''}`);

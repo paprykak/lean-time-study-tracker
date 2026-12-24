@@ -174,7 +174,7 @@ const faq = [
 </StronaNarzedzia>
 
 <script>
-  import { liczPoPowrocie, pokazBlad } from '../../lib/narzedzia/formularz';
+  import { liczPoPowrocie, pokazBlad, pokazSzczegoly } from '../../lib/narzedzia/formularz';
   import { ocen, opisz, wpisanaTemperatura, type Jednostka, type Miejsce, type Plec } from '../../lib/narzedzia/posilki-profilaktyczne';
   import { wpisanaLiczba } from '../../lib/narzedzia/format';
   import { ustawDzisiejszeWartosci } from '../../lib/narzedzia/dzis-w-formularzu';
@@ -223,11 +223,9 @@ const faq = [
       const nazwy = (blad && polaBledu.find(([p]) => blad!.startsWith(p))?.[1]) || [];
       pokazBlad(b, blad, nazwy.flatMap((n) => [...form.querySelectorAll<HTMLInputElement>(`[name="${n}"]`)]));
       const status = w('status');
+      pokazSzczegoly(form, !!wynik);
       if (!wynik) {
         w('naglowek').textContent = '—';
-        status.hidden = true;
-        for (const k of ['podstawa', 'przeliczenie', 'zima', 'kiedy', 'napoje', 'uwagi']) w(k).textContent = '';
-        w('uwagi').hidden = true;
         return;
       }
       const t = opisz(wynik, dane);

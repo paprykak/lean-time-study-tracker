@@ -120,7 +120,7 @@ const faq = [
   import { typografia } from '../../lib/typografia.mjs';
   import { normySanitarne, type Natryski, type RodzajPracy } from '../../lib/narzedzia/normy-sanitarne';
   import { wpisanaLiczba } from '../../lib/narzedzia/format';
-  import { liczPoPowrocie, pokazBlad } from '../../lib/narzedzia/formularz';
+  import { liczPoPowrocie, pokazBlad, pokazSzczegoly } from '../../lib/narzedzia/formularz';
 
   const form = document.querySelector<HTMLFormElement>('[data-normy]');
   if (form) {
@@ -142,6 +142,7 @@ const faq = [
             : null;
       const zle = [m, k].some((x) => !dobra(x)) ? [dobra(m) ? null : el('mezczyzni'), dobra(k) ? null : el('kobiety')] : [el('mezczyzni'), el('kobiety')];
       pokazBlad(b, blad, zle);
+      pokazSzczegoly(form, !blad);
       if (blad) return;
       const praca = (form.querySelector<HTMLInputElement>('input[name="praca"]:checked')?.value ?? 'zwykla') as RodzajPracy;
       const natryski = (form.querySelector<HTMLInputElement>('input[name="natryski"]:checked')?.value ?? 'brak') as Natryski;

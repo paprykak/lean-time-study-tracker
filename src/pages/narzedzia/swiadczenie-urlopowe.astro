@@ -223,6 +223,7 @@ const faq = [
       );
       if (blad) {
         for (const k of ['netto', 'urlop', 'termin']) w(k).textContent = '—';
+        w('netto-etykieta').textContent = 'Na rękę';
         w('uwaga').textContent = '';
         return;
       }

@@ -182,7 +182,7 @@ const faq = [
 </StronaNarzedzia>
 <script>
   import { wpisanaLiczba } from '../../lib/narzedzia/format';
-  import { liczPoPowrocie, pokazBlad } from '../../lib/narzedzia/formularz';
+  import { liczPoPowrocie, pokazBlad, pokazSzczegoly } from '../../lib/narzedzia/formularz';
   import { KOMUNIKATY, LICZBA_WIERSZY, bladNieobecnosci, opisNieobecnosci, type BladNieobecnosci, type DaneNieobecnosci, type Sytuacja } from '../../lib/narzedzia/nieobecnosc';
   import type { OkresWypowiedzenia } from '../../lib/narzedzia/odszkodowanie-zwolnienie';
   import { dzisWPolsce, poprawnaData } from '../../lib/narzedzia/terminy';
@@ -231,14 +231,19 @@ const faq = [
       };
       pokazBlad(form.querySelector<HTMLElement>('[data-blad="dane"]')!, blad && KOMUNIKATY[blad], blad ? pola[blad] : []);
       const o = blad ? null : opisNieobecnosci(d, dzis);
-      if (o) pisz('etykieta', o.etykieta);
-      pisz('glowna', o?.glowna ?? '—');
-      pisz('podpis', o?.podpis ?? '');
-      pisz('uwaga', o?.uwaga ?? '');
-      w('uwaga').hidden = !o;
+      pokazSzczegoly(form, !!o);
+      if (!o) {
+        pisz('etykieta', sytuacja === 'odejscie' ? 'Najwyższe odszkodowanie dla pracodawcy' : 'Pensja niższa o');
+        pisz('glowna', '—');
+        return;
+      }
+      pisz('etykieta', o.etykieta);
+      pisz('glowna', o.glowna);
+      pisz('podpis', o.podpis);
+      pisz('uwaga', o.uwaga);
       for (let i = 0; i < LICZBA_WIERSZY; i++) {
-        if (o) pisz(`t${i}`, o.wiersze[i][0]);
-        pisz(`d${i}`, o ? o.wiersze[i][1] : '—');
+        pisz(`t${i}`, o.wiersze[i][0]);
+        pisz(`d${i}`, o.wiersze[i][1]);
       }
     };
     form.addEventListener('input', przelicz);

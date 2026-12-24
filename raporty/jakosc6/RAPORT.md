@@ -87,6 +87,8 @@ w `C.json`. Dwa uzasadnienia (IV P 24/19, IX P 666/18) przeczytano w Portalu Orz
 
 - **D-n4:** w ok. 29 narzędziach po błędnych danych główny wynik znika, ale szczegóły pod nim zostają z poprzednich danych.
   Propozycja: wspólna funkcja `wyczyscWynik(form)` w `formularz.ts` jako osobny pakiet. W dwóch narzędziach naprawione (D-3).
+  Naprawione tego samego dnia w pakiecie „szlif”: skrypt znalazł 48 takich narzędzi, funkcja to `pokazSzczegoly`
+  (DECYZJE.md, 2026-12-24).
 
 ## Dla orkiestratora
 

@@ -189,7 +189,7 @@ const faq = [
   import { liczba, wpisanaLiczba, zl } from '../../lib/narzedzia/format';
   import { odmiana } from '../../lib/redakcja';
   import { typografia } from '../../lib/typografia.mjs';
-  import { liczPoPowrocie, pokazBlad } from '../../lib/narzedzia/formularz';
+  import { liczPoPowrocie, pokazBlad, pokazSzczegoly } from '../../lib/narzedzia/formularz';
 
   const form = document.querySelector<HTMLFormElement>('[data-niepelny]');
   if (form) {
@@ -244,10 +244,9 @@ const faq = [
         }
       }
       pokazBlad(b, komunikat, zlePola);
+      pokazSzczegoly(form, !!r);
       if (!r) {
-        for (const k of ['kwota', 'l4', 'nieobecnosc', 'poza', 'godziny']) w(k).textContent = '—';
-        w('opis').textContent = '';
-        w('uwaga').textContent = '';
+        w('kwota').textContent = '—';
         return;
       }
       pisz('kwota', zl(r.wynagrodzenie));

@@ -182,7 +182,7 @@ const faq = [
   import { wpisanaLiczba } from '../../lib/narzedzia/format';
   import { odmiana } from '../../lib/redakcja';
   import { typografia } from '../../lib/typografia.mjs';
-  import { liczPoPowrocie, pokazBlad } from '../../lib/narzedzia/formularz';
+  import { liczPoPowrocie, pokazBlad, pokazSzczegoly } from '../../lib/narzedzia/formularz';
 
   const form = document.querySelector<HTMLFormElement>('[data-szkoleniowy]');
   if (form) {
@@ -226,10 +226,9 @@ const faq = [
       }
       const b = form.querySelector<HTMLElement>('[data-blad="dane"]')!;
       pokazBlad(b, blad, zlePole);
+      pokazSzczegoly(form, !blad);
       if (blad) {
         w('dni').textContent = '—';
-        w('opis').textContent = '';
-        w('pozycje').textContent = '—';
         return;
       }
       const r = urlopSzkoleniowy({ zaZgoda, egzaminy, zmiana });

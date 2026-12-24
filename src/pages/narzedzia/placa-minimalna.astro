@@ -137,7 +137,7 @@ const faq = [
   import { sprawdzPlace } from '../../lib/narzedzia/placa-minimalna';
   import { wpisanaLiczba, zl } from '../../lib/narzedzia/format';
   import { ustawDzisiejszeWartosci } from '../../lib/narzedzia/dzis-w-formularzu';
-  import { liczPoPowrocie, pokazBlad } from '../../lib/narzedzia/formularz';
+  import { liczPoPowrocie, pokazBlad, pokazSzczegoly } from '../../lib/narzedzia/formularz';
 
   const form = document.querySelector<HTMLFormElement>('[data-placa]');
   if (form) {
@@ -155,9 +155,9 @@ const faq = [
       const ujemne = [zasadnicze >= 0 ? null : el('zasadnicze'), wliczane >= 0 ? null : el('wliczane')].filter((p) => p);
       pokazBlad(b, blad, !(zasadnicze >= 0) || zasadnicze + wliczane === 0 ? [el('zasadnicze')] : ujemne);
       const status = w('status');
+      pokazSzczegoly(form, !blad);
       if (blad) {
         w('wyrownanie').textContent = '—';
-        status.hidden = true;
         return;
       }
       const r = sprawdzPlace({ rok: Number(el('rok').value), etat: Number(el('etat').value), zasadnicze, wliczane });

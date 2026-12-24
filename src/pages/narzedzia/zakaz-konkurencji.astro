@@ -88,7 +88,7 @@ const faq = [
 </StronaNarzedzia>
 
 <script>
-  import { liczPoPowrocie, pokazBlad } from '../../lib/narzedzia/formularz';
+  import { liczPoPowrocie, pokazBlad, pokazSzczegoly } from '../../lib/narzedzia/formularz';
   import { typografia } from '../../lib/typografia.mjs';
   import { wpisanaLiczba, zl } from '../../lib/narzedzia/format';
   import { MINIMUM_PROCENT, odszkodowanieZaZakaz } from '../../lib/narzedzia/zakaz-konkurencji';
@@ -108,9 +108,9 @@ const faq = [
       else if (!(procent > 0 && procent <= 100)) (blad = 'Procent: od 1 do 100.'), (pole = el('procent'));
       pokazBlad(form.querySelector<HTMLElement>('[data-blad="dane"]')!, blad, pole);
       const status = w('status');
+      pokazSzczegoly(form, !blad);
       if (blad) {
         w('razem').textContent = '—';
-        status.hidden = true;
         return;
       }
       const r = odszkodowanieZaZakaz({ pensja, miesiace, procent });

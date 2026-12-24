@@ -246,7 +246,7 @@ const faq = [
   } from '../../lib/narzedzia/delegacja';
   import { poprawnaData } from '../../lib/narzedzia/terminy';
   import { ustawDzisiejszeWartosci } from '../../lib/narzedzia/dzis-w-formularzu';
-  import { liczPoPowrocie, pokazBlad } from '../../lib/narzedzia/formularz';
+  import { liczPoPowrocie, pokazBlad, pokazSzczegoly } from '../../lib/narzedzia/formularz';
 
   const form = document.querySelector<HTMLFormElement>('[data-delegacja]');
   const wzor = document.querySelector<HTMLTemplateElement>('[data-wzor-doby]');
@@ -284,8 +284,8 @@ const faq = [
     };
 
     const pusto = () => {
-      for (const k of ['razem', 'dieta', 'potracenie', 'noclegi', 'komunikacja', 'km']) w(k).textContent = '—';
-      w('czas').textContent = '';
+      pokazSzczegoly(form, false);
+      w('razem').textContent = '—';
     };
 
     const przelicz = () => {
@@ -344,6 +344,7 @@ const faq = [
       }
 
       const r = delegacja({ wyjazd, powrot, posilki: posilki(), noclegiRyczalt: noclegi, komunikacja: el('komunikacja').checked, pojazd, kilometry });
+      pokazSzczegoly(form, true);
       w('razem').textContent = zl(r.razem);
       w('czas').textContent = `W podróży: ${czasPodrozy(r.czas)}`;
       w('dieta').textContent = r.liczbaDiet ? `${zl(r.dietaPrzedPotraceniem)} (${ileDiet(r.liczbaDiet)})` : 'nie przysługuje';
