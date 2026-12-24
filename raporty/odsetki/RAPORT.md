@@ -55,7 +55,15 @@ Funkcję narzędzia porównano z trzema osobnymi rachunkami dzień po dniu: `rap
 
 ## Testy
 
-Pełny check w toku; wyniki uzupełnimy po jego zakończeniu.
+Pełny check (`BEZ_WEBKIT=1 npm run check`): kod wyjścia 0, zero testów niezaliczonych.
+
+| Część | Wynik |
+|---|---|
+| Testy jednostkowe | 2775 zaliczonych (narzędzie: 60, wyszukiwarka: 45) |
+| E2E, komputer i Android | 2516 zaliczonych, 358 pominiętych (testy przypisane tylko do jednego urządzenia) |
+| Kontrola SEO, budżet, axe, Lighthouse, build produkcji | bez błędów |
+
+Pierwszy przebieg zatrzymał jeden test: na `/narzedzia/posilki-profilaktyczne` podpowiedź „nie znam” nie mieściła się w polu przy 320 px. Błąd jest też na commicie sprzed pakietu. Poprawiliśmy szerokość kolumn (jedna linia) i powtórzyliśmy cały check.
 
 Zrzuty (412 px i komputer): `raporty/odsetki/zrzuty/`.
 
