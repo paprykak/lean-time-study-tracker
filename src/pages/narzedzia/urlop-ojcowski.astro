@@ -19,11 +19,11 @@ const z = zasilekOjcowski(rok, BRUTTO);
 const faq = [
   {
     pytanie: 'Do kiedy można wykorzystać urlop ojcowski?',
-    odpowiedz: 'Do ukończenia przez dziecko 12 miesięcy życia (art. 182³ § 1 pkt 1 Kodeksu pracy). Wiek liczy się tak, że ten termin upływa z początkiem dnia pierwszych urodzin (art. 112 Kodeksu cywilnego), więc ostatni dzień urlopu to dzień przed pierwszymi urodzinami dziecka. Przy przysposobieniu: 12 miesięcy od uprawomocnienia się postanowienia, nie dłużej niż do 14. urodzin dziecka (art. 182³ § 1 pkt 2).',
+    odpowiedz: 'Do ukończenia przez dziecko 12 miesięcy życia (art. 182³ § 1 pkt 1 Kodeksu pracy). Wiek liczy się tak, że ten termin upływa z początkiem dnia pierwszych urodzin (art. 112 Kodeksu cywilnego), więc ostatni dzień urlopu to dzień przed pierwszymi urodzinami dziecka. Przy przysposobieniu: 12 miesięcy od uprawomocnienia się postanowienia, najdłużej do 14. urodzin dziecka (art. 182³ § 1 pkt 2).',
   },
   {
     pytanie: 'Ile płatny jest urlop ojcowski?',
-    odpowiedz: `100% podstawy zasiłku (art. 31 ust. 1 ustawy zasiłkowej), nie mniej niż 1000 zł miesięcznie (art. 31 ust. 3a). Przy pensji ${zl(BRUTTO)} brutto to około ${zl(z.razem)} za 2 tygodnie. Podstawą jest przeciętne wynagrodzenie z 12 miesięcy po odliczeniu 13,71% składek.`,
+    odpowiedz: `100% podstawy zasiłku (art. 31 ust. 1 ustawy zasiłkowej), co najmniej 1000 zł miesięcznie (art. 31 ust. 3a). Przy pensji ${zl(BRUTTO)} brutto to około ${zl(z.razem)} za 2 tygodnie. Podstawą jest przeciętne wynagrodzenie z 12 miesięcy po odliczeniu 13,71% składek.`,
   },
   {
     pytanie: 'Czy urlop ojcowski można podzielić?',
@@ -52,7 +52,7 @@ const faq = [
       </div>
       <label class="mt-4 flex items-start gap-3 text-[0.9375rem]">
         <input type="checkbox" name="pelnyEtat" checked class="mt-1 size-[1.125rem] flex-none accent-[var(--color-akcent-tekst)]" />
-        <span>Pełny etat (podstawa nie niższa niż z płacy minimalnej)</span>
+        <span>Pełny etat (podstawa co najmniej jak z płacy minimalnej)</span>
       </label>
       <p id="j-blad" class="blad-pola mt-3" data-blad="dane" role="alert" hidden></p>
     </div>
@@ -79,14 +79,14 @@ const faq = [
       <li>Do 2 tygodni, najpóźniej do ukończenia przez dziecko 12 miesięcy życia (art. 182<sup>3</sup> § 1 pkt 1 Kodeksu pracy).</li>
       <li>Jednorazowo albo w 2 częściach, każda co najmniej tydzień (art. 182<sup>3</sup> § 1<sup>1</sup>).</li>
       <li>Wniosek co najmniej 7 dni przed rozpoczęciem; pracodawca musi go uwzględnić (art. 182<sup>3</sup> § 2).</li>
-      <li>Zasiłek macierzyński za ten czas: 100% podstawy, nie mniej niż 1000 zł miesięcznie (art. 31 ust. 1 i 3a ustawy o świadczeniach pieniężnych z ubezpieczenia społecznego w razie choroby i macierzyństwa).</li>
+      <li>Zasiłek macierzyński za ten czas: 100% podstawy, co najmniej 1000 zł miesięcznie (art. 31 ust. 1 i 3a ustawy o świadczeniach pieniężnych z ubezpieczenia społecznego w razie choroby i macierzyństwa).</li>
     </ul>
 
     <h2 id="jak-liczymy">Jak liczymy</h2>
     <p>
       Ostatni dzień urlopu to dzień przed pierwszymi urodzinami dziecka, bo przy obliczaniu wieku termin upływa z początkiem
       ostatniego dnia (art. 112 Kodeksu cywilnego). Zasiłek: przeciętna pensja brutto z 12 miesięcy minus 13,71% składek
-      to podstawa (przy pełnym etacie nie niższa niż z płacy minimalnej), 100% podstawy to kwota miesięczna, a za dzień
+      to podstawa (przy pełnym etacie co najmniej jak z płacy minimalnej), 100% podstawy to kwota miesięczna, a za dzień
       1/30 tej kwoty. Od zasiłku pobiera się zaliczkę na podatek. Urlop macierzyński i rodzicielski policzy <a href="/narzedzia/zasilek-macierzynski">kalkulator zasiłku macierzyńskiego</a>.
     </p>
     <p>

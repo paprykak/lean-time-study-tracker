@@ -370,3 +370,7 @@ Patryk: bez oznaczeń, że tekst powstał z użyciem AI, a teksty mają być nap
 - **Ile dodatkowych wolnych:** podstawą jest art. 147 Kp (dni wolnych co najmniej tyle, ile niedziel, świąt i wolnych dni z pięciodniowego tygodnia: 114 w 2027 r.), który obowiązuje w każdym systemie, także przy normie do 43 godzin z art. 138. Weryfikator „brygadzista” liczył z samych godzin 2–3 zmiany przy 43 godzinach; art. 147 tego nie potwierdza.
 - **Zapis w telefonie (localStorage)** ułatwiłby powrót bez zakładki, ale zmienia zdanie „nic nie zapisujemy” i politykę prywatności: decyzja Patryka (STAN.md).
 
+## 2026-12-24 — „Najwyżej” i „co najmniej” zamiast „nie więcej niż”
+
+- **Rozstrzygnięcie sprawy pisowni „nie” z 2026-11:** od 1 stycznia 2026 r. „nie” ze stopniem wyższym piszemy łącznie („niewięcej niż”), ale wielu czytelników uzna to za błąd, a samo podwójne przeczenie jest trudniejsze niż „najwyżej”, „co najmniej”, „najpóźniej”. W tekstach narzędzi stoją więc proste odpowiedniki (58 plików, 102 miejsca, sens sprawdzony zdanie po zdaniu).
+- **Bez zmian:** cytaty z przepisów, nazwy grup uprawnień SEP z rozporządzenia i komentarze w kodzie.

@@ -128,7 +128,7 @@ export function opisMobbingu(naruszenie: Naruszenie, dataZachowania: string, rok
     uwagi.push('Jeśli te zachowania zaczęły się wcześniej i trwały także 5 listopada 2026 r. albo później, stosuje się nowe przepisy (art. 3 ustawy z 19 czerwca 2026 r. mówi o zachowaniach trwających po dniu wejścia w życie; sam 5 listopada liczymy na korzyść pracownika): wpisz datę ostatniego zachowania.');
   }
   if (nowe && naruszenie === 'wielokrotna') {
-    uwagi.push('Przy naruszeniu wielokrotnym sąd ocenia rozmiar krzywdy i zasądza kwotę odpowiednio wyższą, nie niższą niż trzykrotność płacy minimalnej (art. 18³d § 2).');
+    uwagi.push('Przy naruszeniu wielokrotnym sąd ocenia rozmiar krzywdy i zasądza kwotę odpowiednio wyższą, co najmniej trzykrotność płacy minimalnej (art. 18³d § 2).');
   }
   if (nowe && naruszenie === 'mobbing') {
     uwagi.push('Mobbingiem nie są zachowania incydentalne, czyli sporadyczne, ani uzasadniona krytyka wyrażona we właściwej formie (art. 94³ § 3 i 9). Mobbingiem są te zachowania, choćby ich celem nie było nękanie (§ 7).');

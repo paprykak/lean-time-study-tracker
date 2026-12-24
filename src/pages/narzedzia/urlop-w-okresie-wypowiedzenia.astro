@@ -17,7 +17,7 @@ const faq = [
   },
   {
     pytanie: 'Ile urlopu przysługuje przy odejściu z pracy w trakcie roku?',
-    odpowiedz: 'U dotychczasowego pracodawcy urlop proporcjonalny do okresu przepracowanego u niego w roku ustania umowy (art. 155^1 § 1 pkt 1 Kodeksu pracy). Kalendarzowy miesiąc pracy to 1/12 rocznego wymiaru, a niepełny miesiąc zaokrągla się w górę (art. 155^2a § 1 i 2). Niepełny dzień urlopu też zaokrągla się w górę, ale nie więcej niż roczny wymiar (art. 155^3). Przy 26 dniach, pracy od 1 stycznia i końcu umowy 15 marca to 3 miesiące, czyli 7 dni.',
+    odpowiedz: 'U dotychczasowego pracodawcy urlop proporcjonalny do okresu przepracowanego u niego w roku ustania umowy (art. 155^1 § 1 pkt 1 Kodeksu pracy). Kalendarzowy miesiąc pracy to 1/12 rocznego wymiaru, a niepełny miesiąc zaokrągla się w górę (art. 155^2a § 1 i 2). Niepełny dzień urlopu też zaokrągla się w górę, ale najwyżej roczny wymiar (art. 155^3). Przy 26 dniach, pracy od 1 stycznia i końcu umowy 15 marca to 3 miesiące, czyli 7 dni.',
   },
   {
     pytanie: 'Czy zaległy urlop też trzeba wykorzystać w wypowiedzeniu?',
@@ -33,7 +33,7 @@ const faq = [
   },
   {
     pytanie: 'Czy w wypowiedzeniu można wziąć urlop na żądanie?',
-    odpowiedz: 'Pracodawca jest obowiązany udzielić na żądanie pracownika i w terminie przez niego wskazanym nie więcej niż 4 dni urlopu w roku kalendarzowym; żądanie zgłasza się najpóźniej w dniu rozpoczęcia urlopu (art. 167^2 Kodeksu pracy). Przepis nie wyłącza okresu wypowiedzenia. Limit 4 dni obowiązuje łącznie u wszystkich pracodawców w danym roku (art. 167^3), a urlop na żądanie to część urlopu wypoczynkowego (art. 163 § 1), więc mieści się w dniach policzonych w kalkulatorze.',
+    odpowiedz: 'Pracodawca jest obowiązany udzielić na żądanie pracownika i w terminie przez niego wskazanym najwyżej 4 dni urlopu w roku kalendarzowym; żądanie zgłasza się najpóźniej w dniu rozpoczęcia urlopu (art. 167^2 Kodeksu pracy). Przepis nie wyłącza okresu wypowiedzenia. Limit 4 dni obowiązuje łącznie u wszystkich pracodawców w danym roku (art. 167^3), a urlop na żądanie to część urlopu wypoczynkowego (art. 163 § 1), więc mieści się w dniach policzonych w kalkulatorze.',
   },
 ];
 ---
@@ -122,8 +122,8 @@ const faq = [
     <h2 id="zasady">Urlop w okresie wypowiedzenia: przepisy</h2>
     <ul>
       <li>W okresie wypowiedzenia umowy o pracę pracownik jest obowiązany wykorzystać przysługujący mu urlop, jeżeli w tym okresie pracodawca udzieli mu urlopu; wymiar udzielonego urlopu, z wyłączeniem zaległego, nie może przekraczać wymiaru z art. 155<sup>1</sup> (art. 167<sup>1</sup> Kodeksu pracy).</li>
-      <li>W roku ustania umowy urlop u dotychczasowego pracodawcy jest proporcjonalny do okresu przepracowanego u niego w tym roku, chyba że wykorzystano go już w tym lub wyższym wymiarze (art. 155<sup>1</sup> § 1 pkt 1). Wtedy u kolejnego pracodawcy urlop jest odpowiednio niższy, ale łącznie nie niższy niż z okresu przepracowanego w tym roku u wszystkich pracodawców (art. 155<sup>1</sup> § 2).</li>
-      <li>Kalendarzowy miesiąc pracy to 1/12 rocznego wymiaru, a niepełny miesiąc zaokrągla się w górę (art. 155<sup>2a</sup> § 1 i 2). Niepełny dzień urlopu zaokrągla się w górę, ale nie więcej niż roczny wymiar z art. 154 § 1 i 2 (art. 155<sup>3</sup>).</li>
+      <li>W roku ustania umowy urlop u dotychczasowego pracodawcy jest proporcjonalny do okresu przepracowanego u niego w tym roku, chyba że wykorzystano go już w tym lub wyższym wymiarze (art. 155<sup>1</sup> § 1 pkt 1). Wtedy u kolejnego pracodawcy urlop jest odpowiednio niższy, ale łącznie co najmniej taki jak z okresu przepracowanego w tym roku u wszystkich pracodawców (art. 155<sup>1</sup> § 2).</li>
+      <li>Kalendarzowy miesiąc pracy to 1/12 rocznego wymiaru, a niepełny miesiąc zaokrągla się w górę (art. 155<sup>2a</sup> § 1 i 2). Niepełny dzień urlopu zaokrągla się w górę, ale najwyżej roczny wymiar z art. 154 § 1 i 2 (art. 155<sup>3</sup>).</li>
       <li>Prawo do kolejnych urlopów pracownik nabywa w każdym następnym roku kalendarzowym (art. 153 § 2), a pracodawca udziela urlopu w roku, w którym pracownik uzyskał do niego prawo (art. 161).</li>
       <li>Urlopu udziela się w dni pracy według rozkładu czasu pracy, w godzinach odpowiadających wymiarowi czasu pracy w danym dniu (art. 154<sup>2</sup> § 1).</li>
       <li>Za urlop niewykorzystany z powodu rozwiązania lub wygaśnięcia stosunku pracy przysługuje ekwiwalent pieniężny (art. 171 § 1), chyba że strony postanowią o wykorzystaniu urlopu w kolejnej umowie z tym samym pracodawcą zawartej bezpośrednio po poprzedniej (art. 171 § 3).</li>
@@ -136,7 +136,7 @@ const faq = [
       Okres przepracowany w roku ustania umowy liczymy w miesiącach kalendarzowych od 1 stycznia albo od początku pracy,
       jeśli zaczęła się w tym roku, do ostatniego dnia umowy. Przyjmujemy odczytanie art. 155<sup>2a</sup> § 2: każdy
       rozpoczęty miesiąc kalendarzowy liczymy jak pełny, więc praca od 20 maja do 10 sierpnia to 4 miesiące. Urlop
-      proporcjonalny to roczny wymiar razy liczba miesięcy przez 12, w górę do pełnego dnia, nie więcej niż roczny
+      proporcjonalny to roczny wymiar razy liczba miesięcy przez 12, w górę do pełnego dnia, najwyżej roczny
       wymiar. Odejmujemy dni już wykorzystane i dodajemy urlop zaległy.
     </p>
     <p>

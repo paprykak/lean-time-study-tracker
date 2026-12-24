@@ -12,7 +12,7 @@ test('robotnik: ostatnie szkolenie 15.03.2024 → 15 marca 2027 r.', async ({ pa
   await page.getByLabel('Stanowisko', { exact: true }).selectOption('robotnicze');
   await page.getByLabel('Data ostatniego szkolenia okresowego (z zaświadczenia)').fill('2024-03-15');
   await expect(page.locator('[data-w="termin"]')).toHaveText('15 marca 2027 r.');
-  await expect(page.locator('[data-w="czestotliwosc"]')).toHaveText('nie rzadziej niż raz na 3 lata');
+  await expect(page.locator('[data-w="czestotliwosc"]')).toHaveText('co najmniej raz na 3 lata');
 });
 
 test('prace szczególnie niebezpieczne: dawne szkolenie → po terminie', async ({ page }) => {
@@ -32,7 +32,7 @@ test('pierwsze szkolenie kierownika: 6 miesięcy od 31.08 → koniec lutego', as
 });
 
 test('biuro z kategorią ryzyka do 3: szkolenie niewymagane, pole tylko dla biura', async ({ page }) => {
-  const zgoda = page.getByLabel(/kategorię ryzyka nie wyższą niż 3/);
+  const zgoda = page.getByLabel(/kategorię ryzyka najwyżej 3/);
   await expect(zgoda).toBeHidden();
   await page.getByLabel('Stanowisko', { exact: true }).selectOption('administracyjno-biurowe');
   await zgoda.check();

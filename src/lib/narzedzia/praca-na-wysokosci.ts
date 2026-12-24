@@ -243,8 +243,8 @@ export function tekstyPracy(d: DanePracy, w: WynikPracy): TekstyPracy {
   if (w.naWysokosci) {
     wiersze.push({
       dt: 'Szkolenie BHP',
-      dd: 'Nie rzadziej niż raz w roku',
-      opis: 'Na stanowiskach robotniczych z pracami szczególnie niebezpiecznymi szkolenie okresowe jest nie rzadziej niż raz w roku (§ 15 ust. 1 rozporządzenia w sprawie szkolenia BHP), a przed dopuszczeniem do pracy odbywasz instruktaż stanowiskowy zakończony sprawdzianem (§ 11 ust. 1 i 6).',
+      dd: 'Co najmniej raz w roku',
+      opis: 'Na stanowiskach robotniczych z pracami szczególnie niebezpiecznymi szkolenie okresowe jest co najmniej raz w roku (§ 15 ust. 1 rozporządzenia w sprawie szkolenia BHP), a przed dopuszczeniem do pracy odbywasz instruktaż stanowiskowy zakończony sprawdzianem (§ 11 ust. 1 i 6).',
     });
     wiersze.push({
       dt: 'Badania lekarskie',

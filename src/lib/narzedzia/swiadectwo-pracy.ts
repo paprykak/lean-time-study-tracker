@@ -284,7 +284,7 @@ export function opisSwiadectwa(d: DaneSwiadectwa, dzis: string): OpisSwiadectwa 
           klucz: 'odszkodowanie',
           etykieta: 'Odszkodowanie',
           wartosc: `najwyżej ${zl(t.odszkodowanie)}`,
-          opis: `Wynagrodzenie za czas bez pracy z tego powodu, nie dłuższy niż 6 tygodni (art. 99 § 2), liczone jak ekwiwalent za urlop (§ 2 ust. 1 pkt 9 rozporządzenia z 29 maja 1996 r.): 1,5 × ${zl(d.wynagrodzenie!)}. To nasza interpretacja; inne odczytanie (30 dni pracy, § 2a) daje mniej, opis w „Jak liczymy”.`,
+          opis: `Wynagrodzenie za czas bez pracy z tego powodu, najwyżej 6 tygodni (art. 99 § 2), liczone jak ekwiwalent za urlop (§ 2 ust. 1 pkt 9 rozporządzenia z 29 maja 1996 r.): 1,5 × ${zl(d.wynagrodzenie!)}. To nasza interpretacja; inne odczytanie (30 dni pracy, § 2a) daje mniej, opis w „Jak liczymy”.`,
         },
   );
 

@@ -251,7 +251,7 @@ export const NARZEDZIA: Narzedzie[] = [
   {
     slug: 'wynagrodzenie-za-przestoj',
     nazwa: 'Wynagrodzenie za przestój',
-    krotko: 'Ile za przestój z winy pracodawcy (awaria, brak materiału): stawka z umowy albo 60%, nie mniej niż minimum.',
+    krotko: 'Ile za przestój z winy pracodawcy (awaria, brak materiału): stawka z umowy albo 60%, co najmniej minimum.',
     kategoria: 'wynagrodzenie',
     przepisy: ['kodeksPracy', 'wynagrodzenieRozp', 'minimalneWynagrodzenie', 'placa2025', 'placa2026', 'placa2027', 'dniWolne'],
     sprawdzono: '2026-11-12',

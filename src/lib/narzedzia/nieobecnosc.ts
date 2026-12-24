@@ -68,7 +68,7 @@ export const KOMUNIKATY: Record<BladNieobecnosci, string> = {
   zakres: 'Ostatni dzień nieobecności nie może być przed pierwszym.',
   przyszlosc: 'Nieobecność, która dopiero się zacznie, nie może trwać nadal. Wpisz ostatni dzień.',
   pensja: 'Wpisz pensję brutto jako liczbę większą od zera i mniejszą niż 1 000 000, na przykład 6000.',
-  dni: 'Wpisz liczbę opuszczonych dni pracy: co najmniej 1 i nie więcej niż dni w podanym okresie.',
+  dni: 'Wpisz liczbę opuszczonych dni pracy: co najmniej 1 i najwyżej tyle, ile dni ma podany okres.',
   zmiana: 'Wpisz godziny zmiany od 1 do 24.',
   minuty: 'Wpisz minuty spóźnienia od 1 do 720.',
   godziny: 'Wpisz godziny do przepracowania w miesiącu od 1 do 744 albo zostaw pole puste.',

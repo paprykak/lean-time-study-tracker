@@ -98,7 +98,7 @@ describe('teksty wyniku', () => {
     expect(x.glowny).toBe('To praca na wysokości');
     expect(x.podstawa).toContain('2,5 m');
     expect(dd(x, 'Zabezpieczenie')).toBe('Szelki z linką i hełm');
-    expect(dd(x, 'Szkolenie BHP')).toBe('Nie rzadziej niż raz w roku');
+    expect(dd(x, 'Szkolenie BHP')).toBe('Co najmniej raz w roku');
     expect(dd(x, 'Badania lekarskie')).toBe('Równowaga, słuch, wzrok, cukier');
     expect(x.uwagi.join(' ')).toContain('warunki pogodowe');
     expect(x.uwagi.join(' ')).toContain('art. 210');

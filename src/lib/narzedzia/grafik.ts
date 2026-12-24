@@ -86,7 +86,7 @@ export function sprawdzGrafik(rok: number, miesiac: number, dni: KodDnia[]): Wyn
   kontrole.push({
     id: 'doba',
     stan: za_dlugie.length ? 'blad' : 'ok',
-    tytul: za_dlugie.length ? 'Zmiany dłuższe niż 12 godzin' : 'Zmiany nie dłuższe niż 12 godzin',
+    tytul: za_dlugie.length ? 'Zmiany dłuższe niż 12 godzin' : 'Zmiany do 12 godzin',
     opis: 'W systemie równoważnym dobowy wymiar można przedłużyć najwyżej do 12 godzin.',
     podstawa: 'art. 135 § 1 Kodeksu pracy',
     dni: za_dlugie,
@@ -145,7 +145,7 @@ export function sprawdzGrafik(rok: number, miesiac: number, dni: KodDnia[]): Wyn
       : tygodnie24.length
         ? 'Tydzień z odpoczynkiem 24–35 h'
         : 'W każdym tygodniu co najmniej 35 h odpoczynku',
-    opis: 'W każdym tygodniu przysługuje co najmniej 35 godzin nieprzerwanego odpoczynku; przy przejściu na inną zmianę może być krótszy, ale nie krótszy niż 24 godziny. Tygodnie liczymy od 1. dnia miesiąca; ostatnie dni ponad pełne tygodnie pomijamy.',
+    opis: 'W każdym tygodniu przysługuje co najmniej 35 godzin nieprzerwanego odpoczynku; przy przejściu na inną zmianę może być krótszy, ale ma mieć co najmniej 24 godziny. Tygodnie liczymy od 1. dnia miesiąca; ostatnie dni ponad pełne tygodnie pomijamy.',
     podstawa: 'art. 133 § 1 i 2 oraz art. 128 § 3 pkt 2 Kodeksu pracy',
     dni: [...tygodnieKrotkie, ...tygodnie24],
   });
