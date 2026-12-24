@@ -1,0 +1,150 @@
+{
+ "partia": "A",
+ "werdykty": [
+  {
+   "id": "A-1",
+   "werdykt": "potwierdzone",
+   "waga": "srednia",
+   "uzasadnienie": "Nieaktualne już dziś: „projekt na 2027 r. (druk 3154)” to od 18.12.2026 r. ogłoszona ustawa Dz.U. 2026 poz. 1747. Od 1.01.2027 r. do dopisania kwoty strona i skrypt pokazują 2026 r. bez słowa, że roku 2027 jeszcze nie ma. Po dopisaniu kwoty zdanie „Kwota na 2027 r. będzie znana” byłoby fałszywe. Prostsza poprawka niż u audytora: następny rok = ostatni rok w tabeli kwot + 1, bez zegara; zegar tylko do uwagi o braku kwoty. Funkcje w swiadczenie-urlopowe.ts, bo używają ich obie strony. Tekst uwagi mówi „nie ma jeszcze w kalkulatorze”, a nie „nie ogłoszono”, więc jest prawdziwy także między ogłoszeniem a wdrożeniem.",
+   "dowod": "DU_2026_1747.txt: art. 1–9, żadnego przepisu o ZFŚS (grep „socjaln”: 0 trafień), art. 9: „wchodzi w życie z dniem 1 stycznia 2027 r., z wyjątkiem art. 8, który wchodzi w życie z dniem 31 grudnia 2026 r.” (art. 8 to amunicja). Playwright z zegarem 2027-01-05 i 2027-03-01: rok 2026, uwaga bez wzmianki o 2027 r. art. 5 ust. 7 ustawy o ZFŚS: „nie później niż do dnia 20 lutego każdego roku”.",
+   "poprawka": "[src/lib/narzedzia/swiadczenie-urlopowe.ts] ZAMIEŃ «/** Podstawa odpisu: wyższa» NA «/** „Kwota na 2027 r. będzie znana…”: rok po ostatnim ogłoszonym, liczony z tabeli kwot. */\nexport function zdanieNastepnejKwoty(lata: readonly number[] = LATA_ODPISU): string {\n  const nastepny = Math.max(...lata) + 1;\n  return `Kwota na ${nastepny} r. będzie znana po obwieszczeniu Prezesa GUS do 20 lutego ${nastepny} r.`;\n}\n\n/** Od 1 stycznia do dopisania nowej kwoty: uwaga przy ostatnim znanym roku. Pusty tekst, gdy kwota na bieżący rok jest. */\nexport function uwagaBrakuKwoty(rok: number, rokBiezacy: number, lata: readonly number[] = LATA_ODPISU): string {\n  if (rokBiezacy <= Math.max(...lata) || rok !== Math.max(...lata)) return '';\n  return `Kwoty na ${rokBiezacy} r. nie ma jeszcze w kalkulatorze: Prezes GUS ogłasza ją do 20 lutego ${rokBiezacy} r. (art. 5 ust. 7 ustawy o ZFŚS). Pokazujemy kwoty na ${rok} r.`;\n}\n\n/** Podstawa odpisu: wyższa»\n[src/lib/narzedzia/fundusz-socjalny.ts] ZAMIEŃ «podstawy nie zmieniają;\n//   projekt na 2027 r. (druk sejmowy nr 3154, uchwalony przez Sejm 6 listopada 2026 r.) też nie;» NA «podstawy nie zmieniają,\n//   ustawa na 2027 r. (Dz.U. 2026 poz. 1747) też nie;»\n[src/lib/narzedzia/fundusz-socjalny.ts] ZAMIEŃ «maksimum, podstawaOdpisu } from» NA «maksimum, podstawaOdpisu, uwagaBrakuKwoty } from»\n[src/lib/narzedzia/fundusz-socjalny.ts] ZAMIEŃ «pracodawca: Pracodawca): OpisFunduszu {» NA «pracodawca: Pracodawca, rokBiezacy: number = rok): OpisFunduszu {»\n[src/lib/narzedzia/fundusz-socjalny.ts] ZAMIEŃ «  if (o === 'prog50' || o === 'wniosek') {\n» NA «  const brakKwoty = uwagaBrakuKwoty(rok, rokBiezacy);\n  if (brakKwoty) r.uwagi.push(pracodawca === 'firma' ? `${brakKwoty} Obowiązek w ${rokBiezacy} r. sprawdzasz według etatów 1 stycznia ${rokBiezacy} r.` : brakKwoty);\n  if (o === 'prog50' || o === 'wniosek') {\n»\n[src/pages/narzedzia/fundusz-socjalny.astro] ZAMIEŃ «import { maksimum } from» NA «import { maksimum, zdanieNastepnejKwoty } from»\n[src/pages/narzedzia/fundusz-socjalny.astro] ZAMIEŃ «opisFunduszu(rok, 60_000, 'brak', 'firma')» NA «opisFunduszu(rok, 60_000, 'brak', 'firma', rokBiezacy)»\n[src/pages/narzedzia/fundusz-socjalny.astro] ZAMIEŃ «czy w jednostce budżetowej układ zbiorowy może wyłączyć fundusz (art. 4 ust. 1 odsyła tylko do art. 3\n      ust. 1 i 1c). Żadnej z tych spraw nie przesądzamy. Ustawy okołobudżetowe na 2025 i 2026 r. podstawy odpisu nie zmieniają,\n      projekt na 2027 r. (druk sejmowy nr 3154) też nie. Kwota na 2027 r. będzie znana po obwieszczeniu Prezesa GUS do\n      20 lutego 2027 r.\n» NA «czy w jednostce budżetowej układ zbiorowy albo regulamin wynagradzania może wyłączyć fundusz (art. 4 ust. 1–2 odsyła tylko do art. 3\n      ust. 1 i 1c, a jednostka od 50 etatów pasuje i do art. 3 ust. 1, i do ust. 2; w wyniku przyjmujemy, że fundusz musi być, bo to wariant korzystniejszy dla\n      pracowników). Żadnej z tych spraw nie przesądzamy. Ustawy okołobudżetowe na 2025, 2026 i 2027 r. podstawy odpisu nie zmieniają. {zdanieNastepnejKwoty()}\n»\n[src/pages/narzedzia/fundusz-socjalny.astro] ZAMIEŃ «import { liczPoPowrocie, pokazBlad } from» NA «import { dzisWPolsce } from '../../lib/narzedzia/terminy';\n  import { liczPoPowrocie, pokazBlad } from»\n[src/pages/narzedzia/fundusz-socjalny.astro] ZAMIEŃ «el('pracodawca').value as Pracodawca);» NA «el('pracodawca').value as Pracodawca, Number(dzisWPolsce().slice(0, 4)));»\n[src/data/prawo.ts] ZAMIEŃ «uwaga: 'bez przepisu o odpisie na ZFŚS; projekt ustawy okołobudżetowej na 2027 r. (druk sejmowy nr 3154, uchwalony przez Sejm 6 listopada 2026 r.) też go nie ma',\n    adres: eli(2024, 1925),\n    sprawdzono: '2026-11-15',\n  },» NA «uwaga: 'bez przepisu o odpisie na ZFŚS',\n    adres: eli(2024, 1925),\n    sprawdzono: '2026-11-15',\n  },\n  okolobudzetowa2027: {\n    nazwa: 'Ustawa o szczególnych rozwiązaniach służących realizacji ustawy budżetowej na rok 2027',\n    publikator: 'Dz.U. 2026 poz. 1747',\n    uwaga: 'od 1 stycznia 2027 r.; bez przepisu o odpisie na ZFŚS',\n    adres: eli(2026, 1747),\n    sprawdzono: '2026-12-24',\n  },»\n[src/data/narzedzia.ts] ZAMIEŃ «'okolobudzetowa2025', 'okolobudzetowa2026', 'zwiazki» NA «'okolobudzetowa2025', 'okolobudzetowa2026', 'okolobudzetowa2027', 'zwiazki»\n(Zamiana zdania „czy w jednostce budżetowej…” zawiera też poprawkę A-2.)",
+   "testy": "swiadczenie-urlopowe.test.ts: zdanieNastepnejKwoty([2025,2026]) = 'Kwota na 2027 r. będzie znana po obwieszczeniu Prezesa GUS do 20 lutego 2027 r.'; ([2025,2026,2027]) → to samo z 2028; uwagaBrakuKwoty(2026,2026,[2025,2026]) = ''; (2026,2027,[2025,2026]) zawiera 'Kwoty na 2027 r. nie ma jeszcze w kalkulatorze'; (2025,2027,[2025,2026]) = ''; (2027,2027,[2025,2026,2027]) = ''; (2026,2027,[2025,2026,2027]) = ''. fundusz-socjalny.test.ts, ost = Math.max(...LATA_ODPISU): opisFunduszu(ost,50_000,'brak','firma',ost+1).uwagi[0] zawiera `według etatów 1 stycznia ${ost+1} r.`; dla 'budzetowa' 8_000 tego zdania nie ma; bez piątego argumentu brak 'w kalkulatorze'. Test źródła obu stron: nie pasuje do /Kwota na 20\\d\\d r\\.|druk sejmowy|projekt na 20\\d\\d/ i zawiera '{zdanieNastepnejKwoty()}'. AKTY.okolobudzetowa2025.uwaga bez słowa 'projekt', a przepisy obu narzędzi zawierają 'okolobudzetowa2027'. Dziś wszystkie padają."
+  },
+  {
+   "id": "A-2",
+   "werdykt": "czesciowo",
+   "waga": "srednia",
+   "uzasadnienie": "Prawda, że przy co najmniej 50 etatach tekst jest niepełny: jednostka mieści się w brzmieniu art. 3 ust. 1, do którego odsyła art. 4 ust. 1–2, a strona mówi tylko, że odesłanie jej nie obejmuje. Poprawka audytora idzie za daleko: stwierdza, że układ „może wyłączyć fundusz”, a ustawa ma dla jednostek osobny art. 3 ust. 2 („bez względu na liczbę”), którego art. 4 nie wymienia. Zbieg nie jest rozstrzygnięty, więc według zasady serwisu: opisać oba odczytania i przyjąć wariant korzystniejszy dla pracowników (fundusz musi być).",
+   "dowod": "DU_2024_288.txt art. 3 ust. 1, art. 3 ust. 2 („Pracodawcy prowadzący działalność w formie jednostek budżetowych i samorządowych zakładów budżetowych tworzą Fundusz, bez względu na liczbę zatrudnianych pracowników”), art. 4 ust. 1–2 („U pracodawców, o których mowa w art. 3 ust. 1 i 1c”). Playwright, 60 etatów + jednostka budżetowa: „art. 4 ust. 1 odsyła tylko do art. 3 ust. 1 i 1c”.",
+   "poprawka": "[src/lib/narzedzia/fundusz-socjalny.ts] ZAMIEŃ «czy układ zbiorowy może tam wyłączyć\n// fundusz, ustawa wprost nie mówi (art. 4 ust. 1 odsyła do art. 3 ust. 1 i 1c), więc tego nie przesądzamy.» NA «czy układ zbiorowy albo\n// regulamin wynagradzania może tam zmienić odpis albo wyłączyć fundusz, ustawa wprost nie mówi: art. 4 ust. 1–2 odsyła\n// do art. 3 ust. 1 i 1c, a nie do ust. 2; jednostka z co najmniej 50 etatami pasuje i do ust. 1, i do ust. 2. Tego nie\n// przesądzamy, a w wyniku zostaje „musi” (wariant korzystniejszy dla pracowników).»\n[src/lib/narzedzia/fundusz-socjalny.ts] ZAMIEŃ «  if (o === 'budzetowa') {\n    r.uwagi.push(\n      'Czy układ zbiorowy może tu wyłączyć fundusz, ustawa wprost nie mówi: art. 4 ust. 1 odsyła tylko do art. 3 ust. 1 i 1c. Dla» NA «  if (o === 'budzetowa') {\n    r.uwagi.push(\n      etatyTys >= 50_000\n        ? 'Czy układ zbiorowy albo regulamin wynagradzania może tu zmienić odpis albo wyłączyć fundusz, ustawa nie rozstrzyga: art. 4 ust. 1–2 dotyczy pracodawców z art. 3 ust. 1, czyli od 50 etatów, ale jednostkom budżetowym osobny art. 3 ust. 2 każe tworzyć fundusz bez względu na liczbę pracowników. Przyjmujemy, że fundusz musi być, bo to wariant korzystniejszy dla pracowników.'\n        : 'Czy układ zbiorowy może tu wyłączyć fundusz, ustawa wprost nie mówi: art. 4 ust. 1 odsyła tylko do art. 3 ust. 1 i 1c. Przyjmujemy, że fundusz musi być, bo to wariant korzystniejszy dla pracowników.',\n      'Dla»\nZdanie w „Jak liczymy”: patrz ostatnia zamiana tekstu w fundusz-socjalny.astro w A-1.",
+   "testy": "fundusz-socjalny.test.ts: opisFunduszu(2026,50_000,'brak','budzetowa').uwagi.join(' ') zawiera 'art. 4 ust. 1–2 dotyczy pracodawców z art. 3 ust. 1' i 'Przyjmujemy, że fundusz musi być' (dziś pada); dla 49_999 zawiera 'odsyła tylko do art. 3 ust. 1 i 1c'; obie zawierają 'art. 5 ust. 8'. Istniejący test dla 8 etatów (bez 'art. 4 ust. 1–2') dalej przechodzi."
+  },
+  {
+   "id": "A-3",
+   "werdykt": "potwierdzone",
+   "waga": "niska",
+   "uzasadnienie": "Widoczny nagłówek mówi „na jeden etat” także o zwiększeniach, a te przepis liczy na osobę. Podpis tabeli (caption) jest już poprawny, nie trzeba go zmieniać.",
+   "dowod": "DU_2024_288.txt art. 5 ust. 4 „na każdą zatrudnioną osobę”, ust. 5 „na każdego emeryta i rencistę uprawnionego do tej opieki”, ust. 5a „na każdą zatrudnioną osobę”.",
+   "poprawka": "[src/pages/narzedzia/fundusz-socjalny.astro] ZAMIEŃ «<h2 id=\"odpisy\">Odpis na fundusz na jeden etat w roku</h2>» NA «<h2 id=\"odpisy\">Odpis na etat i zwiększenia na osobę w roku</h2>»\n[src/pages/narzedzia/fundusz-socjalny.astro] ZAMIEŃ «Zwiększenia na osoby z niepełnosprawnością, emerytów i rencistów oraz na żłobek pracodawca» NA «Zwiększenia liczy się na osobę, a nie na etat (art. 5 ust. 4–5a). Te na osoby z niepełnosprawnością, emerytów i rencistów oraz na żłobek pracodawca»",
+   "testy": "Test źródła strony: zawiera 'Odpis na etat i zwiększenia na osobę w roku' (dziś pada)."
+  },
+  {
+   "id": "A-4",
+   "werdykt": "potwierdzone",
+   "waga": "niska",
+   "uzasadnienie": "Zdanie na stronie gubi, że leczenie sanatoryjne i przejazdy bez limitu dotyczą tylko dzieci i młodzieży do 18 lat. Nie dopisuję zdania audytora, że sanatorium dorosłego „mieści się w limicie 1000 zł”: pkt 67 dotyczy pracownika i świadczeń z działalności socjalnej, więc wystarczy powiedzieć, że zwolnienie bez limitu dorosłych nie obejmuje. Pkt 67, 67a i 78 brzmią tak samo dziś i od 1.01.2027 r.",
+   "dowod": "DU_2026_592.txt art. 21 ust. 1 pkt 78: „… oraz przejazdów związanych z tym wypoczynkiem i pobytem na leczeniu – dzieci i młodzieży do lat 18: a) z … zakładowego funduszu świadczeń socjalnych … – niezależnie od ich wysokości”. Nowelizacje sprawdzone w tekście: 1541 (art. 26, 26gb, 26i, 52jb), 1542 (art. 21 ust. 1 pkt 63a, 63b), 1556 (pkt 114a), 1585 (pkt 130–130d), 1586 (pkt 157, ust. 49), 1609 (pkt 160–161), 1733 (pkt 140a), 1123 (pkt 67b od 2028 r.), 779, 846, 1079, 1098, 1287, 1347, 1354, 1371: żadna nie zmienia pkt 67, 67a ani 78.",
+   "poprawka": "[src/pages/narzedzia/fundusz-socjalny.astro] ZAMIEŃ «zimowiska), do leczenia sanatoryjnego i do przejazdów z tym związanych (art. 21 ust. 1 pkt 78 lit. a), a także» NA «zimowiska), do ich pobytu na leczeniu sanatoryjnym i do ich przejazdów z tym związanych (art. 21 ust. 1 pkt 78 lit. a; dorosłych to zwolnienie nie obejmuje), a także»",
+   "testy": "Test źródła strony: zawiera 'do ich pobytu na leczeniu sanatoryjnym' (dziś pada)."
+  },
+  {
+   "id": "A-5",
+   "werdykt": "potwierdzone",
+   "waga": "niska",
+   "uzasadnienie": "Nawias „(albo jest reprezentatywny)” zwalnia reprezentatywne związki z progu 5%, a przepis stawia go obu grupom. Strona powołuje ust. 7, ale go nie opisuje. Zmiana „od otrzymania” na „od przekazania” to dopasowanie do brzmienia. Dz.U. 2026 poz. 1340 art. 27 i 30 nie zmienia.",
+   "dowod": "DU_2026_549.txt art. 30 ust. 6: „organizacje związkowe albo reprezentatywne organizacje związkowe …, z których każda zrzesza co najmniej 5 % pracowników …, nie przedstawią wspólnie uzgodnionego stanowiska w terminie 30 dni od dnia przekazania im przez pracodawcę tego dokumentu”; ust. 7: „jedna reprezentatywna zakładowa organizacja związkowa zrzeszająca co najmniej 5 %”.",
+   "poprawka": "[src/pages/narzedzia/fundusz-socjalny.astro] ZAMIEŃ «Gdy działa kilka związków, z których każdy zrzesza co najmniej 5% pracowników (albo jest reprezentatywny), i w ciągu 30 dni od otrzymania projektu nie przedstawią wspólnego stanowiska, o regulaminie decyduje pracodawca po rozpatrzeniu ich odrębnych stanowisk (art. 30 ust. 6–7» NA «Gdy działa kilka związków (wszystkie albo tylko reprezentatywne), z których każdy zrzesza co najmniej 5% pracowników, i w ciągu 30 dni od przekazania im projektu nie przedstawią wspólnego stanowiska, o regulaminie decyduje pracodawca po rozpatrzeniu ich odrębnych stanowisk. Tak samo jest, gdy działa jedna reprezentatywna organizacja, która zrzesza co najmniej 5% pracowników (art. 30 ust. 6–7»\n[src/data/prawo.ts] ZAMIEŃ «art. 30 ust. 6 (kilka związków bez wspólnego stanowiska w 30 dni: decyduje pracodawca)» NA «art. 30 ust. 6–7 (związki z co najmniej 5% pracowników bez wspólnego stanowiska w 30 dni: decyduje pracodawca)»",
+   "testy": "Test źródła strony: nie zawiera '(albo jest reprezentatywny)', zawiera 'jedna reprezentatywna organizacja, która zrzesza co najmniej 5% pracowników' (dziś pada)."
+  },
+  {
+   "id": "A-6",
+   "werdykt": "czesciowo",
+   "waga": "niska",
+   "uzasadnienie": "Wyniki audytora są częściowo nieaktualne: „oswiadczenie o dochodach socjal”, „socjal a zarobki dochód na osobe” i „kolonie dla dzieci dofinansowanie z pracy” dają dziś fundusz na 1. miejscu. Zostają: „pozyczka mieszkaniowa z zakladu pracy” (brak funduszu), „pozyczka mieszkaniowa z pracy” (2.), „dofinansowanie do wakacji dzieci z pracy” (2.), „dopłata do kolonii” (2. za PPK). Dwa z trzech haseł audytora szkodzą: „oświadczenie o dochodach do socjalu” wypycha wypowiedzenie-zmieniajace z 1. miejsca dla „oświadczenie o wypowiedzeniu” i przejmuje „oświadczenie pracownika”, a „dopłata do kolonii dla dzieci” wypycha stawka-godzinowa dla „dopłata do pensji”.",
+   "dowod": "szukaj.mjs z dwoma hasłami z poprawki: cztery zapytania → 1. fundusz-socjalny; pierwsze miejsce bez zmian dla: oświadczenie o wypowiedzeniu, oświadczenie pracownika, oświadczenie o dochodach zasiłek, dopłata do pensji, dopłata do nocek, praca w niedziele, praca w sobote, praca dla dzieci w wakacje, potrącenia z pensji, pożyczka od pracodawcy potrącenie z pensji, ulga na dziecko, opieka na dziecko, urlop na dziecko, dni wolne na dziecko, l4 na dziecko, świadczenie urlopowe, wczasy pod gruszą ile, dofinansowanie do urlopu, zakład pracy, odprawa z zakładu pracy. Jedyna uboczna zmiana: „mieszkanie służbowe” → fundusz-socjalny (dziś odpowiedzialnosc-materialna i monitoring-w-pracy; żadne z narzędzi tego nie opisuje).",
+   "poprawka": "[src/data/sprawy.ts] ZAMIEŃ «'wczasy pod gruszą zasady', 'wczasy pod gruszą dla kogo']» NA «'wczasy pod gruszą zasady', 'wczasy pod gruszą dla kogo', 'pożyczka mieszkaniowa z funduszu socjalnego', 'kolonie dla dzieci z funduszu socjalnego']»",
+   "testy": "fundusz-socjalny-szukaj.test.ts: pierwszy(q) = 'fundusz-socjalny' dla 'pozyczka mieszkaniowa z zakladu pracy', 'pozyczka mieszkaniowa z pracy', 'dofinansowanie do wakacji dzieci z pracy', 'dopłata do kolonii' (dziś pada); strażnicy: 'oświadczenie o wypowiedzeniu' → wypowiedzenie-zmieniajace, 'dopłata do pensji' → stawka-godzinowa, 'praca w niedziele' → praca-w-niedziele."
+  },
+  {
+   "id": "A-7",
+   "werdykt": "czesciowo",
+   "waga": "niska",
+   "uzasadnienie": "Odpada zarzut braku Dz.U. 2026 poz. 1123 i M.P. 2025 poz. 148: oba są widoczne w „Podstawie prawnej” w uwagach wpisów zfss, zfssZmiana2026 i przecietneZfss2026, więc nowe klucze są zbędne. Odpada też usunięcie 'pip': FAQ mówi o zawiadomieniu inspekcji pracy i wniosku PIP o grzywnę. Zostaje: uwagi 'pit' i 'podstawaSkladek' wyliczają przepisy, ale nie te, na które powołuje się strona. Brakuje też ustawy okołobudżetowej na 2027 r. (A-1).",
+   "dowod": "Playwright, sekcja „Podstawa prawna i źródła” na /narzedzia/fundusz-socjalny: „… i 2026 poz. 1123 (art. 2 pkt 1 od 2028 r.) …”, „dla 2025 r. M.P. 2025 poz. 148 (7262,39 zł)”; przy PIT tylko „art. 21 ust. 1 pkt 11, 11b, 16 i 148”. DU_2025_316.txt § 2 ust. 1 pkt 19 i 21 zgodne z tym, co mówią obie strony.",
+   "poprawka": "[src/data/prawo.ts] ZAMIEŃ «art. 21 ust. 1 pkt 11, 11b, 16 i 148, art. 22 ust. 2, art. 27, 31b, 32'» NA «art. 21 ust. 1 pkt 11, 11b, 16, 67, 67a, 78 i 148, art. 22 ust. 2, art. 27, 31b, 32'»\n[src/data/prawo.ts] ZAMIEŃ «diety i należności z podróży służbowej do limitów z przepisów o podróżach w sferze budżetowej',\n    adres: eli(2025, 316)» NA «diety i należności z podróży służbowej do limitów z przepisów o podróżach w sferze budżetowej; § 2 ust. 1 pkt 19: świadczenia z ZFŚS; § 2 ust. 1 pkt 21: świadczenie urlopowe do wysokości odpisu podstawowego',\n    adres: eli(2025, 316)»",
+   "testy": "rejestr.test.ts: AKTY.pit.uwaga zawiera '67, 67a, 78', AKTY.podstawaSkladek.uwaga zawiera 'pkt 19' (dziś pada)."
+  },
+  {
+   "id": "A-8",
+   "werdykt": "czesciowo",
+   "waga": "niska",
+   "uzasadnienie": "Prawdziwe luki to brak testów A-1 i A-2. „Testy utrwalają błąd” to przesada: istniejący test sprawdza 8 etatów i po poprawce dalej przechodzi. etatyTekst(500) już dziś zwraca '0,5 etatu', a tabela przewija się w kontenerze, więc te dwa testy nic nie naprawiają (pierwszy można dopisać).",
+   "dowod": "fundusz-socjalny.test.ts:170–181; Playwright 320 px: .tabela scrollWidth 470, clientWidth 288, overflow-x auto, dokument 320 (bez przewijania w bok).",
+   "poprawka": "Dopisać testy z A-1 i A-2; vi.setSystemTime niepotrzebne, bo funkcje przyjmują rok bieżący i listę lat. Opcjonalnie expect(etatyTekst(500)).toBe('0,5 etatu').",
+   "testy": "Jak w A-1 i A-2."
+  },
+  {
+   "id": "P-1",
+   "werdykt": "potwierdzone",
+   "waga": "niska",
+   "uzasadnienie": "Strona świadczenia urlopowego mówi, że każdy pracodawca z układem albo regulaminem zapisuje w nim brak funduszu. art. 3 ust. 3b dotyczy tylko zatrudniających co najmniej 50 pracowników, a ust. 3a tylko nieobjętych układem i bez obowiązku regulaminu. Ten sam skrót jest też w liście „Komu i kiedy” (linia 162).",
+   "dowod": "DU_2024_288.txt art. 3 ust. 3a („nieobjęci układem zbiorowym pracy oraz niezobowiązani do wydania regulaminu wynagradzania”) i ust. 3b („zatrudniających co najmniej 50 pracowników, objętych układem zbiorowym pracy”).",
+   "poprawka": "[src/pages/narzedzia/swiadczenie-urlopowe.astro] ZAMIEŃ «Gdy nie tworzy funduszu i nie wypłaca świadczenia, informuje o tym w pierwszym miesiącu roku, a gdy ma układ zbiorowy albo regulamin wynagradzania, zapisuje to w nim (art. 3 ust. 3a–3b).» NA «Gdy nie tworzy funduszu i nie wypłaca świadczenia, a nie obejmuje go układ zbiorowy i nie musi mieć regulaminu wynagradzania, informuje o tym pracowników w pierwszym miesiącu roku (art. 3 ust. 3a). Przy co najmniej 50 pracownikach (przepis nie mówi o etatach, więc liczą się osoby) zapisuje to w układzie zbiorowym, a bez układu w regulaminie wynagradzania (art. 3 ust. 3b).»\n[src/pages/narzedzia/swiadczenie-urlopowe.astro] ZAMIEŃ «albo nie robić nic; informuje o tym w pierwszym miesiącu roku albo zapisuje to w układzie zbiorowym lub regulaminie wynagradzania (art. 3 ust. 3–3b).» NA «albo nie robić żadnej z tych rzeczy (art. 3 ust. 3). Gdy nie robi żadnej, a nie obejmuje go układ zbiorowy i nie musi mieć regulaminu wynagradzania, informuje o tym pracowników w pierwszym miesiącu roku (art. 3 ust. 3a); przy co najmniej 50 pracownikach zapisuje to w układzie zbiorowym, a bez układu w regulaminie wynagradzania (art. 3 ust. 3b).»",
+   "testy": "Test źródła swiadczenie-urlopowe.astro: zawiera 'Przy co najmniej 50 pracownikach' (dziś pada)."
+  },
+  {
+   "id": "P-2",
+   "werdykt": "potwierdzone",
+   "waga": "niska",
+   "uzasadnienie": "„20–49 etatów” wyklucza 49,5 etatu, a przepis mówi „mniej niż 50”. To samo jest na stronie fundusz-socjalny (linia 186) i w jej komentarzu, czego audytor nie zauważył.",
+   "dowod": "DU_2024_288.txt art. 3 ust. 1c: „co najmniej 20 i mniej niż 50 pracowników w przeliczeniu na pełne etaty”.",
+   "poprawka": "[src/pages/narzedzia/swiadczenie-urlopowe.astro] ZAMIEŃ «przy 20–49 etatach fundusz tworzy» NA «przy co najmniej 20 i mniej niż 50 etatach fundusz tworzy»\n[src/pages/narzedzia/swiadczenie-urlopowe.astro] ZAMIEŃ «Przy 20–49 etatach tworzy go na wniosek związku zawodowego (art. 3 ust. 1c). Wtedy o świadczeniach decyduje regulamin funduszu.» NA «Przy co najmniej 20 i mniej niż 50 etatach tworzy go na wniosek związku zawodowego (art. 3 ust. 1c). Wtedy o świadczeniach decyduje regulamin funduszu; czy pracodawca musi go tworzyć i ile wynosi odpis, sprawdzisz w narzędziu <a href=\"/narzedzia/fundusz-socjalny\">fundusz socjalny</a>.»\n[src/pages/narzedzia/fundusz-socjalny.astro] ZAMIEŃ «obowiązują pracodawcę z 20–49 etatami, który» NA «obowiązują pracodawcę z co najmniej 20 i mniej niż 50 etatami, który»\n[src/lib/narzedzia/swiadczenie-urlopowe.ts] ZAMIEŃ «od 20 do 49 etatów na wniosek» NA «co najmniej 20 i mniej niż 50 etatów na wniosek»\n[src/lib/narzedzia/fundusz-socjalny.ts] ZAMIEŃ «ust. 1c (20–49 etatów: fundusz» NA «ust. 1c (co najmniej 20 i mniej niż 50 etatów: fundusz»\n(Druga zamiana zawiera też link z P-3.)",
+   "testy": "Test źródła obu stron: nie pasuje do /20–49/ (dziś pada)."
+  },
+  {
+   "id": "P-3",
+   "werdykt": "potwierdzone",
+   "waga": "niska",
+   "uzasadnienie": "Strona świadczenia urlopowego odsyła do „regulaminu funduszu” i progów, a w treści nie linkuje do narzędzia, które to liczy. Link jest tylko w kafelkach podobnych narzędzi.",
+   "dowod": "Playwright: main a[href*=fundusz-socjalny]:not(.podobne-link) = 0, wszystkich = 1.",
+   "poprawka": "Druga zamiana w P-2 (zdanie „…czy pracodawca musi go tworzyć i ile wynosi odpis, sprawdzisz w narzędziu <a href=\"/narzedzia/fundusz-socjalny\">fundusz socjalny</a>.”).",
+   "testy": "Test źródła swiadczenie-urlopowe.astro: zawiera 'href=\"/narzedzia/fundusz-socjalny\"' (dziś pada)."
+  },
+  {
+   "id": "P-4",
+   "werdykt": "odrzucone",
+   "uzasadnienie": "20 dni zapasu po terminie ogłoszenia to świadomy, opisany wybór wspólny dla wszystkich kwot okresowych; build staje po 12.03.2027 r. Różnica UTC i czasu polskiego przesuwa kontrolę najwyżej o 1–2 godziny i nie zmienia wyniku dla użytkownika. Lukę od 1 stycznia do dopisania kwoty zamyka uwaga z A-1.",
+   "dowod": "rejestr.test.ts: komentarz „po nim (z zapasem 20 dni na ogłoszenie w M.P.) build się zatrzymuje”, ZAPAS_DNI = 20.",
+   "poprawka": "",
+   "testy": ""
+  }
+ ],
+ "nowe": [
+  {
+   "id": "A-wer-1",
+   "slug": "swiadczenie-urlopowe",
+   "wymiar": "prawo",
+   "waga": "srednia",
+   "plik": "src/pages/narzedzia/swiadczenie-urlopowe.astro",
+   "linia": 174,
+   "zdanie": "Ustawy okołobudżetowe na lata 2024–2026 nie zmieniają tej podstawy. / Kwota na kolejny rok będzie znana po obwieszczeniu GUS do 20 lutego.",
+   "problem": "Ta sama luka co A-1: od 1.01.2027 r. strona pokazuje kwoty na 2026 r. bez uwagi (domyślny urlop to 6–19 lipca 2026 r., więc istniejąca uwaga o roku bez kwoty się nie włącza), a ustawy na 2027 r. nie wymienia.",
+   "dowod": "Playwright z zegarem 2027-01-05: tytuł „Świadczenie urlopowe 2026”, urlop od 2026-07-06, uwaga bez wzmianki o 2027 r.; DU_2026_1747.txt bez przepisu o ZFŚS, DU 2024 poz. 123 też (grep „socjaln”: 0).",
+   "poprawka": "[src/lib/narzedzia/swiadczenie-urlopowe.ts] ZAMIEŃ «Ustawy okołobudżetowe na 2024–2026 r. nie zmieniają» NA «Ustawy okołobudżetowe na 2024–2027 r. nie zmieniają»\n[src/pages/narzedzia/swiadczenie-urlopowe.astro] ZAMIEŃ «okołobudżetowe na lata 2024–2026 nie» NA «okołobudżetowe na lata 2024–2027 nie»\n[src/pages/narzedzia/swiadczenie-urlopowe.astro] ZAMIEŃ «podstawaOdpisu, zlDokladnie, type RodzajZatrudnienia } from» NA «podstawaOdpisu, uwagaBrakuKwoty, zdanieNastepnejKwoty, zlDokladnie, type RodzajZatrudnienia } from»\n[src/pages/narzedzia/swiadczenie-urlopowe.astro] ZAMIEŃ «Kwota na kolejny rok będzie znana\n      po obwieszczeniu GUS do 20 lutego. Ile» NA «{zdanieNastepnejKwoty()} Ile»\n[src/pages/narzedzia/swiadczenie-urlopowe.astro] ZAMIEŃ «data-w=\"uwaga\">Pracodawca poniżej 50 etatów nie musi wypłacać świadczenia. Jeśli je wypłaca, nie może dać więcej niż ta kwota, a mniej może.</p>» NA «data-w=\"uwaga\">{['Pracodawca poniżej 50 etatów nie musi wypłacać świadczenia. Jeśli je wypłaca, nie może dać więcej niż ta kwota, a mniej może.', uwagaBrakuKwoty(rok, rokBiezacy)].filter(Boolean).join(' ')}</p>»\n[src/pages/narzedzia/swiadczenie-urlopowe.astro] ZAMIEŃ «naReke, urlop, zlDokladnie, type RodzajZatrudnienia, type StawkaPit» NA «naReke, urlop, uwagaBrakuKwoty, zlDokladnie, type RodzajZatrudnienia, type StawkaPit»\n[src/pages/narzedzia/swiadczenie-urlopowe.astro] ZAMIEŃ «import { dataPoPolsku, poprawnaData }» NA «import { dataPoPolsku, dzisWPolsce, poprawnaData }»\n[src/pages/narzedzia/swiadczenie-urlopowe.astro] ZAMIEŃ «            : `Kwoty na ${u.rok} r. jeszcze nie ogłoszono (Prezes GUS ogłasza ją do 20 lutego); pokazujemy limit na ${rok} r.`,\n        );» NA «            : `Kwoty na ${u.rok} r. jeszcze nie ogłoszono (Prezes GUS ogłasza ją do 20 lutego); pokazujemy limit na ${rok} r.`,\n        );\n      else {\n        const brak = uwagaBrakuKwoty(rok, Number(dzisWPolsce().slice(0, 4)));\n        if (brak) uwagi.push(brak);\n      }»\n[src/data/narzedzia.ts] ZAMIEŃ «'okolobudzetowa2026', 'podstawaSkladek'» NA «'okolobudzetowa2026', 'okolobudzetowa2027', 'podstawaSkladek'»\nWymaga funkcji i klucza okolobudzetowa2027 z A-1. Test: źródło strony zawiera '{zdanieNastepnejKwoty()}' i 'uwagaBrakuKwoty(rok, rokBiezacy)'."
+  },
+  {
+   "id": "A-wer-2",
+   "slug": "swiadczenie-urlopowe",
+   "wymiar": "testy",
+   "waga": "srednia",
+   "plik": "tests/e2e/narzedzie-swiadczenie-urlopowe.spec.ts",
+   "linia": 35,
+   "zdanie": "test('urlop w roku bez ogłoszonej kwoty …') z datami 2027-07-05 i 2027-07-18",
+   "problem": "Test ma rok 2027 na sztywno. Po dopisaniu kwoty na 2027 r. w lutym strona słusznie pokaże „wybierz rok pierwszego dnia urlopu”, test padnie i zatrzyma `npm run check` akurat przy pilnej aktualizacji.",
+   "dowod": "swiadczenie-urlopowe.astro:243–248: gałąź „jeszcze nie ogłoszono” działa tylko, gdy LATA_ODPISU nie zawiera roku urlopu. Wniosek z kodu; samego testu Playwright nie uruchamiano.",
+   "poprawka": "[tests/e2e/narzedzie-swiadczenie-urlopowe.spec.ts] ZAMIEŃ «import { adresNarzedzia } from '../../src/data/narzedzia';» NA «import { adresNarzedzia } from '../../src/data/narzedzia';\nimport { LATA_ODPISU } from '../../src/lib/narzedzia/swiadczenie-urlopowe';»\n[tests/e2e/narzedzie-swiadczenie-urlopowe.spec.ts] ZAMIEŃ «  await page.getByLabel('Pierwszy dzień').fill('2027-07-05');\n  await page.getByLabel('Ostatni dzień').fill('2027-07-18');\n  await expect(page.locator('[data-w=\"uwaga\"]')).toContainText(/Kwoty\\sna\\s2027\\sr\\.\\sjeszcze\\snie\\sogłoszono/);» NA «  const bezKwoty = Math.max(...LATA_ODPISU) + 1;\n  await page.getByLabel('Pierwszy dzień').fill(`${bezKwoty}-07-05`);\n  await page.getByLabel('Ostatni dzień').fill(`${bezKwoty}-07-18`);\n  await expect(page.locator('[data-w=\"uwaga\"]')).toContainText(new RegExp(`Kwoty\\\\sna\\\\s${bezKwoty}\\\\sr\\\\.\\\\sjeszcze\\\\snie\\\\sogłoszono`));»"
+  }
+ ],
+ "stan_aktow": [
+  "DU_2026_1747 (okołobudżetowa na 2027 r.): bez przepisu o ZFŚS",
+  "ZFŚS t.j. 2024/288: w API Sejmu tylko 2026/25 i 2026/1123 (od 1.01.2028 r.), nic nowego od 15.11",
+  "PIT: nowelizacje po 15.11 (1541, 1542, 1556, 1585, 1586, 1609, 1733) nie zmieniają art. 21 ust. 1 pkt 67, 67a, 78",
+  "związki zawodowe 2026/549: tylko 2026/1340, art. 27 i 30 bez zmian",
+  "rozporządzenie składkowe 2025/316: bez zmian"
+ ],
+ "sprawdzenie_poprawek": "Wszystkie zamiany zastosowano w kopii repozytorium w scratchpadzie. Pierwsza wersja: 2651/2651 testów vitest. Po drobnej zmianie uwagi o roku i odświeżeniu kopii: 2654/2655, jedyny błąd to „kwartał bez ogłoszonego wskaźnika: bez waloryzacji” ze świadczenia rehabilitacyjnego, które inny zespół zmieniał w tym czasie. Stan po lutym 2027 r. sprawdzono z fikcyjną kwotą na 2027 r. (testy obu narzędzi, wyszukiwarki i rejestru przechodzą). Obie strony kompilują się bez diagnostyki. Testy w jednym pliku: /tmp/claude-0/s/923764529845/scratchpad/audyt/A-wer/wer.test.ts, zamiany: patch.py obok.",
+ "nie_sprawdzono": [
+  "Poprawionych stron w przeglądarce, astro check i testów Playwright (zakaz buildu)",
+  "Stanowiska ministerstwa, PIP i orzecznictwa, czy art. 4 obejmuje jednostki budżetowe z co najmniej 50 etatami"
+ ]
+}

@@ -302,10 +302,10 @@ export const AKTY = {
   },
   waloryzacjaRehabilitacyjnego2026: {
     nazwa: 'Obwieszczenia Prezesa ZUS w sprawie wskaźnika waloryzacji podstawy wymiaru zasiłku chorobowego przyjętej do obliczenia świadczenia rehabilitacyjnego',
-    publikator: 'M.P. 2026 poz. 858',
-    uwaga: 'IV kwartał 2026 r.: 100,4%; III kwartał: 109,0% (M.P. 2026 poz. 495); II kwartał: 105,1% (M.P. 2026 poz. 210); I kwartał bez waloryzacji (M.P. 2025 poz. 1205)',
-    adres: 'https://eli.gov.pl/eli/MP/2026/858/ogl',
-    sprawdzono: '2026-11-12',
+    publikator: 'M.P. 2026 poz. 1159',
+    uwaga: 'I kwartał 2027 r. bez waloryzacji (wskaźnik 97,43%); IV kwartał 2026 r.: 100,4% (M.P. 2026 poz. 858); III kwartał: 109,0% (M.P. 2026 poz. 495); II kwartał: 105,1% (M.P. 2026 poz. 210); I kwartał bez waloryzacji (M.P. 2025 poz. 1205)',
+    adres: 'https://eli.gov.pl/eli/MP/2026/1159/ogl',
+    sprawdzono: '2026-12-24',
   },
   zasilekPogrzebowy2026: {
     nazwa: 'Komunikat Prezesa ZUS w sprawie kwoty zasiłku pogrzebowego',
@@ -387,7 +387,7 @@ export const AKTY = {
   temperatura2026: {
     nazwa: 'Rozporządzenie z 9 lipca 2026 r. zmieniające rozporządzenie w sprawie ogólnych przepisów BHP (§ 30a: temperatura)',
     publikator: 'Dz.U. 2026 poz. 927',
-    uwaga: 'wchodzi w życie 11 stycznia 2027 r.',
+    uwaga: 'obowiązuje od 11 stycznia 2027 r.',
     adres: eli(2026, 927),
     sprawdzono: '2026-11-11',
   },

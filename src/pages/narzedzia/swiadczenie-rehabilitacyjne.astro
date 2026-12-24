@@ -4,7 +4,7 @@
 import StronaNarzedzia from '../../components/narzedzia/StronaNarzedzia.astro';
 import { LATA } from '../../data/prawo';
 import { zl } from '../../lib/narzedzia/format';
-import { WSKAZNIKI, swiadczenieRehabilitacyjne } from '../../lib/narzedzia/swiadczenie-rehabilitacyjne';
+import { BRAK_WSKAZNIKA, WSKAZNIKI, swiadczenieRehabilitacyjne } from '../../lib/narzedzia/swiadczenie-rehabilitacyjne';
 import { dataPoPolsku, dzisWPolsce } from '../../lib/narzedzia/terminy';
 
 const dzis = dzisWPolsce();
@@ -75,7 +75,7 @@ const faq = [
       <dl class="wynik-lista">
         <div><dt data-w="dalej-opis">Od {dataPoPolsku(r.od75)}, miesięcznie (75%)</dt><dd data-w="dalej">{zl(r.dalej)}</dd></div>
         <div><dt>Podstawa po waloryzacji</dt><dd data-w="podstawa">{zl(r.podstawaPoWaloryzacji)}</dd></div>
-        <div><dt>Wskaźnik waloryzacji</dt><dd data-w="wskaznik">{r.wskaznik ? `${String(r.wskaznik.wskaznik).replace('.', ',')}% (${r.wskaznik.zrodlo})` : 'jeszcze nieogłoszony'}</dd></div>
+        <div><dt>Wskaźnik waloryzacji</dt><dd data-w="wskaznik">{r.wskaznik ? `${String(r.wskaznik.wskaznik).replace('.', ',')}% (${r.wskaznik.zrodlo})` : BRAK_WSKAZNIKA}</dd></div>
         <div><dt>Razem za przyznany okres</dt><dd data-w="razem">{zl(r.razem)}</dd></div>
         <div><dt>Najdłużej do</dt><dd data-w="koniec">{dataPoPolsku(r.koniecNajpozniej)}</dd></div>
       </dl>
@@ -109,7 +109,7 @@ const faq = [
     <p>
       Podstawa: przeciętna pensja brutto z 12 miesięcy przed zwolnieniem minus 13,71% składek, przy pełnym etacie nie
       mniej niż z płacy minimalnej, tak jak przy <a href="/narzedzia/kalkulator-l4">zasiłku chorobowym</a>. Dla kwartału,
-      dla którego wskaźnika jeszcze nie ogłoszono, liczymy bez waloryzacji. Kwoty miesięczne to podstawa razy 90%, 75% albo 100%; „razem” to suma pełnych miesięcy.
+      dla którego nie mamy jeszcze wskaźnika, liczymy bez waloryzacji. Kwoty miesięczne to podstawa razy 90%, 75% albo 100%; „razem” to suma pełnych miesięcy.
       Miesiąc to 30 dni (art. 22 w związku z art. 11 ust. 5 ustawy zasiłkowej): 90% przez pierwsze 90 dni, najwyżej
       360 dni. Kalkulator ochrony na L4 liczy 3 miesiące z art. 53 Kodeksu pracy kalendarzowo, więc jego data może wypaść
       o 1–2 dni później.
@@ -121,7 +121,7 @@ const faq = [
   import { liczPoPowrocie, pokazBlad } from '../../lib/narzedzia/formularz';
   import { wpisanaLiczba, zl } from '../../lib/narzedzia/format';
   import { dataPoPolsku, poprawnaData } from '../../lib/narzedzia/terminy';
-  import { swiadczenieRehabilitacyjne, type Przyczyna } from '../../lib/narzedzia/swiadczenie-rehabilitacyjne';
+  import { BRAK_WSKAZNIKA, swiadczenieRehabilitacyjne, type Przyczyna } from '../../lib/narzedzia/swiadczenie-rehabilitacyjne';
   import { typografia } from '../../lib/typografia.mjs';
   import { ustawDzisiejszeWartosci } from '../../lib/narzedzia/dzis-w-formularzu';
 
@@ -149,7 +149,9 @@ const faq = [
       }
       pokazBlad(form.querySelector<HTMLElement>('[data-blad="dane"]')!, blad, pole);
       if (blad || !r) {
-        w('pierwsze').textContent = '—';
+        // Cały wynik znika przy błędzie, a nie tylko główna kwota (audyt jakości 6, D-3; wzór: audyt 4, B-1).
+        for (const k of ['pierwsze', 'dalej', 'podstawa', 'wskaznik', 'razem', 'koniec']) w(k).textContent = '—';
+        pisz('dalej-opis', 'Po 3 miesiącach, miesięcznie');
         return;
       }
       const stale = r.procentPierwsze === r.procentDalej;
@@ -158,7 +160,7 @@ const faq = [
       pisz('dalej-opis', stale ? 'Przez cały okres, miesięcznie' : `Od ${dataPoPolsku(r.od75)}, miesięcznie (75%)`);
       pisz('dalej', zl(r.dalej));
       pisz('podstawa', zl(r.podstawaPoWaloryzacji));
-      pisz('wskaznik', r.wskaznik ? `${String(r.wskaznik.wskaznik).replace('.', ',')}% (${r.wskaznik.zrodlo})` : 'jeszcze nieogłoszony');
+      pisz('wskaznik', r.wskaznik ? `${String(r.wskaznik.wskaznik).replace('.', ',')}% (${r.wskaznik.zrodlo})` : BRAK_WSKAZNIKA);
       pisz('razem', zl(r.razem));
       pisz('koniec', dataPoPolsku(r.koniecNajpozniej));
     };

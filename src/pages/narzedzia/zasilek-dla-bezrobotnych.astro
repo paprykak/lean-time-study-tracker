@@ -180,7 +180,11 @@ const faq = [
       if (blad) {
         w('kwota').textContent = '—';
         w('podpis').textContent = '';
+        // Cały wynik znika przy błędzie, a nie tylko kwota (audyt jakości 6, D-3; wzór: audyt 4, B-1).
+        for (const k of ['od', 'do', 'dni']) w(k).textContent = '—';
         w('odcinki').replaceChildren();
+        uwaga.hidden = true;
+        uwaga.textContent = '';
         return;
       }
       const r = zasilekDlaBezrobotnych({

@@ -72,7 +72,7 @@ const faq = [
       <div class="mt-4 grid grid-cols-1 gap-4 sm:grid-cols-2">
         <div>
           <label for="p-rok" class="etykieta-pola">Rok podatkowy</label>
-          <select id="p-rok" name="rok" class="pole mt-1">
+          <select id="p-rok" name="rok" class="pole mt-1" data-rok-biezacy="poprzedni">
             {LATA_PIT.map((r) => <option value={r} selected={r === rok}>{r}</option>)}
           </select>
         </div>
@@ -230,7 +230,7 @@ const faq = [
   import { opisPit, type Pit11 } from '../../lib/narzedzia/pit-roczny';
   import type { Sytuacja } from '../../lib/narzedzia/ulga-na-dzieci';
   import { wpisanaLiczba } from '../../lib/narzedzia/format';
-  import { dzisWPolsce } from '../../lib/narzedzia/terminy';
+  import { ustawDzisiejszeWartosci } from '../../lib/narzedzia/dzis-w-formularzu';
   import { typografia } from '../../lib/typografia.mjs';
 
   const POLA = ['przychodPraca', 'kosztyPraca', 'przychodZlecenie', 'kosztyZlecenie', 'skladki', 'zdrowotna', 'zaliczki', 'skladkiZwolnione', 'odliczenia'] as const;
@@ -241,10 +241,7 @@ const faq = [
     const pisz = (k: string, tekst: string) => {
       w(k).textContent = typografia(tekst);
     };
-    // Strona mogła zostać zbudowana w poprzednim roku: domyślnie rok poprzedni względem dzisiaj, jeśli jest na liście.
-    const rokLista = el('rok') as unknown as HTMLSelectElement;
-    const poprzedni = String(Number(dzisWPolsce().slice(0, 4)) - 1);
-    if (rokLista.value === [...rokLista.options].find((o) => o.defaultSelected)?.value && [...rokLista.options].some((o) => o.value === poprzedni)) rokLista.value = poprzedni;
+    ustawDzisiejszeWartosci(form); // domyślnie rok poprzedni względem dzisiaj
 
     /** Kwota z pola: puste = 0, null = błąd. */
     const kwota = (n: string) => {

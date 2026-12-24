@@ -17,7 +17,12 @@ export const WSKAZNIKI: Record<string, { wskaznik: number; zrodlo: string }> = {
   '2026-2': { wskaznik: 105.1, zrodlo: 'M.P. 2026 poz. 210' },
   '2026-3': { wskaznik: 109.0, zrodlo: 'M.P. 2026 poz. 495' },
   '2026-4': { wskaznik: 100.4, zrodlo: 'M.P. 2026 poz. 858' },
+  // Wskaźnik 97,43% nie przekracza 100%, więc podstawa nie podlega waloryzacji.
+  '2027-1': { wskaznik: 100, zrodlo: 'M.P. 2026 poz. 1159 (bez waloryzacji)' },
 };
+
+/** Kwartał bez wpisu w WSKAZNIKI: strona nie wie, czy obwieszczenie już wyszło, tylko że go nie ma w danych. */
+export const BRAK_WSKAZNIKA = 'nie mamy go jeszcze w danych, liczymy bez waloryzacji';
 
 export const kwartal = (data: string) => `${data.slice(0, 4)}-${Math.floor((Number(data.slice(5, 7)) - 1) / 3) + 1}`;
 

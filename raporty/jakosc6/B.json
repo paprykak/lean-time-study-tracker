@@ -1,0 +1,225 @@
+{
+  "partia": "B",
+  "sprawdzone": [
+    {
+      "slug": "l4-wstecz",
+      "pliki": [
+        "src/pages/narzedzia/l4-wstecz.astro",
+        "src/lib/narzedzia/l4-wstecz.ts",
+        "src/lib/narzedzia/l4-wstecz.test.ts",
+        "tests/e2e/narzedzie-l4-wstecz.spec.ts",
+        "src/data/narzedzia.ts",
+        "src/data/prawo.ts",
+        "src/data/sprawy.ts"
+      ],
+      "wynik": "problemy: werdykt miesza początek zwolnienia z dniami, które ono obejmuje (B-1). Przeczytane wszystkie zdania strony, FAQ i warianty wyniku wobec § 2, 4, 6–8, 10 (2015/2013), § 2–3 (2014/1632), art. 55, 55a, 58, 61, 62 (2026/854), art. 108 Kp: poza B-1 i B-8 zgodne. Zmiany od 1.01.2027 r. (2026/26 art. 43 pkt 3) i 2026/1123, 1752 nie dotyczą przytoczonych jednostek. Rachunek: 7936 par dat 1.11.2026–10.03.2028 z własnym kalendarzem świąt, 0 różnic. UI 320/412 px bez przewijania i ucięć, SSR = skrypt, puste pola i „Wstecz” działają. 25 zapytań."
+    },
+    {
+      "slug": "odmowa-nadgodzin",
+      "pliki": [
+        "src/pages/narzedzia/odmowa-nadgodzin.astro",
+        "src/lib/narzedzia/odmowa-nadgodzin.ts",
+        "src/lib/narzedzia/odmowa-nadgodzin.test.ts",
+        "tests/e2e/narzedzie-odmowa-nadgodzin.spec.ts",
+        "src/data/narzedzia.ts",
+        "src/data/prawo.ts",
+        "src/data/sprawy.ts"
+      ],
+      "wynik": "problemy: normy inne niż 8 h, zmiany ponad 12 h, „Najpóźniej do” przy zakazie (B-2–B-7). Przeczytane wszystkie zdania i warianty wobec art. 100, 128–133, 135–137, 140¹, 151–151⁴, 178, 189¹, 190, 202, 203 Kp i art. 15–16 ustawy o rehabilitacji (zmiany 2026/1102 i 1556 ich nie dotyczą). Rachunek przy założeniach narzędzia: 18 191 losowych przypadków (doba, odpoczynek, limit, 8 opcji, przełom roku), 0 różnic. UI: 512 kombinacji powodu i opcji, błędne i puste pola, „Wstecz”, SSR = skrypt. 27 zapytań i 25 odwrotnych dla obu narzędzi razem."
+    }
+  ],
+  "znaleziska": [
+    {
+      "id": "B-1",
+      "slug": "l4-wstecz",
+      "wymiar": "prawo",
+      "waga": "wysoka",
+      "plik": "src/lib/narzedzia/l4-wstecz.ts",
+      "linia": 129,
+      "zdanie": "Nagłówek wyniku „Czy L4 obejmie ten dzień” i werdykty „Nie, to za daleko od wizyty” (od 5. dnia po wizycie) oraz „Tylko w dwóch sytuacjach” (2.–4. dzień po wizycie)",
+      "problem": "Odpowiedź jest fałszywa: § 7 ust. 1–2 ogranicza POCZĄTEK zwolnienia, a nie dni, które ono obejmuje. Zwolnienie od dnia wizyty albo od następnego może objąć także dzień 3., 5. czy 20. po wizycie, bez żadnego warunku. Typowy przypadek: wizyta w piątek po zmianie, pierwsza nieobecność w poniedziałek; narzędzie mówi „Tylko w dwóch sytuacjach”, choć L4 od piątku albo soboty obejmie poniedziałek.",
+      "dowod": ".cache/narzedzia/prawo/DU_2015_2013.txt § 7 ust. 1: „Zaświadczenie lekarskie wystawia się na okres od dnia, w którym przeprowadzono badanie, lub od dnia bezpośrednio następującego po dniu badania”; ust. 2: „na okres rozpoczynający się po dniu badania, nie później jednak niż 4. dnia po dniu badania”; § 8: okres trwa do dnia koniecznego ponownego badania. Wynik logiki: opisL4(2026-12-11, 2026-12-14) → „Tylko w dwóch sytuacjach”; opisL4(2026-12-16, 2026-12-23) → „Nie, to za daleko od wizyty”. Lead (l4-wstecz.astro:44) i nagłówek (l4-wstecz.astro:72) pytają o objęcie dnia.",
+      "poprawka": "Dla różnicy ≥ 2 dni werdykt np. „Tak, jeśli L4 zacznie się wcześniej”, a w opisie: „Zwolnienie od dnia wizyty albo od następnego dnia (§ 7 ust. 1) może objąć także ten dzień, jeśli lekarz wystawi je na tak długo. Zacząć się dopiero tego dnia może tylko…” (2.–4. dzień: dwa warunki z ust. 2; od 5. dnia: nie może). Poprawić testy, które utrwalają stare werdykty (l4-wstecz.test.ts, opisy „dzień badania i następny…”; e2e „L4 od poniedziałku po piątkowej wizycie”)."
+    },
+    {
+      "id": "B-2",
+      "slug": "odmowa-nadgodzin",
+      "wymiar": "prawo",
+      "waga": "srednia",
+      "plik": "src/lib/narzedzia/odmowa-nadgodzin.ts",
+      "linia": 232,
+      "zdanie": "„Praca do 8 godzin w dobie nie przekracza normy dobowej (art. 129 § 1 Kodeksu pracy), więc nadgodzinami jest wtedy tylko przy przekroczeniu normy tygodniowej”",
+      "problem": "Zdanie pokazuje się też przy zaznaczonej niepełnosprawności i wieku poniżej 18 lat, gdzie jest nieprawdziwe: przy znacznym i umiarkowanym stopniu norma to 7 godzin, a do 16 lat 6 godzin. Zmiana 7-godzinna to właśnie typowy grafik osoby ze stopniem umiarkowanym, więc wynik podważa jej prawo do odmowy.",
+      "dowod": ".cache/narzedzia/prawo/DU_2026_884.txt art. 15 ust. 2: „nie może przekraczać 7 godzin na dobę i 35 godzin tygodniowo”; .cache/narzedzia/prawo/DU_2026_1245.txt art. 202 § 1: „do 16 lat nie może przekraczać 6 godzin na dobę”. Próba: niepelnosprawny, 6:00–13:00, praca do 14:00 → „Nie wolno” i ta uwaga. Sama strona podaje normę 7 h w sekcji „Kogo nie wolno zatrudniać”.",
+      "poprawka": "Nie pokazywać tej uwagi, gdy działa art. 15 (niepełnosprawność bez zgody lekarza i bez pilnowania) albo zaznaczono wiek poniżej 18 lat; zamiast niej: „Przy znacznym albo umiarkowanym stopniu norma to 7 godzin na dobę (art. 15 ust. 2 ustawy o rehabilitacji)”, a dla młodocianych „6 godzin do 16 lat, potem 8 (art. 202 § 1–2)”. Dodać test."
+    },
+    {
+      "id": "B-3",
+      "slug": "odmowa-nadgodzin",
+      "wymiar": "prawo",
+      "waga": "srednia",
+      "plik": "src/lib/narzedzia/odmowa-nadgodzin.ts",
+      "linia": 231,
+      "zdanie": "Zmiana krótsza niż 8 h: „narzędzie liczy od końca zmiany, czyli ostrożnie” (i „ostrożne założenie” w odmowa-nadgodzin.astro:165)",
+      "problem": "Założenie nie jest ostrożne dla pracownika: werdykt „Nie wolno: możesz odmówić” albo „Nadgodzin z tego powodu już nie” zachęca do odmowy polecenia, które może być zgodne z prawem, bo praca do 8 godzin w dobie zwykle nie jest nadgodzinami. Uwaga pod wynikiem przeczy nagłówkowi, a limit roczny ubywa o godziny, które do niego nie należą.",
+      "dowod": ".cache/narzedzia/prawo/DU_2026_1245.txt art. 151 § 1: „ponad obowiązujące pracownika normy czasu pracy, a także […] ponad przedłużony dobowy wymiar”. Próba: ciąża, 6:00–12:00, praca do 14:00 → „Nie wolno: możesz odmówić”; 150 h w roku, te same godziny → „Nadgodzin z tego powodu już nie”, „Najpóźniej do 12:00”.",
+      "poprawka": "Nadgodziny dobowe liczyć od późniejszej z chwil: koniec zmiany albo start + 8 h (7 h albo 6 h, gdy obowiązuje niższa norma), a godziny między nimi pokazać osobno: „do 8 godzin w dobie to nie nadgodziny dobowe; mogą nimi być po przekroczeniu normy tygodniowej”. Gdyby zostać przy obecnym rachunku: usunąć słowo „ostrożnie” i dla tego przypadku dać werdykt warunkowy. Test: 6 h + 2 h w ciąży, 6 h + 3 h, limit wyczerpany."
+    },
+    {
+      "id": "B-4",
+      "slug": "odmowa-nadgodzin",
+      "wymiar": "tresc-ux",
+      "waga": "srednia",
+      "plik": "src/lib/narzedzia/odmowa-nadgodzin.ts",
+      "linia": 243,
+      "zdanie": "Przy werdykcie „Nie wolno: możesz odmówić” pole „Najpóźniej do” pokazuje „19:00 (11 h odpoczynku w dobie)”, a przy awarii „przy awarii bez tej granicy”",
+      "problem": "Wynik przeczy sam sobie: w ciąży, przed 18. urodzinami, przy niepełnosprawności i (przy szczególnych potrzebach) NDS nadgodzin nie ma wcale, więc granicą jest koniec zmiany. Dla osoby w ciąży „przy awarii bez tej granicy” jest wprost nieprawdą. Tak samo pole limitu odejmuje dzisiejsze, zakazane godziny.",
+      "dowod": ".cache/narzedzia/prawo/DU_2026_1245.txt art. 178 § 1: „Pracownicy w ciąży nie wolno zatrudniać w godzinach nadliczbowych” (bez wyjątku na awarię). Podgląd 412 px: ciąża + awaria → „Nie wolno: możesz odmówić | najpozniej=19:00 przy zwykłej pracy; przy awarii bez tej granicy”.",
+      "poprawka": "Gdy obowiązuje zakaz: najpozniej = „14:00, koniec zmiany: nadgodzin nie wolno” (godzina(c.koniecZmiany)), limit bez „po dzisiejszych …”. Test dla ciąży przy potrzebach i awarii."
+    },
+    {
+      "id": "B-5",
+      "slug": "odmowa-nadgodzin",
+      "wymiar": "prawo",
+      "waga": "srednia",
+      "plik": "src/lib/narzedzia/odmowa-nadgodzin.ts",
+      "linia": 202,
+      "zdanie": "„Po pracy musi zostać 11 godzin nieprzerwanego odpoczynku w dobie (art. 132 § 1 Kodeksu pracy), a nie zostaje ich nawet po zmianie z grafiku.”",
+      "problem": "Formularz ma opcję „Pracujesz przy pilnowaniu”, a w systemach do 16 i 24 godzin (dozór urządzeń, ochrona) 11 godzin w tej samej dobie nie obowiązuje: należy się odpoczynek co najmniej tak długi jak przepracowany czas. Narzędzie sugeruje, że zgodny z prawem grafik 16- albo 24-godzinny narusza art. 132, i podaje złą podstawę. doba-pracownicza dla zmian ponad 12 h świadomie nie ocenia odpoczynku według 11 godzin.",
+      "dowod": ".cache/narzedzia/prawo/DU_2026_1245.txt art. 132 § 1: „z zastrzeżeniem § 3 oraz art. 136 § 2 i art. 137”; art. 136 § 2: „odpoczynek przez czas odpowiadający co najmniej liczbie przepracowanych godzin”; art. 137: „do 24 godzin […] art. 136 § 2 stosuje się odpowiednio”. Próba: 6:00–22:00, praca do 23:00, pilnowanie → cytowane zdanie. Strona nie wspomina o art. 136–137.",
+      "poprawka": "Dla zmiany z grafiku dłuższej niż 12 h: zamiast 11 godzin tekst o art. 136 § 2 i 137 („po takiej zmianie należy się odpoczynek co najmniej tak długi jak przepracowany czas”) bez godziny „najpóźniej”. W „Jak liczymy” dopisać to zastrzeżenie z linkiem do /narzedzia/rownowazny-czas-pracy."
+    },
+    {
+      "id": "B-6",
+      "slug": "odmowa-nadgodzin",
+      "wymiar": "prawo",
+      "waga": "niska",
+      "plik": "src/pages/narzedzia/odmowa-nadgodzin.astro",
+      "linia": 147,
+      "zdanie": "„Nadgodziny to praca ponad normy czasu pracy albo ponad dobowy wymiar z Twojego grafiku.”",
+      "problem": "Przepis mówi o PRZEDŁUŻONYM dobowym wymiarze. Praca ponad 6-godzinną zmianę, ale do 8 godzin, nie jest nadgodzinami, co sama strona przyznaje w „Jak liczymy”. doba-pracownicza cytuje przepis poprawnie.",
+      "dowod": ".cache/narzedzia/prawo/DU_2026_1245.txt art. 151 § 1: „ponad przedłużony dobowy wymiar czasu pracy, wynikający z obowiązującego pracownika systemu i rozkładu czasu pracy”.",
+      "poprawka": "„…ponad normy czasu pracy (zwykle 8 godzin na dobę) albo ponad przedłużony dobowy wymiar z Twojego grafiku, na przykład 12 godzin.”"
+    },
+    {
+      "id": "B-7",
+      "slug": "odmowa-nadgodzin",
+      "wymiar": "prawo",
+      "waga": "niska",
+      "plik": "src/pages/narzedzia/odmowa-nadgodzin.astro",
+      "linia": 149,
+      "zdanie": "„u pracodawcy bez układu i bez obowiązku regulaminu, umowa o pracę ustalają inną liczbę” (także FAQ, linia 48)",
+      "problem": "Przepis łączy te warunki słowem „lub”, a strona podaje „i” jako pewnik. To zwężająca wykładnia bez zaznaczenia (zasada 2). kalkulator-nadgodzin tego warunku nie podaje wcale.",
+      "dowod": ".cache/narzedzia/prawo/DU_2026_1245.txt art. 151 § 4: „albo w umowie o pracę, jeżeli pracodawca nie jest objęty układem zbiorowym pracy lub nie jest obowiązany do ustalenia regulaminu pracy”.",
+      "poprawka": "Napisać „u pracodawcy, który nie jest objęty układem lub nie musi mieć regulaminu, umowa o pracę” w obu miejscach (brzmienie przepisu)."
+    },
+    {
+      "id": "B-8",
+      "slug": "l4-wstecz",
+      "wymiar": "prawo",
+      "waga": "niska",
+      "plik": "src/pages/narzedzia/l4-wstecz.astro",
+      "linia": 91,
+      "zdanie": "„Zaświadczenie lekarskie wystawia się wyłącznie po bezpośrednim badaniu stanu zdrowia”",
+      "problem": "Bez słowa o teleporadzie czytelnik wywnioskuje, że L4 przez telefon jest nieważne. Ustawa o zawodach lekarza pozwala orzekać o stanie zdrowia także po badaniu przez systemy teleinformatyczne lub łączności; jak to się ma do „bezpośredniego badania”, przepisy cytowane na stronie nie rozstrzygają.",
+      "dowod": "Dz.U. 2026 poz. 37 (t.j., pobrany z API Sejmu) art. 42 ust. 1: „po uprzednim, osobistym jej zbadaniu lub zbadaniu jej za pośrednictwem systemów teleinformatycznych lub systemów łączności”; .cache/narzedzia/prawo/DU_2015_2013.txt § 6 ust. 1.",
+      "poprawka": "Dopisać w „Czego przepisy nie mówią”, że art. 42 ust. 1 ustawy o zawodach lekarza i lekarza dentysty dopuszcza badanie na odległość, a rozporządzenie nie mówi, czy to „bezpośrednie badanie”; dodać akt do prawo.ts i rejestru."
+    },
+    {
+      "id": "B-9",
+      "slug": "l4-wstecz",
+      "wymiar": "spojnosc",
+      "waga": "niska",
+      "plik": "src/pages/narzedzia/co-wolno-na-l4.astro",
+      "linia": 213,
+      "zdanie": "Lista linków na końcu „Jak liczymy”: kalkulator L4, okres zasiłkowy, świadczenie rehabilitacyjne, L4 po zwolnieniu…",
+      "problem": "Brak linku do l4-wstecz, choć l4-wstecz linkuje do co-wolno-na-l4. W treści żadnej strony serwisu nie ma linku do l4-wstecz (tylko „Podobne narzędzia”).",
+      "dowod": "grep „l4-wstecz” w src: poza własnymi plikami tylko rejestr, sprawy.ts i testy.",
+      "poprawka": "Dopisać zdanie: „Od kiedy może zacząć się zwolnienie i do kiedy zawiadomić pracodawcę, sprawdzi <a href=\"/narzedzia/l4-wstecz\">L4 wstecz</a>.”"
+    },
+    {
+      "id": "B-10",
+      "slug": "odmowa-nadgodzin",
+      "wymiar": "spojnosc",
+      "waga": "niska",
+      "plik": "src/pages/narzedzia/kalkulator-nadgodzin.astro",
+      "linia": 151,
+      "zdanie": "FAQ o limicie 150 h i akapit o art. 151 § 2; w doba-pracownicza.astro:173 akapit z linkami",
+      "problem": "kalkulator-nadgodzin i doba-pracownicza nie linkują do odmowa-nadgodzin, choć ono linkuje do obu. Żadna strona nie ma w treści linku do tego narzędzia, także rodzic-w-pracy, które opisuje zgodę z art. 178 § 2.",
+      "dowod": "grep „odmowa-nadgodzin” w src: poza własnymi plikami tylko rejestr, sprawy.ts i testy.",
+      "poprawka": "Dopisać: „Czy musisz zostać po godzinach i kto może odmówić, sprawdzi <a href=\"/narzedzia/odmowa-nadgodzin\">narzędzie o odmowie nadgodzin</a>.” w kalkulator-nadgodzin i doba-pracownicza (warto też w rodzic-w-pracy)."
+    },
+    {
+      "id": "B-11",
+      "slug": "odmowa-nadgodzin",
+      "wymiar": "wyszukiwarka",
+      "waga": "srednia",
+      "plik": "src/data/sprawy.ts",
+      "linia": 152,
+      "zdanie": "„czy musze robic nadgodziny” (4. miejsce), „nie chce robic nadgodzin” (4.), „przymusowe nadgodziny” i „nadgodziny przy awarii” (poza pierwszą piątką)",
+      "problem": "Pytania wprost o to narzędzie kierują na kalkulator-nadgodzin.",
+      "dowod": "szukaj.mjs na 27 zapytaniach; po DODAJ wszystkie cztery → 1. miejsce, a „nadgodziny”, „ile za nadgodziny” i „wynagrodzenie za przestoj awaria” nadal prowadzą do właściwych narzędzi.",
+      "poprawka": "Dodać do 'odmowa-nadgodzin': 'przymusowe nadgodziny', 'czy muszę robić nadgodziny', 'nie chcę robić nadgodzin', 'nadgodziny przy awarii'."
+    },
+    {
+      "id": "B-12",
+      "slug": "odmowa-nadgodzin",
+      "wymiar": "wyszukiwarka",
+      "waga": "niska",
+      "plik": "src/data/sprawy.ts",
+      "linia": 44,
+      "zdanie": "„dziecko do 8 lat praca w nocy” i „dziecko do lat 8” → 1. odmowa-nadgodzin, 2. rodzic-w-pracy",
+      "problem": "Hasło „nadgodziny dziecko do lat 8” wypycha rodzic-w-pracy, które lepiej odpowiada na pytania o noc i ogólnie o dziecko do 8 lat.",
+      "dowod": "szukaj.mjs bez zmian: odmowa-nadgodzin 1123 i 1640 pkt, rodzic-w-pracy 728 i 985. Po DODAJ (poniżej) rodzic-w-pracy jest 1. (1800), a „nadgodziny dziecko do 8 lat” nadal → odmowa-nadgodzin.",
+      "poprawka": "Dodać do 'rodzic-w-pracy': 'dziecko do lat 8', 'praca w nocy dziecko do 8 lat'."
+    },
+    {
+      "id": "B-13",
+      "slug": "l4-wstecz",
+      "wymiar": "wyszukiwarka",
+      "waga": "srednia",
+      "plik": "src/data/sprawy.ts",
+      "linia": 149,
+      "zdanie": "„czy musze dzwonic do pracy ze jestem chory”, „jak zglosic chorobe w pracy” (brak w wynikach, 1. choroba-zawodowa); „l4 od poniedzialku wizyta w piatek” (3.), „spoznione l4” (3.), „zwolnienie lekarskie ile dni do tylu” (2.)",
+      "problem": "Druga połowa narzędzia (zawiadomienie pracodawcy) jest nieosiągalna potocznym zapytaniem.",
+      "dowod": "szukaj.mjs na 25 zapytaniach; po DODAJ wszystkie pięć → 1. miejsce, „choroba zawodowa”, „choroba”, „l4” i „jak zglosic wypadek w pracy” bez zmiany pierwszego miejsca. Odrzucony wariant „jak zgłosić chorobę w pracy” przejmował zapytanie o wypadek.",
+      "poprawka": "Dodać do 'l4-wstecz': 'zadzwonić do pracy że jestem chory', 'zgłosić chorobę pracodawcy', 'spóźnione L4', 'L4 od poniedziałku', 'zwolnienie lekarskie do tyłu'."
+    },
+    {
+      "id": "B-14",
+      "slug": "l4-wstecz",
+      "wymiar": "wyszukiwarka",
+      "waga": "niska",
+      "plik": "src/data/sprawy.ts",
+      "linia": 149,
+      "zdanie": "„ile dni l4” → 1. l4-wstecz (1800), 2. kalkulator-l4 (1468)",
+      "problem": "Ogólne pytanie o liczbę dni zwolnienia trafia na cofnięcie daty zamiast na kalkulator L4.",
+      "dowod": "USUN 'ile dni wstecz L4' + DODAJ 'L4 ile wstecz': „ile dni l4” → kalkulator-l4, a „ile dni wstecz l4”, „zwolnienie ile dni wstecz”, „ile dni wstecz moze lekarz wystawic l4” nadal → l4-wstecz.",
+      "poprawka": "W haśle l4-wstecz zamienić 'ile dni wstecz L4' na 'L4 ile wstecz'."
+    },
+    {
+      "id": "B-15",
+      "slug": "odmowa-nadgodzin",
+      "wymiar": "testy",
+      "waga": "niska",
+      "plik": "src/lib/narzedzia/odmowa-nadgodzin.test.ts",
+      "linia": 173,
+      "zdanie": "Testy zmiany krótszej niż 8 h, zakazu i długich zmian",
+      "problem": "Testy sprawdzają tylko, że uwaga zawiera „art. 129 § 1”; nie sprawdzają pola „Najpóźniej do” przy zakazie, zmiany 7 h przy niepełnosprawności ani zmian ponad 12 h, więc nie wykryły błędów B-2–B-5. W l4-wstecz.test.ts brak Wigilii jako drugiego dnia nieobecności (jest tylko 25 grudnia).",
+      "dowod": "Przegląd odmowa-nadgodzin.test.ts i l4-wstecz.test.ts (59 testów, wszystkie przechodzą).",
+      "poprawka": "Dodać przypadki z B-1–B-5 oraz opisL4(2026-12-23, 2026-12-23) → uwaga „24 grudnia 2026 r. to Wigilia Bożego Narodzenia”."
+    }
+  ],
+  "orzeczenia": [],
+  "do_stanu": [],
+  "poza_zakresem": [
+    "src/data/prawo.ts: uwagi aktów zasilkowaZaswiadczenia (brak zmiany Dz.U. 2026 poz. 1752, w mocy od 22.09.2027 r.) i rehabilitacja (brak Dz.U. 2026 poz. 1556); obie zmiany nie dotyczą przytaczanych artykułów, do odświeżenia razem z tekstami jednolitymi.",
+    "Zadanie wymienia art. 20a ustawy o rehabilitacji: dotyczy psa asystującego, żadne z narzędzi się na niego nie powołuje.",
+    "Obie strony nie cytują orzeczeń, więc lista orzeczeń jest pusta."
+  ],
+  "nie_sprawdzono": [
+    "Czy ZUS nadal używa nazwy „PUE ZUS” (możliwa zmiana nazwy portalu na eZUS): zus.pl nie otwierano (WSPOLNE.md: serwis blokuje automaty); ustawa mówi tylko o „profilu informacyjnym płatnika składek”.",
+    "Stanowiska ZUS i PIP o teleporadzie, o „drugim dniu nieobecności” i o art. 151 § 4 („lub”): serwisów nie otwierano (WSPOLNE.md: blokują automaty).",
+    "Prawdziwe czytniki ekranu (sprawdzono ariaSnapshot formularza w Chromium) oraz Safari i Firefox."
+  ]
+}

@@ -30,7 +30,7 @@ import { dataPoPolsku, dodajDni, poprawnaData } from './terminy';
 
 export const LIMIT_ZWOLNIEN = 85_528;
 /** Dzień, w którym redakcja sprawdziła przepisy (także akty zmieniające ogłoszone na następny rok). */
-export const PRZEPISY_SPRAWDZONO = '2026-11-13';
+export const PRZEPISY_SPRAWDZONO = '2026-12-24';
 
 export type Zwolnienie = 'mlodzi' | 'powrot' | 'rodzina4' | 'senior';
 

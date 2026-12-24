@@ -1,0 +1,138 @@
+{
+ "partia": "D",
+ "znaleziska": [
+  {
+   "id": "D-1",
+   "slug": "swiadczenie-rehabilitacyjne",
+   "wymiar": "prawo",
+   "waga": "wysoka",
+   "plik": "src/lib/narzedzia/swiadczenie-rehabilitacyjne.ts",
+   "linia": 15,
+   "zdanie": "„Wskaźnik waloryzacji: jeszcze nieogłoszony” dla świadczenia od 1.01.2027 r. (I kwartał 2027)",
+   "problem": "Obwieszczenie na I kwartał 2027 r. jest ogłoszone od 20.11.2026 r.",
+   "dowod": "M.P. 2026 poz. 1159 (.cache MP_2026_1159.txt): nie podlega waloryzacji w I kwartale 2027 r., wskaźnik 97,43%",
+   "poprawka": "Dopisać '2027-1': { wskaznik: 100, zrodlo: 'M.P. 2026 poz. 1159 (bez waloryzacji)' } i uwagę aktu waloryzacjaRehabilitacyjnego2026 w prawo.ts; test jednostkowy i E2E."
+  },
+  {
+   "id": "D-2",
+   "slug": "swiadczenie-rehabilitacyjne",
+   "wymiar": "prawo",
+   "waga": "srednia",
+   "plik": "src/pages/narzedzia/swiadczenie-rehabilitacyjne.astro",
+   "linia": 161,
+   "zdanie": "„jeszcze nieogłoszony” / „dla którego wskaźnika jeszcze nie ogłoszono”",
+   "problem": "Skrypt nie wie, czy wskaźnik ogłoszono: wie tylko, że nie ma go w danych. Po ogłoszeniu, a przed przebudową, zdanie jest fałszywe (jak dziś).",
+   "dowod": "stary.json 2027-01-02 i 2027-03-01; znalezisko 1",
+   "poprawka": "„nie mamy go jeszcze w danych, liczymy bez waloryzacji”; tak samo w „Jak liczymy”."
+  },
+  {
+   "id": "D-3",
+   "slug": "swiadczenie-rehabilitacyjne, zasilek-dla-bezrobotnych",
+   "wymiar": "tresc-ux",
+   "waga": "srednia",
+   "plik": "src/pages/narzedzia/swiadczenie-rehabilitacyjne.astro",
+   "linia": 151,
+   "zdanie": "Po błędzie główna kwota to „—”, ale „Od…, miesięcznie (75%)”, podstawa, wskaźnik, razem i „Najdłużej do” (rehabilitacyjne) oraz „Zasiłek od”, „Ostatni dzień”, „Dni” i uwaga (bezrobotni) zostają z poprzedniego wyniku.",
+   "problem": "Wynik z innych danych stoi obok komunikatu błędu (ten sam błąd co B-1 w audycie 4).",
+   "dowod": "zegar 2.01.2028 r. (data domyślna poza kwotami) albo wpisanie dziś pensji „abc” lub pustej daty",
+   "poprawka": "Gałąź błędu czyści wszystkie pola i uwagę; E2E."
+  },
+  {
+   "id": "D-4",
+   "slug": "dodatek-wyrownawczy, dodatek-za-prace-w-nocy, ekwiwalent-za-urlop, kalkulator-l4, mobbing-i-dyskryminacja, placa-minimalna, wynagrodzenie-za-niepelny-miesiac, wynagrodzenie-za-przestoj, wyplata-z-nadgodzinami, zasilek-macierzynski, zasilek-opiekunczy, zerowy-pit, koszt-pracodawcy, ulga-na-dzieci, zwrot-podatku-pit-37",
+   "wymiar": "tresc-ux",
+   "waga": "srednia",
+   "plik": "src/lib/narzedzia/dzis-w-formularzu.ts",
+   "linia": 76,
+   "zdanie": "Strona zbudowana w 2026 r. i czytana 2.01.2028 r.: lista bez 2028 r. zostaje przy 2026 r. (a nie przy ostatnim znanym 2027 r.), rozliczenia PIT przy 2025 r., i nic nie mówi, że kwot na bieżący rok nie ma.",
+   "problem": "Brak kwot na nowy rok nie jest opisany, a domyślny rok jest starszy, niż musi być.",
+   "dowod": "stary.json i n28.json, 2028-01-02, pole „rok”; kalkulator-ppk i waznosc-uprawnien-sep mówią to wprost",
+   "poprawka": "W ustawDzisiejszeWartosci: gdy bieżącego roku nie ma na liście data-rok-biezacy, a wszystkie lata są wcześniejsze, wybierz ostatni i dopisz pod listą akapit „Nie mamy jeszcze danych na 2028 r.: liczymy według 2027 r.”, powiązany aria-describedby, widoczny, gdy wybrany jest ostatni rok. koszt-pracodawcy, ulga-na-dzieci, zwrot-podatku-pit-37 przez ten sam mechanizm (data-rok-biezacy=\"poprzedni\" dla PIT). Testy jednostkowe i E2E."
+  },
+  {
+   "id": "D-5",
+   "slug": "swiadczenie-urlopowe",
+   "wymiar": "prawo",
+   "waga": "srednia",
+   "plik": "src/pages/narzedzia/swiadczenie-urlopowe.astro",
+   "linia": 245,
+   "zdanie": "Od 1.01.2027 r. do dopisania kwoty GUS: rok 2026 i przykładowy urlop z lipca 2026 r., bez słowa, że limitu na 2027 r. jeszcze nie ma",
+   "problem": "Komunikat o braku kwoty pojawia się dopiero po wpisaniu urlopu z 2027 r.",
+   "dowod": "stary.json, n27.json 2027-01-02 i 2027-03-01",
+   "poprawka": "Ten sam akapit pod listą roku: „Limitu na 2027 r. jeszcze nie mamy (Prezes GUS ogłasza kwotę do 20 lutego): liczymy według 2026 r.”"
+  },
+  {
+   "id": "D-6",
+   "slug": "temperatura-w-pracy",
+   "wymiar": "tresc-ux",
+   "waga": "srednia",
+   "plik": "src/pages/narzedzia/temperatura-w-pracy.astro",
+   "linia": 40,
+   "zdanie": "„nowe zasady na upał z § 30a, które wchodzą w życie 11 stycznia 2027 r.”, „Co się zmienia 11 stycznia 2027 r.”, „zaczną obowiązywać”, „Do tego dnia § 30 … określa tylko”",
+   "problem": "Strona przebudowana 2.01.2027 r. będzie od 11.01.2027 r. do następnego builda mówić o obowiązującym przepisie jak o przyszłym.",
+   "dowod": "n27.json 2027-03-01; Dz.U. 2026 poz. 927",
+   "poprawka": "Brzmienie prawdziwe przed i po tej dacie: „obowiązują od 11 stycznia 2027 r.”, „Przepisy o upale od 11 stycznia 2027 r.”, „Przed tym dniem § 30 określał tylko…”."
+  },
+  {
+   "id": "D-7",
+   "slug": "odszkodowanie-za-zwolnienie, rownowazny-czas-pracy, delegacja-krajowa, zgloszenie-pracy-cudzoziemca",
+   "wymiar": "tresc-ux",
+   "waga": "niska",
+   "plik": "src/pages/narzedzia/odszkodowanie-za-zwolnienie.astro",
+   "linia": 136,
+   "zdanie": "„czyli251 dni”, „czyli14 dni pracy”, „czyli45,00 zł”, „na dzień roboczy.Terminy pracodawcy”",
+   "problem": "Astro usuwa łamanie wiersza przed {wyrażeniem}, słowo skleja się z wartością (zasada 11).",
+   "dowod": "innerText main na podglądzie",
+   "poprawka": "Wyrażenie w tym samym wierszu co słowo przed nim; test w E2E: brak wzorca litera+cyfra i kropka+wielka litera w treści wszystkich narzędzi."
+  },
+  {
+   "id": "D-8",
+   "slug": "koszt-pracodawcy",
+   "wymiar": "prawo",
+   "waga": "srednia",
+   "plik": "src/pages/narzedzia/koszt-pracodawcy.astro",
+   "linia": 21,
+   "zdanie": "„ustawy budżetowej na 2027 r. jeszcze nie ogłoszono”",
+   "problem": "Prawdziwe dziś (API Sejmu 24.12.2026: brak), ale ustawy budżetowe ogłasza się ok. 20 stycznia (2025/63, 2026/62), więc zdanie bez daty stanie się fałszywe.",
+   "dowod": "API Sejmu, wyszukiwanie „budżetowa na rok”",
+   "poprawka": "„…: 24 grudnia 2026 r. ustawy budżetowej na 2027 r. nie było jeszcze w Dzienniku Ustaw.” z datą w ROKI_KOSZTU."
+  },
+  {
+   "id": "D-9",
+   "slug": "choroba-zawodowa, fundusz-socjalny",
+   "wymiar": "tresc-ux",
+   "waga": "niska",
+   "plik": "src/pages/narzedzia/choroba-zawodowa.astro",
+   "linia": 200,
+   "zdanie": "„Od 1 stycznia 2027 r. zmienia się tryb orzekania…”, „Od 1 stycznia 2028 r. przepis wymieni też…”",
+   "problem": "Czas przyszły zestarzeje się po tej dacie.",
+   "dowod": "n27.json, n28.json",
+   "poprawka": "„Od 1 stycznia 2027 r. obowiązuje nowy tryb…”, „W brzmieniu od 1 stycznia 2028 r. przepis wymienia też…, a nie wymienia dziennego opiekuna”."
+  },
+  {
+   "id": "D-10",
+   "slug": "zerowy-pit",
+   "wymiar": "prawo",
+   "waga": "niska",
+   "plik": "src/lib/narzedzia/zerowy-pit.ts",
+   "linia": 33,
+   "zdanie": "„Przepisy na 2027 r. sprawdziliśmy 13 listopada 2026 r.”",
+   "problem": "Po tej dacie ogłoszono nowelizacje ustawy o PIT: Dz.U. 2026 poz. 1541, 1542, 1556, 1585, 1586, 1609, 1733.",
+   "dowod": ".cache: żadna nie zmienia art. 21 ust. 1 pkt 148, 152–154, ust. 39, 43–46",
+   "poprawka": "PRZEPISY_SPRAWDZONO = 2026-12-24."
+  },
+  {
+   "id": "D-11",
+   "slug": "nadgodziny-sredniotygodniowe, rownowazny-czas-pracy",
+   "wymiar": "tresc-ux",
+   "waga": "niska",
+   "plik": "src/pages/narzedzia/nadgodziny-sredniotygodniowe.astro",
+   "linia": 11,
+   "zdanie": "Przykład na stałe z listopada 2026 r., także w 2027 i 2028 r.",
+   "problem": "Rok domyślny nie jest bieżący, a inne kalkulatory czasu pracy przestawiają go na dziś.",
+   "dowod": "n27.json, n28.json",
+   "poprawka": "Do rozstrzygnięcia: zostawić stały przykład czy przestawiać."
+  }
+ ],
+ "bez_problemow": "116 narzędzi × zegar 24.12.2026, 2.01.2027, 1.03.2027, 2.01.2028 na buildzie z 24.12.2026 oraz buildy z udawaną datą 2.01.2027 i 2.01.2028: 0 błędów JavaScriptu, 0 NaN/undefined w treści"
+}

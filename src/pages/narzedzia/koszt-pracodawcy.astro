@@ -3,9 +3,9 @@
 // Rok domyślny to bieżący (skrypt ustawia go także w przeglądarce, gdy strona jest starsza niż Nowy Rok).
 import StronaNarzedzia from '../../components/narzedzia/StronaNarzedzia.astro';
 import { PLACA_MINIMALNA } from '../../data/prawo';
-import { LATA_KOSZTU, ROKI_KOSZTU, WYPADKOWA_DOMYSLNA, kosztPracodawcy, rokKosztu } from '../../lib/narzedzia/koszt-pracodawcy';
+import { BUDZET_SPRAWDZONO, LATA_KOSZTU, ROKI_KOSZTU, WYPADKOWA_DOMYSLNA, kosztPracodawcy, rokKosztu } from '../../lib/narzedzia/koszt-pracodawcy';
 import { liczba, zl } from '../../lib/narzedzia/format';
-import { dzisWPolsce } from '../../lib/narzedzia/terminy';
+import { dataPoPolsku, dzisWPolsce } from '../../lib/narzedzia/terminy';
 
 const rok = rokKosztu(dzisWPolsce());
 const start = kosztPracodawcy({ brutto: 6000, rok });
@@ -18,7 +18,7 @@ const uwagaRoku = (r: keyof typeof ROKI_KOSZTU) => {
   const p = ROKI_KOSZTU[r];
   const stopy = p.stopyZRoku === r
     ? `Stopy FP, FS i FGŚP z ustawy budżetowej na ${r} r.`
-    : `Stopy FP, FS i FGŚP jak w ${p.stopyZRoku} r.: ustawy budżetowej na ${r} r. jeszcze nie ogłoszono.`;
+    : `Stopy FP, FS i FGŚP jak w ${p.stopyZRoku} r.: ${dataPoPolsku(BUDZET_SPRAWDZONO)} ustawy budżetowej na ${r} r. nie było jeszcze w Dzienniku Ustaw.`;
   return `${stopy} Składki emerytalną i rentowe płaci się do rocznego limitu ${liczba(p.limitRoczny)} zł podstawy w ${r} r. (${p.limitZrodlo}, art. 19 ustawy systemowej).`;
 };
 const UWAGI = Object.fromEntries(LATA_KOSZTU.map((r) => [r, uwagaRoku(r)]));
@@ -55,7 +55,7 @@ const faq = [
       <h2 id="kalkulator-tytul" class="tytul-m">Pensja pracownika</h2>
       <div class="mt-4">
         <label for="k-rok" class="etykieta-pola">Rok wypłaty</label>
-        <select id="k-rok" name="rok" class="pole mt-1 max-w-48">
+        <select id="k-rok" name="rok" class="pole mt-1 max-w-48" data-rok-biezacy>
           {LATA_KOSZTU.map((r) => <option value={r} selected={r === rok}>{r}</option>)}
         </select>
       </div>
@@ -121,9 +121,9 @@ const faq = [
 
 <script>
   import { liczPoPowrocie, pokazBlad } from '../../lib/narzedzia/formularz';
-  import { kosztPracodawcy, rokKosztu, type RokKosztu } from '../../lib/narzedzia/koszt-pracodawcy';
+  import { kosztPracodawcy, type RokKosztu } from '../../lib/narzedzia/koszt-pracodawcy';
   import { wpisanaLiczba, zl } from '../../lib/narzedzia/format';
-  import { dzisWPolsce } from '../../lib/narzedzia/terminy';
+  import { ustawDzisiejszeWartosci } from '../../lib/narzedzia/dzis-w-formularzu';
   import { typografia } from '../../lib/typografia.mjs';
 
   const form = document.querySelector<HTMLFormElement>('[data-koszt]');
@@ -132,7 +132,7 @@ const faq = [
     const el = (n: string) => form.elements.namedItem(n) as HTMLInputElement;
     const uwagi = JSON.parse(w('uwaga').dataset.uwagi ?? '{}') as Record<string, string>;
     // Strona zbudowana w starym roku: po Nowym Roku domyślnie bieżący rok.
-    (el('rok') as unknown as HTMLSelectElement).value = String(rokKosztu(dzisWPolsce()));
+    ustawDzisiejszeWartosci(form);
     const przelicz = () => {
       const brutto = wpisanaLiczba(el('brutto').value);
       const wypadkowa = wpisanaLiczba(el('wypadkowa').value);
