@@ -107,7 +107,7 @@ export const ZMIANY: Zmiana[] = [
     od: '2027-01-01',
     sytuacje: ['zus'],
     tytul: 'Sprzeciw w ZUS bez komisji lekarskiej',
-    opis: 'Na sprzeciw od orzeczenia lekarza orzecznika masz nadal 14 dni od doręczenia. Rozpatrzy go inny lekarz orzecznik, a w sprawach szczególnie skomplikowanych trzech lekarzy. ZUS ma 30 dni na orzeczenie, po terminie możesz wnieść ponaglenie. Dotyczy to też spraw w toku. Od orzeczenia z kontroli L4 sprzeciwu nie ma.',
+    opis: 'Na sprzeciw od orzeczenia lekarza orzecznika masz nadal 14 dni od doręczenia. Rozpatrzy go inny lekarz orzecznik, a w sprawach szczególnie skomplikowanych może to być trzech lekarzy. ZUS ma 30 dni na orzeczenie, bez czasu na uzupełnienie dokumentacji i badanie. Po terminie możesz wnieść ponaglenie. Dotyczy to też spraw w toku. Od orzeczenia z kontroli L4 sprzeciwu nie ma.',
     przepis: 'art. 85e ust. 4–9 i art. 85f ustawy o systemie ubezpieczeń społecznych; art. 38 ust. 1 ustawy, Dz.U. 2026 poz. 26',
     link: { slug: 'sprzeciw-od-orzeczenia-zus', tekst: 'Policz termin i weź wzór sprzeciwu' },
   },

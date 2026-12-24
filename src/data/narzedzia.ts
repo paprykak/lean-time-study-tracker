@@ -965,7 +965,7 @@ export const NARZEDZIA: Narzedzie[] = [
     nazwa: 'Sprzeciw i odwołanie od ZUS',
     krotko: 'Pismo z ZUS: ile dni na sprzeciw od orzeczenia albo odwołanie od decyzji, dokąd wysłać. Z wzorem.',
     kategoria: 'wynagrodzenie',
-    przepisy: ['systemUbezpieczen', 'emerytury', 'zasilkowa', 'wypadkowa', 'zmianaKontroliZwolnien2026', 'kpc', 'zmianaKpcZus2026', 'kpaTerminy', 'kodeksCywilny', 'dniWolne', 'kosztySadowe'],
+    przepisy: ['systemUbezpieczen', 'emerytury', 'zasilkowa', 'wypadkowa', 'zmianaKontroliZwolnien2026', 'kpc', 'zmianaKpcZus2026', 'kpaTerminy', 'doreczeniaElektroniczne', 'kodeksCywilny', 'dniWolne', 'kosztySadowe'],
     sprawdzono: '2026-12-24',
   },
   {

@@ -20,7 +20,7 @@ const faq = [
     odpowiedz: 'Miesiąc od doręczenia decyzji. Odwołanie kierujesz do sądu, ale składasz je w jednostce ZUS, która wydała decyzję (art. 477⁹ § 1 Kodeksu postępowania cywilnego).',
   },
   {
-    pytanie: 'Czy sprzeciw do ZUS musi być na formularzu OL-4?',
+    pytanie: 'Czy sprzeciw do ZUS musi być na formularzu?',
     odpowiedz: 'Ustawa nie wymaga formularza. ZUS udostępnia druk OL-4, ale możesz napisać własne pismo. Podaj w nim, kim jesteś, swój adres i czego żądasz, i podpisz je (art. 63 § 2 i 3 Kodeksu postępowania administracyjnego).',
   },
   {
@@ -29,11 +29,11 @@ const faq = [
   },
   {
     pytanie: 'Czy odwołanie od decyzji ZUS jest płatne?',
-    odpowiedz: 'Osoba, która wnosi odwołanie do sądu pracy i ubezpieczeń społecznych, nie płaci kosztów sądowych (art. 96 ust. 1 pkt 4 ustawy o kosztach sądowych w sprawach cywilnych). Jeśli przegrasz, sąd może kazać zwrócić ZUS koszty procesu, ale w szczególnie uzasadnionych wypadkach może z tego zrezygnować (art. 98 § 1 i art. 102 Kodeksu postępowania cywilnego).',
+    odpowiedz: 'Osoba, która wnosi odwołanie do sądu pracy i ubezpieczeń społecznych, nie płaci kosztów sądowych (art. 96 ust. 1 pkt 4 ustawy o kosztach sądowych w sprawach cywilnych). Jeśli przegrasz, sąd może na żądanie ZUS kazać zwrócić mu koszty procesu, ale w szczególnie uzasadnionych wypadkach może z tego zrezygnować (art. 98 § 1 i art. 102 Kodeksu postępowania cywilnego).',
   },
   {
     pytanie: 'Co zrobić, gdy ZUS długo nie wydaje orzeczenia albo decyzji?',
-    odpowiedz: 'Od 1 stycznia 2027 r. ZUS ma na orzeczenie 30 dni od wszczęcia postępowania, bez czasu na uzupełnienie dokumentacji medycznej i badanie. Po tym terminie możesz wnieść ponaglenie, a ZUS rozpatruje je w 7 dni (art. 85e ust. 4–9 ustawy o systemie ubezpieczeń społecznych). Gdy ZUS nie wyda decyzji przez 2 miesiące od zgłoszenia wniosku, możesz odwołać się do sądu z powodu jej braku (art. 83 ust. 3).',
+    odpowiedz: 'Do 31 grudnia 2026 r. na bezczynność ZUS możesz wnieść ponaglenie według ogólnych zasad (art. 37 Kodeksu postępowania administracyjnego). Od 1 stycznia 2027 r. ZUS ma na orzeczenie 30 dni od wszczęcia postępowania, bez czasu na uzupełnienie dokumentacji medycznej i badanie. Po tym terminie możesz wnieść ponaglenie, a ZUS rozpatruje je w 7 dni (art. 85e ust. 4–9 ustawy o systemie ubezpieczeń społecznych). Gdy ZUS nie wyda decyzji przez 2 miesiące od zgłoszenia wniosku, możesz odwołać się do sądu z powodu jej braku (art. 83 ust. 3).',
   },
 ];
 ---
@@ -49,34 +49,35 @@ const faq = [
     <div class="kalkulator-pola">
       <h2 id="kalkulator-tytul" class="tytul-m">Pismo z ZUS</h2>
       <fieldset class="mt-4">
-        <legend class="etykieta-pola">Jakie to pismo (zobacz nagłówek)</legend>
+        <legend class="etykieta-pola">Jakie to pismo</legend>
         <div class="opcje-pionowe mt-1">
           {pary(PISMA).map(([k, n]) => <label><input type="radio" name="pismo" value={k} checked={k === D.pismo} />{n}</label>)}
         </div>
       </fieldset>
-      <fieldset class="mt-4" data-pole="sprawa">
-        <legend class="etykieta-pola">Czego dotyczy</legend>
-        <div class="opcje-pionowe mt-1">
-          {pary(SPRAWY).map(([k, n]) => <label><input type="radio" name="sprawa" value={k} checked={k === D.sprawa} />{n}</label>)}
-        </div>
-      </fieldset>
+      <div class="mt-4" data-pole="sprawa">
+        <label for="s-sprawa" class="etykieta-pola">Czego dotyczy</label>
+        <select id="s-sprawa" name="sprawa" class="pole mt-1 max-w-80">
+          {pary(SPRAWY).map(([k, n]) => <option value={k} selected={k === D.sprawa}>{n}</option>)}
+        </select>
+      </div>
       <fieldset class="mt-4" data-pole="sprzeciw" hidden>
         <legend class="etykieta-pola">Czy był sprzeciw od orzeczenia</legend>
-        <div class="przelacznik mt-1">
+        <div class="opcje-pionowe mt-1">
           {pary(SPRZECIWY).map(([k, n]) => <label><input type="radio" name="sprzeciw" value={k} checked={k === D.sprzeciw} />{n}</label>)}
         </div>
       </fieldset>
-      <div class="mt-4">
+      <div class="mt-4" data-pole="doreczenie">
         <label for="s-doreczenie" class="etykieta-pola">Dzień doręczenia pisma</label>
         <input id="s-doreczenie" name="doreczenie" type="date" data-dzis class="pole mt-1 max-w-56" min="2018-01-01" max="2100-12-31" value={D.doreczenie} aria-describedby="s-opis s-blad" />
-        <p id="s-opis" class="meta mt-1">Dzień odbioru, a nie data na piśmie. Nieodebrany list: zobacz <a href="#doreczenie">jak to policzyć</a>.</p>
+        <p id="s-opis" class="meta mt-1">Dzień odbioru, a nie data na piśmie. Nieodebrany list: zobacz <a href="#doreczenie" class="underline">jak to policzyć</a>.</p>
         <p id="s-blad" class="blad-pola" data-blad="dane" role="alert" hidden></p>
       </div>
     </div>
 
     <div class="kalkulator-wynik" aria-labelledby="wynik-tytul">
-      <h2 id="wynik-tytul" class="etykieta" data-w="etykieta">{o.etykieta}</h2>
+      <h2 id="wynik-tytul" class="sr-only">Wynik</h2>
       <div aria-live="polite" aria-atomic="true">
+        <p class="etykieta" data-w="etykieta">{o.etykieta}</p>
         <p class="wynik-data" data-w="wynik">{o.wynik}</p>
         <dl class="wynik-lista" data-wiersz="druga" hidden={!o.drugaData}>
           <div><dt data-w="drugaEtykieta">{o.drugaEtykieta}</dt><dd data-w="drugaData">{o.drugaData}</dd></div>
@@ -91,7 +92,7 @@ const faq = [
         <div><dt>Jak</dt><dd data-w="jak">{o.jak}</dd></div>
         <div><dt>Gdy termin minie</dt><dd data-w="poTerminie">{o.poTerminie}</dd></div>
       </dl>
-      <div data-w="uwagi">{o.uwagi.map((u) => <p class="wynik-uwaga">{u}</p>)}</div>
+      <div data-w="uwagi" aria-live="polite">{o.uwagi.map((u) => <p class="wynik-uwaga">{u}</p>)}</div>
       <noscript><p class="wynik-uwaga">Kalkulator liczy w przeglądarce i potrzebuje JavaScriptu. Zasady są opisane poniżej.</p></noscript>
     </div>
   </form>
@@ -106,7 +107,7 @@ const faq = [
         <h2 id={`wzor-tytul-${i}`} class="tytul-m" data-wzor-tytul>{o.wzory[i]?.tytul ?? 'Wzór pisma'}</h2>
         <p id={`wzor-opis-${i}`} class="meta mt-1">Skopiuj i uzupełnij miejsca w nawiasach kwadratowych. Nie wpisuj tu danych: pole służy tylko do kopiowania.</p>
         <textarea class="pole mt-2 py-2" rows="18" readonly aria-labelledby={`wzor-tytul-${i}`} aria-describedby={`wzor-opis-${i}`}>{o.wzory[i]?.tekst ?? ''}</textarea>
-        <p class="mt-2"><button type="button" class="przycisk przycisk-grafit" data-kopiuj>Skopiuj wzór</button></p>
+        <p class="mt-2"><button type="button" class="przycisk przycisk-grafit" data-kopiuj aria-describedby={`wzor-tytul-${i}`}>Skopiuj wzór</button></p>
         <p class="meta mt-2" role="status" data-skopiowano></p>
       </section>
     ))}
@@ -117,7 +118,9 @@ const faq = [
     <ul>
       <li><strong>Orzeczenie</strong> wydaje lekarz orzecznik ZUS. Ocenia w nim zdrowie, na przykład niezdolność do pracy albo procent uszczerbku. Od niego wnosisz sprzeciw do ZUS w 14 dni.</li>
       <li><strong>Decyzję</strong> wydaje ZUS na podstawie orzeczenia. Przyznaje w niej świadczenie albo go odmawia. Od niej wnosisz odwołanie do sądu w ciągu miesiąca.</li>
-      <li><strong>Pismo po kontroli L4</strong> skraca zwolnienie. Sprzeciwu od niego nie ma, więc czekasz na decyzję o zasiłku.</li>
+      <li><strong>Zaświadczenie lekarza ZUS po kontroli L4</strong> skraca zwolnienie. Sprzeciwu od niego nie ma, więc czekasz na decyzję o zasiłku.</li>
+      <li><strong>Protokół kontroli L4</strong> opisuje, co kontroler zastał na zwolnieniu. Tu termin biegnie: 7 dni od otrzymania na zastrzeżenia (art. 68e ust. 4 ustawy zasiłkowej). Policzysz go w narzędziu <a href="/narzedzia/co-wolno-na-l4">co wolno na L4</a>.</li>
+      <li><strong>Drugie orzeczenie</strong>, po sprzeciwie albo gdy ZUS sam zakwestionował pierwsze, jest ostatnie: sprzeciwu już nie ma. Pouczenie w piśmie powie Ci, czy sprzeciw przysługuje.</li>
     </ul>
     <p>W piśmie powinno być pouczenie, co i w jakim terminie Ci przysługuje. Jeśli różni się od wyniku kalkulatora, zapytaj ZUS i do wyjaśnienia trzymaj się wcześniejszej daty.</p>
 
@@ -126,15 +129,16 @@ const faq = [
       <li>Znika komisja lekarska. Sprzeciw rozpatruje inny lekarz orzecznik, a w sprawach szczególnie skomplikowanych mogą to być trzej lekarze (art. 85f ust. 5, 7 i 8 ustawy o systemie ubezpieczeń społecznych).</li>
       <li>Termin zostaje: 14 dni od doręczenia orzeczenia (art. 85f ust. 1).</li>
       <li>Nowe zasady obejmują sprawy wszczęte i niezakończone przed Nowym Rokiem (art. 38 ust. 1 ustawy z 18 grudnia 2025 r., Dz.U. 2026 poz. 26).</li>
-      <li>ZUS ma 30 dni na orzeczenie, także po sprzeciwie, bez czasu na uzupełnienie dokumentacji medycznej i badanie (art. 85e ust. 4–5 i art. 85f ust. 10). Po terminie możesz wnieść ponaglenie.</li>
+      <li>ZUS ma 30 dni na orzeczenie, także po sprzeciwie, bez czasu na uzupełnienie dokumentacji medycznej i badanie (art. 85e ust. 4–5 i art. 85f ust. 10). Od kiedy liczyć te 30 dni po sprzeciwie, przepis nie mówi. Po terminie możesz wnieść ponaglenie.</li>
       <li>Także ZUS może sam zakwestionować orzeczenie w 14 dni od jego wydania i przekazać sprawę do ponownego rozpatrzenia (art. 85f ust. 4); musi Cię o tym zawiadomić. W 2026 r. miał podobne prawo.</li>
     </ul>
 
     <h2 id="doreczenie">Od kiedy liczyć: dzień doręczenia</h2>
     <ul>
-      <li><strong>List odebrany</strong>: dzień, w którym odbierasz go Ty albo dorosły domownik (art. 43 i 46 Kodeksu postępowania administracyjnego).</li>
+      <li><strong>List odebrany</strong>: dzień, w którym odbierasz go Ty albo dorosły domownik, sąsiad lub dozorca, który podjął się go oddać (art. 43 i 46 Kodeksu postępowania administracyjnego). Gdy odmówisz przyjęcia, liczy się dzień odmowy (art. 47 § 2).</li>
       <li><strong>List nieodebrany mimo awiza</strong>: poczta trzyma go 14 dni i z upływem ostatniego z nich uznaje się go za doręczony (art. 44 § 1 i 4). Termin biegnie więc także wtedy, gdy listu nie odbierzesz.</li>
-      <li><strong>Profil eZUS (dawniej PUE)</strong>: chwila odebrania, a gdy pisma nie odbierzesz, po upływie 14 dni od umieszczenia go na profilu (art. 71ab ust. 6 ustawy o systemie ubezpieczeń społecznych).</li>
+      <li><strong>e-Doręczenia</strong>: gdy masz profil eZUS i adres do doręczeń elektronicznych, liczy się odebranie pisma pod tym adresem, a nie otwarcie kopii w eZUS (art. 71ab ust. 1–3 ustawy o systemie ubezpieczeń społecznych). Pismo nieodebrane uznaje się za doręczone następnego dnia po upływie 14 dni od wpływu (art. 42 ustawy o doręczeniach elektronicznych).</li>
+      <li><strong>Tylko profil eZUS (dawniej PUE)</strong>, bez takiego adresu: chwila odebrania, a gdy pisma nie odbierzesz, po upływie 14 dni od umieszczenia go na profilu (art. 71ab ust. 2 i 6).</li>
     </ul>
 
     <h2 id="jak-liczymy">Jak liczymy</h2>
@@ -143,11 +147,10 @@ const faq = [
       <li><strong>Odwołanie.</strong> Miesiąc według Kodeksu cywilnego: termin kończy się w dniu o tej samej dacie, a gdy go nie ma, w ostatnim dniu miesiąca (art. 112 i 115 przez art. 165 § 1 Kodeksu postępowania cywilnego).</li>
       <li><strong>Przełom roku.</strong> Orzeczenie doręczone w grudniu 2026 r. ma ten sam termin, nawet gdy kończy się on w styczniu. Kto rozpatruje sprzeciw, pokazujemy według dzisiejszej daty.</li>
       <li><strong>Przywrócenie terminu.</strong> Przepisy o sprzeciwie mówią tylko o „uzasadnionych przypadkach” i nie podają terminu na wniosek. Rada o 7 dniach pochodzi z ogólnej zasady (art. 58 § 2 Kodeksu postępowania administracyjnego); to nasz ostrożny wybór.</li>
-      <li><strong>Kontrola L4.</strong> Art. 477<sup>9</sup> § 3<sup>1</sup> Kodeksu postępowania cywilnego każe odrzucić odwołanie, gdy nie było sprzeciwu, a zarzuty dotyczą tylko orzeczenia. Przepis nie wspomina o kontroli L4. Przyjmujemy, że jej nie dotyczy, bo sprzeciwu nie można tam wnieść. Orzeczenia sądu, które to rozstrzyga, nie znaleźliśmy.</li>
+      <li><strong>Gdy sprzeciwu nie ma.</strong> Art. 477<sup>9</sup> § 3<sup>1</sup> Kodeksu postępowania cywilnego każe odrzucić odwołanie, gdy nie było sprzeciwu, a zarzuty dotyczą tylko orzeczenia. Przepis nie wspomina o kontroli L4 ani o orzeczeniach, od których sprzeciw nie przysługiwał. Przyjmujemy, że ich nie dotyczy, bo sprzeciwu nie można tam wnieść. Orzeczenia sądu, które to rozstrzyga, nie znaleźliśmy.</li>
       <li>Nie obejmujemy spraw KRUS, orzeczeń o stopniu niepełnosprawności ani świadczeń przyznawanych w drodze wyjątku: tam zasady są inne.</li>
     </ul>
     <p>
-      Co wolno w czasie zwolnienia i jak wygląda jego kontrola, sprawdzisz w narzędziu <a href="/narzedzia/co-wolno-na-l4">co wolno na L4</a>.
       Warunki świadczeń opisują strony: <a href="/narzedzia/renta-z-tytulu-niezdolnosci-do-pracy">renta z tytułu niezdolności do pracy</a>, <a href="/narzedzia/swiadczenie-rehabilitacyjne">świadczenie rehabilitacyjne</a> i <a href="/narzedzia/odszkodowanie-za-wypadek-przy-pracy">odszkodowanie za wypadek przy pracy</a>.
     </p>
   </Fragment>
@@ -156,21 +159,22 @@ const faq = [
 <script>
   import { liczPoPowrocie, pokazBlad } from '../../lib/narzedzia/formularz';
   import { ustawDzisiejszeWartosci } from '../../lib/narzedzia/dzis-w-formularzu';
-  import { bladPisma, opisPisma, pytanieOSprzeciw, type DanePisma } from '../../lib/narzedzia/sprzeciw-zus';
+  import { bezTerminu, bladPisma, opisPisma, pytanieOSprzeciw, type DanePisma } from '../../lib/narzedzia/sprzeciw-zus';
   import { dzisWPolsce } from '../../lib/narzedzia/terminy';
   import { typografia } from '../../lib/typografia.mjs';
 
   const form = document.querySelector<HTMLFormElement>('[data-sprzeciw-zus]');
   if (form) {
     const w = (k: string) => document.querySelector<HTMLElement>(`[data-w="${k}"]`)!;
-    const wartosc = (n: string) => (form.elements.namedItem(n) as RadioNodeList | HTMLInputElement).value;
+    const wartosc = (n: string) => (form.elements.namedItem(n) as RadioNodeList | HTMLInputElement | HTMLSelectElement).value;
     const pisz = (k: string, tekst: string) => {
       const el = w(k);
       const t = typografia(tekst);
       if (el.textContent !== t) el.textContent = t;
       return el;
     };
-    const lista = (k: string, tag: string, klasa: string, teksty: string[]) =>
+    const lista = (k: string, tag: string, klasa: string, teksty: string[]) => {
+      if ([...w(k).children].map((x) => x.textContent).join('\n') === teksty.map((t) => typografia(t)).join('\n')) return;
       w(k).replaceChildren(
         ...teksty.map((t) => {
           const el = document.createElement(tag);
@@ -179,6 +183,7 @@ const faq = [
           return el;
         }),
       );
+    };
     const wzory = [...document.querySelectorAll<HTMLElement>('[data-wzor]')];
     const dalej = document.querySelector<HTMLElement>('[data-dalej]')!;
     const PUSTE = ['srodek', 'dokad', 'jak', 'poTerminie'] as const;
@@ -187,6 +192,7 @@ const faq = [
       const d = { pismo: wartosc('pismo'), sprawa: wartosc('sprawa'), sprzeciw: wartosc('sprzeciw'), doreczenie: wartosc('doreczenie') } as DanePisma;
       form.querySelector<HTMLElement>('[data-pole="sprawa"]')!.hidden = d.pismo === 'kontrola';
       form.querySelector<HTMLElement>('[data-pole="sprzeciw"]')!.hidden = !pytanieOSprzeciw(d);
+      form.querySelector<HTMLElement>('[data-pole="doreczenie"]')!.hidden = bezTerminu(d);
       const dzis = dzisWPolsce();
       const blad = bladPisma(d, dzis);
       pokazBlad(form.querySelector<HTMLElement>('[data-blad="dane"]')!, blad);

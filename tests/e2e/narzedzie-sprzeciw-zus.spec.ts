@@ -24,7 +24,7 @@ test('ta sama strona 2 stycznia 2027 r.: inny lekarz orzecznik, bez przebudowy',
   await page.getByLabel('Dzień doręczenia pisma').fill('2026-12-18');
   await expect(w(page, 'kroki')).toContainText(/inny\slekarz\sorzecznik/);
   await expect(w(page, 'kroki')).not.toContainText(/komisja\slekarska/);
-  await expect(w(page, 'status')).toContainText(/4\sstycznia\s2027/);
+  await expect(w(page, 'wynik')).toHaveText(/^4\sstycznia\s2027\sr\.$/);
 });
 
 test('decyzja bez sprzeciwu: miesiąc, ostrzeżenie, dwa wzory', async ({ page }) => {
@@ -43,9 +43,11 @@ test('decyzja bez sprzeciwu: miesiąc, ostrzeżenie, dwa wzory', async ({ page }
 
 test('pismo po kontroli L4: bez sprzeciwu, bez wzoru', async ({ page }) => {
   await otworz(page, '2027-01-04');
-  await page.getByLabel('Pismo po kontroli L4').check();
+  await page.getByLabel('Zaświadczenie lekarza ZUS po kontroli L4').check();
   await expect(w(page, 'wynik')).toHaveText(/^Nie\sprzysługuje$/);
-  await expect(page.getByText('Czego dotyczy', { exact: true })).toBeHidden();
+  await expect(w(page, 'uwagi')).toContainText(/7\sdni/);
+  await expect(page.getByLabel('Czego dotyczy')).toBeHidden();
+  await expect(page.getByLabel('Dzień doręczenia pisma')).toBeHidden();
   await expect(page.locator('[data-wzor="0"]')).toBeHidden();
 });
 

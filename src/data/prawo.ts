@@ -871,6 +871,13 @@ export const AKTY = {
     adres: eli(2025, 1691),
     sprawdzono: '2026-12-24',
   },
+  doreczeniaElektroniczne: {
+    nazwa: 'Ustawa o doręczeniach elektronicznych',
+    publikator: 'Dz.U. 2026 poz. 3',
+    uwaga: 'tekst jednolity; art. 42: chwila doręczenia, a przy piśmie nieodebranym dzień po upływie 14 dni od wpływu; zmiany Dz.U. 2026 poz. 507 i 1600 tego przepisu nie dotyczą',
+    adres: eli(2026, 3),
+    sprawdzono: '2026-12-24',
+  },
   zmianaPitInternet2026: {
     nazwa: 'Ustawa z 22 października 2026 r. o zmianie ustawy o podatku dochodowym od osób fizycznych i innych ustaw (ulga na internet)',
     publikator: 'Dz.U. 2026 poz. 1541',

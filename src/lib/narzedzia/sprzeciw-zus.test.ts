@@ -46,7 +46,7 @@ describe('orzeczenie: tryb według dnia „dziś”', () => {
     expect(o.kroki.join(' ')).toContain('komisja lekarska ZUS. Jeśli do tego dnia nie wyda orzeczenia, od 1 stycznia 2027 r.');
     expect(o.dokad).toContain('art. 14 ust. 2b');
     expect(o.uwagi.join(' ')).toContain('Termin kończy się już w 2027 r.');
-    expect(o.kroki.join(' ')).not.toContain('art. 85c');
+    expect(o.kroki.join(' ')).toContain('Od 1 stycznia 2027 r., gdy nie możesz przyjść');
   });
   it('to samo pismo 1 stycznia 2027 r.: nowy tryb bez przebudowy strony, ta sama data', () => {
     const o = opisPisma(dane(), '2027-01-01');
@@ -67,9 +67,10 @@ describe('orzeczenie: tryb według dnia „dziś”', () => {
     expect(o.praktycznie).toMatch(/^To dzień wolny od pracy \(Nowy Rok\)/);
     expect(opisPisma(d, '2027-01-01').status).toBe('Zdąż do: dziś');
     const p = opisPisma(d, '2027-01-02');
-    expect(p.status).toBe('Termin przesunął się z dnia wolnego: ostatni dzień to 4 stycznia 2027 r.');
+    expect([p.etykieta, p.wynik, p.drugaData, p.status]).toEqual(['Sprzeciw do ZUS najpóźniej', '4 stycznia 2027 r.', '', 'Zostały 2 dni']);
+    expect(p.zdanie).toMatch(/Tu z 1 stycznia 2027 na 4 stycznia 2027 r\.$/);
     expect(p.praktycznie).toBe('');
-    expect(opisPisma(d, '2027-01-04').status).toContain('dziś');
+    expect(opisPisma(d, '2027-01-04').status).toBe('Dziś ostatni dzień');
     expect(opisPisma(d, '2027-01-04').wzory[0].tekst).not.toContain('PRZYWRÓCENIE');
   });
   it('po obu datach: przywrócenie terminu i inny wzór', () => {
@@ -100,6 +101,10 @@ describe('pisma bez terminu', () => {
   });
 });
 
+it('kontrola L4: ostrzeżenie o 7 dniach przy protokole', () => {
+  expect(opisPisma(dane({ pismo: 'kontrola' }), '2027-01-10').uwagi[0]).toContain('7 dni');
+});
+
 describe('decyzja', () => {
   const d = (x: Partial<DanePisma> = {}) => dane({ pismo: 'decyzja', doreczenie: '2026-12-09', ...x });
   it('miesiąc, dwie daty, linijka o poczcie', () => {
@@ -115,6 +120,19 @@ describe('decyzja', () => {
     expect(o.uwagi[0]).toContain('art. 85f ust. 3');
     expect(o.wzory).toHaveLength(2);
     expect(opisPisma(d({ sprzeciw: 'tak' }), '2027-01-04').wzory).toHaveLength(1);
+  });
+  it('sprzeciw po terminie: trzeba podnieść jego nierozpatrzenie', () => {
+    const o = opisPisma(d({ sprzeciw: 'spozniony' }), '2027-01-04');
+    expect(o.uwagi[0]).toContain('nie rozpatrzył sprzeciwu');
+    expect(o.wzory).toHaveLength(1);
+    expect(o.wzory[0].tekst).toContain('Zarzucam też, że ZUS nie rozpatrzył sprzeciwu');
+    expect(opisPisma(d({ sprzeciw: 'tak' }), '2027-01-04').wzory[0].tekst).not.toContain('nie rozpatrzył sprzeciwu');
+  });
+  it('podstawa zależy od sprawy (tryb 2026)', () => {
+    const t = (sprawa: Sprawa) => opisPisma(dane({ sprawa }), '2026-12-24').poTerminie;
+    expect(t('rehabilitacyjne')).toContain('art. 18 ust. 6 ustawy zasiłkowej');
+    expect(t('uszczerbek')).toContain('art. 16 ust. 2 ustawy wypadkowej');
+    expect(t('renta')).toContain('art. 14 ust. 3');
   });
   it('po kontroli L4 odpowiedź o sprzeciwie nie ma znaczenia', () => {
     expect(pytanieOSprzeciw({ pismo: 'decyzja', sprawa: 'zasilek' })).toBe(false);
@@ -135,6 +153,11 @@ it('każda kombinacja: teksty pełne, bez form płciowych, bez „r..” i pusty
             const t = calosc(opisPisma({ pismo, sprawa, sprzeciw, doreczenie }, dzis));
             expect(t).not.toMatch(/undefined|null|NaN|r\.\.(?!\.)|\.\.(?!\.)|(?:łeś|łaś)[ ,.]/);
           }
+});
+
+it('pismo bez terminu nie wymaga daty', () => {
+  expect(opisPisma(dane({ pismo: 'kontrola', doreczenie: '' }), '2026-12-24').wynik).toBe('Nie przysługuje');
+  expect(bladPisma(dane({ pismo: 'po-sprzeciwie', doreczenie: '' }), '2026-12-24')).toBeNull();
 });
 
 it('błędy daty', () => {
