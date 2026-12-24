@@ -1,11 +1,15 @@
 ---
 // Ważność zaświadczeń kwalifikacyjnych UDT i termin wniosku o przedłużenie (art. 22–23 ustawy o dozorze technicznym,
 // rozporządzenie z 2019 r., zał. 3). Logika: src/lib/narzedzia/uprawnienia-udt.ts (testy obok). Bez JavaScriptu działa tabela.
+// Drugi dokument w tym samym formularzu: imienne zezwolenie na wózek od pracodawcy (§ 18 rozporządzenia BHP o wózkach),
+// logika i teksty wyniku w src/lib/narzedzia/zezwolenie-wozek.ts. Status liczy przeglądarka, więc strona jest prawdziwa
+// także po 31 grudnia 2026 r. bez przebudowy.
 import StronaNarzedzia from '../../components/narzedzia/StronaNarzedzia.astro';
 import { PRZECIETNE_WYNAGRODZENIE } from '../../data/prawo';
 import { KONSERWACJA, OBSLUGA, MIESIECY_PRZED, PROCENT_OPLATY, kwotaGusMozeNieaktualna, opisRodzaju, oplataEgzaminu, rodzaj } from '../../lib/narzedzia/uprawnienia-udt';
+import { PROGI_ZEZWOLEN, okresWystawienia } from '../../lib/narzedzia/zezwolenie-wozek';
 import { zl } from '../../lib/narzedzia/format';
-import { dzisWPolsce } from '../../lib/narzedzia/terminy';
+import { dataPoPolsku, dzisWPolsce } from '../../lib/narzedzia/terminy';
 import { typografia } from '../../lib/typografia.mjs';
 
 const oplata = zl(oplataEgzaminu(PRZECIETNE_WYNAGRODZENIE.kwota));
@@ -32,6 +36,10 @@ const faq = [
     odpowiedz: 'Nie. Zaświadczenia wydane przed 1 czerwca 2019 r. zachowały ważność przez 5 lat (art. 3 ustawy z 9 listopada 2018 r.), a według UDT te bez daty ważności straciły ją 1 stycznia 2024 r. Wnioski o przedłużenie można było składać do jesieni 2023 r., teraz potrzebny jest nowy egzamin.',
   },
   {
+    pytanie: 'Do kiedy jest ważne imienne zezwolenie na wózek od pracodawcy?',
+    odpowiedz: 'Zależy od daty wystawienia (§ 18 rozporządzenia w sprawie BHP przy użytkowaniu wózków jezdniowych z napędem silnikowym). Wystawione do 31 grudnia 2004 r.: najdłużej do 31 grudnia 2023 r. Wystawione od 1 stycznia 2005 r. do 31 grudnia 2014 r.: najdłużej do 31 grudnia 2026 r. Wystawione od 1 stycznia 2015 r.: najdłużej do 31 grudnia 2027 r. Potem do obsługi wózka podnośnikowego z mechanicznym podnoszeniem potrzebne jest zaświadczenie UDT. Przepis nie przewiduje przedłużenia takiego zezwolenia: trzeba zdać egzamin.',
+  },
+  {
     pytanie: 'Ile kosztuje egzamin UDT?',
     odpowiedz: `Opłata za sprawdzenie kwalifikacji to 3,75% przeciętnego wynagrodzenia ogłoszonego przez Prezesa GUS, obowiązującego w dniu złożenia wniosku (art. 23 ust. 4). Od ogłoszenia komunikatu za ${PRZECIETNE_WYNAGRODZENIE.zaRok} r. (${przecietne}) to ${oplata}.${gusNieaktualne ? ` ${nowszaKwotaGus}` : ''} Kurs przygotowawczy to osobny koszt, którego przepisy nie regulują.`,
   },
@@ -44,41 +52,58 @@ const faq = [
 <StronaNarzedzia
   slug="waznosc-uprawnien-udt"
   tytul="Ważność uprawnień UDT i termin przedłużenia"
-  opis="Do kiedy ważne są uprawnienia UDT na wózki, suwnice i podesty i do kiedy złożyć wniosek o przedłużenie. Okresy ważności, warunki, opłata za egzamin."
+  opis="Do kiedy ważne są uprawnienia UDT i imienne zezwolenie na wózek od pracodawcy, do kiedy złożyć wniosek o przedłużenie i ile kosztuje egzamin."
   h1="Ważność uprawnień UDT i termin wniosku o przedłużenie"
-  lead={`Zaświadczenie kwalifikacyjne UDT jest ważne 5 albo 10 lat, zależnie od urządzenia. Wniosek o przedłużenie trzeba złożyć najpóźniej ${MIESIECY_PRZED} miesiące przed końcem ważności; później zostaje tylko nowy egzamin. Wpisz datę z zaświadczenia, a policzymy terminy.`}
+  lead={`Zaświadczenie kwalifikacyjne UDT jest ważne 5 albo 10 lat, zależnie od urządzenia. Wniosek o przedłużenie trzeba złożyć najpóźniej ${MIESIECY_PRZED} miesiące przed końcem ważności; później zostaje tylko nowy egzamin. Masz imienne zezwolenie na wózek od pracodawcy? Ono też ma ostatni dzień ważności. Wybierz dokument i wpisz datę, a policzymy terminy.`}
   faq={faq}
-  objasnienia={['udtPrzedluzanie']}
+  objasnienia={['udtPrzedluzanie', 'udtBiuletynWozki']}
 >
   <form class="kalkulator" data-udt novalidate aria-labelledby="kalkulator-tytul">
     <div class="kalkulator-pola">
-      <h2 id="kalkulator-tytul" class="tytul-m">Twoje zaświadczenie</h2>
+      <h2 id="kalkulator-tytul" class="tytul-m">Twój dokument</h2>
 
-      <div class="mt-4">
-        <label for="udt-rodzaj" class="etykieta-pola">Rodzaj urządzenia</label>
-        <select id="udt-rodzaj" name="rodzaj" class="pole mt-1" aria-describedby="udt-rodzaj-opis">
-          <optgroup label="Obsługa">
-            {OBSLUGA.map((r) => <option value={r.id} selected={r.id === 'o-wozki'}>{r.krotko}</option>)}
-          </optgroup>
-          <optgroup label="Konserwacja">
-            {KONSERWACJA.map((r) => <option value={r.id}>{r.krotko}</option>)}
-          </optgroup>
-        </select>
-        <p id="udt-rodzaj-opis" class="meta mt-1" data-w="rodzaj-opis">{typografia(opisRodzaju(rodzaj('o-wozki')!))}</p>
-      </div>
-
-      <fieldset class="mt-6">
-        <legend class="etykieta">Data ważności na zaświadczeniu</legend>
+      <fieldset class="mt-4">
+        <legend class="etykieta">Rodzaj dokumentu</legend>
         <div class="opcje-pionowe mt-2">
-          <label><input type="radio" name="tryb" value="data" checked /> Jest data ważności</label>
-          <label><input type="radio" name="tryb" value="bez-daty" /> Nie ma daty (wydane przed 1 czerwca 2019 r.)</label>
+          <label><input type="radio" name="dokument" value="zaswiadczenie" checked /> Zaświadczenie UDT</label>
+          <label><input type="radio" name="dokument" value="zezwolenie" /> Imienne zezwolenie na wózek od pracodawcy</label>
         </div>
       </fieldset>
 
-      <div class="mt-4" data-tylko-data>
-        <label for="udt-data" class="etykieta-pola">Zaświadczenie ważne do</label>
-        <input id="udt-data" name="data" type="date" class="pole mt-1 max-w-56" min="2019-06-01" max="2100-12-31" aria-describedby="udt-data-blad" />
-        <p id="udt-data-blad" class="blad-pola" data-blad="data" role="alert" hidden></p>
+      <div data-dla="zaswiadczenie">
+        <div class="mt-6">
+          <label for="udt-rodzaj" class="etykieta-pola">Rodzaj urządzenia</label>
+          <select id="udt-rodzaj" name="rodzaj" class="pole mt-1" aria-describedby="udt-rodzaj-opis">
+            <optgroup label="Obsługa">
+              {OBSLUGA.map((r) => <option value={r.id} selected={r.id === 'o-wozki'}>{r.krotko}</option>)}
+            </optgroup>
+            <optgroup label="Konserwacja">
+              {KONSERWACJA.map((r) => <option value={r.id}>{r.krotko}</option>)}
+            </optgroup>
+          </select>
+          <p id="udt-rodzaj-opis" class="meta mt-1" data-w="rodzaj-opis">{typografia(opisRodzaju(rodzaj('o-wozki')!))}</p>
+        </div>
+
+        <fieldset class="mt-6">
+          <legend class="etykieta">Data ważności na zaświadczeniu</legend>
+          <div class="opcje-pionowe mt-2">
+            <label><input type="radio" name="tryb" value="data" checked /> Jest data ważności</label>
+            <label><input type="radio" name="tryb" value="bez-daty" /> Nie ma daty (wydane przed 1 czerwca 2019 r.)</label>
+          </div>
+        </fieldset>
+
+        <div class="mt-4" data-tylko-data>
+          <label for="udt-data" class="etykieta-pola">Zaświadczenie ważne do</label>
+          <input id="udt-data" name="data" type="date" class="pole mt-1 max-w-56" min="2019-06-01" max="2100-12-31" aria-describedby="udt-data-blad" />
+          <p id="udt-data-blad" class="blad-pola" data-blad="data" role="alert" hidden></p>
+        </div>
+      </div>
+
+      <div class="mt-6" data-dla="zezwolenie" hidden>
+        <label for="udt-wystawiono" class="etykieta-pola">Zezwolenie wystawione dnia</label>
+        <input id="udt-wystawiono" name="wystawiono" type="date" class="pole mt-1 max-w-56" min="1950-01-01" aria-describedby="udt-wystawiono-opis udt-wystawiono-blad" />
+        <p id="udt-wystawiono-opis" class="meta mt-1">Data z zezwolenia, które pracodawca wystawił po szkoleniu w zakładzie. To inny dokument niż zaświadczenie UDT.</p>
+        <p id="udt-wystawiono-blad" class="blad-pola" data-blad="wystawiono" role="alert" hidden></p>
       </div>
     </div>
 
@@ -88,17 +113,25 @@ const faq = [
         <p class="wynik-data" data-w="termin">Wpisz datę</p>
         <p class="status-terminu" data-w="status" hidden></p>
       </div>
-      <dl class="wynik-lista">
+      <dl class="wynik-lista" data-dla="zaswiadczenie">
         <div><dt>Zaświadczenie ważne do</dt><dd data-w="wazne-do">—</dd></div>
         <div><dt>Po przedłużeniu ważne do</dt><dd data-w="po-przedluzeniu">—</dd></div>
         <div><dt>Warunek przedłużenia</dt><dd>co najmniej 3 lata pracy z urządzeniem w ostatnich 5 latach ważności</dd></div>
         <div><dt>Gdzie i za ile</dt><dd>w jednostce, która wydała zaświadczenie (UDT, TDT albo WDT), bezpłatnie</dd></div>
       </dl>
+      <dl class="wynik-lista" data-dla="zezwolenie" hidden>
+        <div><dt>Zaświadczenie UDT potrzebne</dt><dd data-w="od-kiedy-udt">—</dd></div>
+        <div><dt>Zasięg zezwolenia</dt><dd>tylko zakład pracodawcy, który je wystawił</dd></div>
+        <div><dt>Co dalej</dt><dd>egzamin w UDT, TDT albo WDT; ustawa nie wymaga kursu przed egzaminem</dd></div>
+        <div><dt>Ile kosztuje egzamin</dt><dd>{oplata} (z kwoty GUS za {PRZECIETNE_WYNAGRODZENIE.zaRok} r.), <a href="#oplata" class="link">skąd ta opłata</a></dd></div>
+        <div><dt>Nowe zaświadczenie</dt><dd>na 10 lat, a na wózki z wysięgnikiem albo podnoszonym operatorem na 5 lat</dd></div>
+      </dl>
       <p class="wynik-uwaga" data-w="uwaga" hidden></p>
       <p class="mt-5">
         <button type="button" class="przycisk przycisk-grafit" data-ics disabled>Dodaj do kalendarza (.ics)</button>
       </p>
-      <p class="meta mt-2">Plik dodaje do kalendarza trzy wydarzenia: 30 dni przed ostatnim dniem na wniosek, ostatni dzień na wniosek i dzień końca ważności (tylko te, które jeszcze nie minęły). Przypomnienia o 9:00: pierwsze w jego dniu, ostatni dzień na wniosek i koniec ważności tydzień i dzień wcześniej. Część kalendarzy pomija przypomnienia z pliku i ustawia własne.</p>
+      <p class="meta mt-2" data-dla="zezwolenie" hidden>Plik dodaje do kalendarza dwa wydarzenia: przypomnienie o wniosku o egzamin 60 dni przed końcem ważności i ostatni dzień ważności (tylko te, które jeszcze nie minęły). Część kalendarzy pomija przypomnienia z pliku i ustawia własne.</p>
+      <p class="meta mt-2" data-dla="zaswiadczenie">Plik dodaje do kalendarza trzy wydarzenia: 30 dni przed ostatnim dniem na wniosek, ostatni dzień na wniosek i dzień końca ważności (tylko te, które jeszcze nie minęły). Przypomnienia o 9:00: pierwsze w jego dniu, ostatni dzień na wniosek i koniec ważności tydzień i dzień wcześniej. Część kalendarzy pomija przypomnienia z pliku i ustawia własne.</p>
       <noscript><p class="wynik-uwaga">Kalkulator liczy w przeglądarce i potrzebuje JavaScriptu. Tabele poniżej działają bez niego.</p></noscript>
     </div>
   </form>
@@ -158,6 +191,43 @@ const faq = [
       zdać egzamin.
     </p>
 
+    <h2 id="imienne-zezwolenie">Imienne zezwolenie na wózek od pracodawcy</h2>
+    <p>
+      Według rozporządzenia z 10 maja 2002 r. pracodawca mógł sam wystawić pracownikowi imienne zezwolenie do obsługi
+      wózka, po szkoleniu zakończonym wynikiem pozytywnym. Było ważne „na terenie zakładu pracy tego pracodawcy”
+      (§ 4 ust. 1 pkt 2 i ust. 2), więc u innego pracodawcy nie wystarcza. Od 10 sierpnia 2018 r. przepisy nie przewidują
+      nowych zezwoleń, a wystawione wcześniej mają ostatni dzień ważności (§ 18 rozporządzenia z 15 grudnia 2017 r.
+      o wózkach jezdniowych z napędem silnikowym):
+    </p>
+    <div class="tabela">
+      <table>
+        <caption class="sr-only">Do kiedy ważne są imienne zezwolenia na wózki wystawione przez pracodawcę</caption>
+        <thead><tr><th scope="col">Zezwolenie wystawione</th><th scope="col">Ważne nie dłużej niż do</th><th scope="col">Przepis</th></tr></thead>
+        <tbody>
+          {PROGI_ZEZWOLEN.map((p) => (<tr><th scope="row">{okresWystawienia(p)}</th><td>{dataPoPolsku(p.waznoDo)}</td><td>§ 18 pkt {p.punkt}</td></tr>))}
+        </tbody>
+      </table>
+    </div>
+    <p>
+      „Nie dłużej niż” to górna granica: gdy na zezwoleniu jest wcześniejsza data końca, przepis jej nie przesuwa.
+      Po ostatnim dniu ważności do obsługi wózka jezdniowego podnośnikowego z mechanicznym napędem podnoszenia potrzebne
+      są ukończone 18 lat i zaświadczenie kwalifikacyjne UDT, TDT albo WDT (§ 4 ust. 1 pkt 1 tego rozporządzenia, art. 22 ust. 3
+      ustawy o dozorze technicznym). Przepis nie wyłącza wózków prowadzonych ani zdalnie sterowanych. Czy Twój wózek
+      wymaga zaświadczenia, pokaże <a href="/narzedzia/czy-potrzebne-uprawnienia-udt">narzędzie o uprawnieniach na konkretną maszynę</a>.
+    </p>
+    <ol>
+      <li><strong>Złóż wniosek o egzamin</strong> z potwierdzeniem opłaty (art. 23 ust. 3 ustawy). Dołącz zgodę właściciela wózka, na którym odbędzie się egzamin, i kierownika zakładu, w którym się odbędzie (art. 23 ust. 1b pkt 4).</li>
+      <li><strong>Kurs nie jest warunkiem egzaminu:</strong> ustawa wymaga ukończonych 18 lat i znajomości polskiego albo tłumacza przysięgłego (art. 23 ust. 1c). Egzamin ma część teoretyczną i praktyczną (§ 3 ust. 3 rozporządzenia z 2019 r.).</li>
+      <li><strong>Zostaw zapas:</strong> termin egzaminu przypada najpóźniej 30 dni roboczych od złożenia kompletnego wniosku, chyba że poprosisz o późniejszy (§ 3 ust. 2 rozporządzenia z 2019 r.).</li>
+    </ol>
+    <p>Czego przepisy nie mówią:</p>
+    <ul>
+      <li>Nie przewidują przedłużenia zezwolenia od pracodawcy ani wymiany na zaświadczenie UDT bez egzaminu. Przedłużenie z art. 23 ust. 2a–2c ustawy dotyczy tylko zaświadczeń kwalifikacyjnych. Terminy z § 18 były już raz przesunięte (rozporządzenie z 8 października 2019 r.); kolejne przesunięcie wymagałoby zmiany rozporządzenia.</li>
+      <li>Nie dają okresu przejściowego na czas czekania na egzamin: do obsługi dopuszcza się osobę, która zaświadczenie „posiada” (§ 4 ust. 1).</li>
+      <li>Nie wskazują, czy za egzamin ma zapłacić pracodawca: opłatę pobiera się od osoby, która kieruje wniosek (art. 23 ust. 3). Ustal to w dziale kadr przed złożeniem wniosku.</li>
+      <li>Wózków bez mechanicznego podnoszenia (np. platformowych i ciągnikowych) dotyczą łagodniejsze wymagania z § 4 ust. 2. Kto był do nich dopuszczony na podstawie wcześniejszych przepisów, może je obsługiwać dalej, a przepis nie podaje daty końcowej (§ 2 rozporządzenia z 8 października 2019 r.).</li>
+    </ul>
+
     <h2 id="oplata">Ile kosztuje egzamin UDT</h2>
     <p>
       Opłata za sprawdzenie kwalifikacji to {PROCENT_OPLATY.toLocaleString('pl-PL')}% przeciętnego wynagrodzenia
@@ -176,6 +246,7 @@ const faq = [
 <script>
   import { liczPoPowrocie, pokazBlad } from '../../lib/narzedzia/formularz';
   import { kwotaGusMozeNieaktualna, opisRodzaju, rodzaj, terminyUdt, KONIEC_STARYCH, type StatusUdt } from '../../lib/narzedzia/uprawnienia-udt';
+  import { tekstyZezwolenia, zezwolenieWozek } from '../../lib/narzedzia/zezwolenie-wozek';
   import { typografia } from '../../lib/typografia.mjs';
   import { dataPoPolsku, dzisWPolsce, ileDni, poprawnaData } from '../../lib/narzedzia/terminy';
   import { plikIcs } from '../../lib/narzedzia/kalendarz-ics';
@@ -191,6 +262,8 @@ const faq = [
     const dataPole = form.elements.namedItem('data') as HTMLInputElement;
     const ics = form.querySelector<HTMLButtonElement>('[data-ics]')!;
     const bladDaty = form.querySelector<HTMLElement>('[data-blad="data"]')!;
+    const wystawionoPole = form.elements.namedItem('wystawiono') as HTMLInputElement;
+    const bladWystawienia = form.querySelector<HTMLElement>('[data-blad="wystawiono"]')!;
     const STATUS: Record<StatusUdt, string> = {
       wygaslo: 'Wygasło',
       'za-pozno-na-wniosek': 'Za późno na wniosek',
@@ -200,13 +273,62 @@ const faq = [
     };
     const KLASA: Record<StatusUdt, string> = { wygaslo: 'po-terminie', 'za-pozno-na-wniosek': 'po-terminie', pilne: 'pilne', wkrotce: 'wkrotce', 'w-terminie': 'w-terminie' };
     let wydarzenia: ReturnType<typeof terminyUdt>['wydarzenia'] = [];
+    let plik = 'uprawnienia-udt.ics';
 
     const uwaga = (tekst: string | null) => {
       w('uwaga').hidden = !tekst;
       w('uwaga').textContent = tekst ?? '';
     };
 
+    const przeliczZezwolenie = () => {
+      const dzis = dzisWPolsce();
+      const data = wystawionoPole.value;
+      const blad = !data
+        ? null
+        : !poprawnaData(data)
+          ? 'Wpisz pełną datę: dzień, miesiąc i rok.'
+          : data > dzis
+            ? 'Data wystawienia jest z przyszłości. Sprawdź rok.'
+            : data < '1950-01-01'
+              ? 'Sprawdź rok w dacie wystawienia.'
+              : null;
+      pokazBlad(bladWystawienia, blad, wystawionoPole);
+      plik = 'zezwolenie-na-wozek.ics';
+      const status = w('status');
+      if (!data || blad) {
+        w('naglowek').textContent = 'Zezwolenie ważne najdłużej do';
+        w('termin').textContent = 'Wpisz datę';
+        status.hidden = true;
+        w('od-kiedy-udt').textContent = '—';
+        uwaga(null);
+        wydarzenia = [];
+      } else {
+        const wynik = zezwolenieWozek({ wystawiono: data, dzis });
+        const t = tekstyZezwolenia(wynik);
+        w('naglowek').textContent = typografia(t.naglowek);
+        w('termin').textContent = typografia(t.termin);
+        status.hidden = false;
+        status.dataset.status = t.klasa;
+        status.textContent = typografia(t.status);
+        w('od-kiedy-udt').textContent = typografia(t.odKiedyUdt);
+        uwaga(typografia(t.uwaga));
+        wydarzenia = wynik.wydarzenia;
+      }
+      ics.disabled = wydarzenia.length === 0;
+    };
+
     const przelicz = () => {
+      const dokument = form.querySelector<HTMLInputElement>('input[name="dokument"]:checked')?.value ?? 'zaswiadczenie';
+      form.querySelectorAll<HTMLElement>('[data-dla]').forEach((el) => {
+        el.hidden = el.dataset.dla !== dokument;
+      });
+      if (dokument === 'zezwolenie') {
+        pokazBlad(bladDaty, null);
+        przeliczZezwolenie();
+        return;
+      }
+      pokazBlad(bladWystawienia, null);
+      plik = 'uprawnienia-udt.ics';
       const r = rodzaj(rodzajSelect.value)!;
       w('rodzaj-opis').textContent = typografia(opisRodzaju(r));
       const tryb = form.querySelector<HTMLInputElement>('input[name="tryb"]:checked')?.value ?? 'data';
@@ -270,7 +392,7 @@ const faq = [
       const blob = new Blob([plikIcs(wydarzenia, 'waznosc-uprawnien-udt')], { type: 'text/calendar;charset=utf-8' });
       const a = document.createElement('a');
       a.href = URL.createObjectURL(blob);
-      a.download = 'uprawnienia-udt.ics';
+      a.download = plik;
       document.body.append(a);
       a.click();
       a.remove();

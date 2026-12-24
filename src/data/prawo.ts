@@ -496,9 +496,23 @@ export const AKTY = {
   wozkiBhp: {
     nazwa: 'Rozporządzenie w sprawie bezpieczeństwa i higieny pracy przy użytkowaniu wózków jezdniowych z napędem silnikowym',
     publikator: 'Dz.U. 2020 poz. 852',
-    uwaga: 'tekst jednolity; § 4: kto może kierować wózkiem',
+    uwaga: 'tekst jednolity, bez późniejszych zmian; § 4: kto może kierować wózkiem, § 18: do kiedy ważne są imienne zezwolenia od pracodawcy',
     adres: eli(2020, 852),
-    sprawdzono: '2026-11-12',
+    sprawdzono: '2026-12-24',
+  },
+  zmianaWozkow2019: {
+    nazwa: 'Rozporządzenie z 8 października 2019 r. zmieniające rozporządzenie o wózkach jezdniowych z napędem silnikowym',
+    publikator: 'Dz.U. 2019 poz. 1948',
+    uwaga: '§ 1 pkt 2: późniejsze terminy ważności imiennych zezwoleń; § 2: wózki inne niż podnośnikowe',
+    adres: eli(2019, 1948),
+    sprawdzono: '2026-12-24',
+  },
+  wozkiBhp2002: {
+    nazwa: 'Rozporządzenie z 10 maja 2002 r. w sprawie BHP przy użytkowaniu wózków jezdniowych z napędem silnikowym',
+    publikator: 'Dz.U. 2002 nr 70 poz. 650',
+    uwaga: 'nie obowiązuje od 10 sierpnia 2018 r.; § 4 ust. 1 pkt 2 i ust. 2: czym było imienne zezwolenie od pracodawcy',
+    adres: eli(2002, 650),
+    sprawdzono: '2026-12-24',
   },
   transportDrogowy: {
     nazwa: 'Ustawa o transporcie drogowym',
@@ -1057,6 +1071,12 @@ export const OBJASNIENIA = {
     opis: 'zaświadczenia bez daty ważności (postępowania wszczęte przed 1 czerwca 2019 r.) straciły ważność 1 stycznia 2024 r.; wniosek po terminie nie przedłuża zaświadczenia',
     adres: 'https://www.udt.gov.pl/uslugi-udt/dozor-techniczny/kwalifikacje-osob/przedluzanie-okresu-waznosci-zaswiadczen-kwalifikacyjnych',
     sprawdzono: '2026-11-11',
+  },
+  udtBiuletynWozki: {
+    nazwa: 'Urząd Dozoru Technicznego, biuletyn „Inspektor. Urządzenia Transportu Bliskiego” 3–4/2025 (PDF, 19 MB)',
+    opis: 'str. 66–67: terminy ważności imiennych zezwoleń od pracodawcy; od 1 stycznia 2028 r. wszyscy operatorzy wózków podnośnikowych powinni mieć kwalifikacje z § 4',
+    adres: 'https://www.udt.gov.pl/images/kampania/biuletyn/pdf/Inspektor_UTB_wyd_spec_2026.pdf',
+    sprawdzono: '2026-12-24',
   },
   biznesCzasPracy: {
     nazwa: 'biznes.gov.pl, „Jak ustalać i rozliczać czas pracy”',
