@@ -86,7 +86,7 @@ export const AKTY = {
   pit: {
     nazwa: 'Ustawa o podatku dochodowym od osób fizycznych',
     publikator: 'Dz.U. 2026 poz. 592',
-    uwaga: 'tekst jednolity; późniejsze zmiany nie dotyczą zaliczek od wynagrodzeń ani zwolnienia diet; art. 21 ust. 1 pkt 11, 11b, 16 i 148, art. 22 ust. 2, art. 27, 31b, 32',
+    uwaga: 'tekst jednolity; późniejsze zmiany nie dotyczą zaliczek od wynagrodzeń ani zwolnienia diet; art. 21 ust. 1 pkt 11, 11b, 16, 67, 67a, 78 i 148, art. 22 ust. 2, art. 27, 31b, 32',
     adres: eli(2026, 592),
     sprawdzono: '2026-11-11',
   },
@@ -296,7 +296,7 @@ export const AKTY = {
   podstawaSkladek: {
     nazwa: 'Rozporządzenie w sprawie szczegółowych zasad ustalania podstawy wymiaru składek na ubezpieczenia emerytalne i rentowe',
     publikator: 'Dz.U. 2025 poz. 316',
-    uwaga: 'tekst jednolity, bez późniejszych zmian; § 2 ust. 1 pkt 6: świadczenia i ekwiwalenty z przepisów BHP, pranie odzieży, bony na posiłki i napoje; § 2 ust. 1 pkt 15: diety i należności z podróży służbowej do limitów z przepisów o podróżach w sferze budżetowej',
+    uwaga: 'tekst jednolity, bez późniejszych zmian; § 2 ust. 1 pkt 6: świadczenia i ekwiwalenty z przepisów BHP, pranie odzieży, bony na posiłki i napoje; § 2 ust. 1 pkt 15: diety i należności z podróży służbowej do limitów z przepisów o podróżach w sferze budżetowej; § 2 ust. 1 pkt 19: świadczenia z ZFŚS; § 2 ust. 1 pkt 21: świadczenie urlopowe do wysokości odpisu podstawowego',
     adres: eli(2025, 316),
     sprawdzono: '2026-11-12',
   },
@@ -868,16 +868,23 @@ export const AKTY = {
   zwiazkiZawodowe: {
     nazwa: 'Ustawa o związkach zawodowych',
     publikator: 'Dz.U. 2026 poz. 549',
-    uwaga: 'tekst jednolity; art. 27 ust. 1–2 (regulamin ZFŚS i przyznawanie świadczeń w uzgodnieniu z zakładową organizacją związkową), art. 30 ust. 6 (kilka związków bez wspólnego stanowiska w 30 dni: decyduje pracodawca); zmiana Dz.U. 2026 poz. 1340 zmienia art. 32 ust. 9¹ i dodaje art. 32¹, art. 27 i 30 bez zmian',
+    uwaga: 'tekst jednolity; art. 27 ust. 1–2 (regulamin ZFŚS i przyznawanie świadczeń w uzgodnieniu z zakładową organizacją związkową), art. 30 ust. 6–7 (związki z co najmniej 5% pracowników bez wspólnego stanowiska w 30 dni: decyduje pracodawca); zmiana Dz.U. 2026 poz. 1340 zmienia art. 32 ust. 9¹ i dodaje art. 32¹, art. 27 i 30 bez zmian',
     adres: eli(2026, 549),
     sprawdzono: '2026-11-15',
   },
   okolobudzetowa2025: {
     nazwa: 'Ustawa o szczególnych rozwiązaniach służących realizacji ustawy budżetowej na rok 2025',
     publikator: 'Dz.U. 2024 poz. 1925',
-    uwaga: 'bez przepisu o odpisie na ZFŚS; projekt ustawy okołobudżetowej na 2027 r. (druk sejmowy nr 3154, uchwalony przez Sejm 6 listopada 2026 r.) też go nie ma',
+    uwaga: 'bez przepisu o odpisie na ZFŚS',
     adres: eli(2024, 1925),
     sprawdzono: '2026-11-15',
+  },
+  okolobudzetowa2027: {
+    nazwa: 'Ustawa o szczególnych rozwiązaniach służących realizacji ustawy budżetowej na rok 2027',
+    publikator: 'Dz.U. 2026 poz. 1747',
+    uwaga: 'od 1 stycznia 2027 r.; bez przepisu o odpisie na ZFŚS',
+    adres: eli(2026, 1747),
+    sprawdzono: '2026-12-24',
   },
   // Pakiet „luki” (2026-11-15): L4 wstecz i zawiadomienie pracodawcy, odmowa nadgodzin.
   zaswiadczeniaLekarskie: {

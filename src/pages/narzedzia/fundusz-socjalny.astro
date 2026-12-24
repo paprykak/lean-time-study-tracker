@@ -3,14 +3,14 @@
 // t.j. Dz.U. 2024 poz. 288 ze zmianą 2026 poz. 25). Logika i teksty wyniku: src/lib/narzedzia/fundusz-socjalny.ts.
 import StronaNarzedzia from '../../components/narzedzia/StronaNarzedzia.astro';
 import { LATA_ODPISU, ODPISY, PODSTAWA_ODPISU, odpisNaEtat, okresPodstawy, opisFunduszu, podstawaOdpisu, procentTekst, zlDokladnie, type RodzajOdpisu } from '../../lib/narzedzia/fundusz-socjalny';
-import { maksimum } from '../../lib/narzedzia/swiadczenie-urlopowe';
+import { maksimum, zdanieNastepnejKwoty } from '../../lib/narzedzia/swiadczenie-urlopowe';
 import { zl } from '../../lib/narzedzia/format';
 import { dzisWPolsce } from '../../lib/narzedzia/terminy';
 
 const rokBiezacy = Number(dzisWPolsce().slice(0, 4));
 const rok = LATA_ODPISU.includes(rokBiezacy) ? rokBiezacy : LATA_ODPISU[LATA_ODPISU.length - 1];
 const ETATY_START = '60';
-const start = opisFunduszu(rok, 60_000, 'brak', 'firma');
+const start = opisFunduszu(rok, 60_000, 'brak', 'firma', rokBiezacy);
 const odpis = odpisNaEtat(rok);
 const p = PODSTAWA_ODPISU[rok];
 const RODZAJE = Object.keys(ODPISY) as RodzajOdpisu[];
@@ -111,7 +111,7 @@ const faq = [
   </form>
 
   <Fragment slot="wyjasnienie">
-    <h2 id="odpisy">Odpis na fundusz na jeden etat w roku</h2>
+    <h2 id="odpisy">Odpis na etat i zwiększenia na osobę w roku</h2>
     <div class="tabela">
       <table>
         <caption class="sr-only">Odpis podstawowy i zwiększenia na zakładowy fundusz świadczeń socjalnych według roku</caption>
@@ -128,7 +128,7 @@ const faq = [
       wyższe (art. 5 ust. 2 ustawy o ZFŚS), ogłaszane przez Prezesa GUS do 20 lutego (art. 5 ust. 7){LATA_ODPISU.map((r, i) => <>{i ? '; ' : ' ('}{r}: {zl(podstawaOdpisu(r))} z {okresPodstawy(r)}, {PODSTAWA_ODPISU[r].publikator}</>)}).
       W nawiasie wartość dokładna, gdy nie wychodzi równo w groszach. Odpis liczy się od przeciętnej liczby zatrudnionych
       w roku, a osoby na niepełnym etacie przelicza się na pełne etaty (§ 1 i 3 rozporządzenia z 9 marca 2009 r.).
-      Zwiększenia na osoby z niepełnosprawnością, emerytów i rencistów oraz na żłobek pracodawca „może” zrobić, nie musi.
+      Zwiększenia liczy się na osobę, a nie na etat (art. 5 ust. 4–5a). Te na osoby z niepełnosprawnością, emerytów i rencistów oraz na żłobek pracodawca „może” zrobić, nie musi.
       50% dotyczy prac w szczególnych warunkach lub o szczególnym charakterze w rozumieniu przepisów o emeryturach
       pomostowych (art. 5 ust. 3). Zwiększenie na żłobek przysługuje pracodawcy, który utworzył zakładowy żłobek lub klub
       dziecięcy, przeznacza na niego z odpisu podstawowego kwotę odpowiadającą 7,5 punktu procentowego i całe zwiększenie
@@ -149,9 +149,9 @@ const faq = [
     <h2 id="kto-korzysta">Kto korzysta i od czego zależy świadczenie</h2>
     <ul>
       <li>Z funduszu korzystają pracownicy i ich rodziny, emeryci i renciści, którzy są byłymi pracownikami, i ich rodziny, a także inne osoby, którym prawo do świadczeń przyzna regulamin funduszu (art. 2 pkt 5).</li>
-      <li>Pieniądze idą na wypoczynek, kulturę, sport i rekreację, opiekę nad dziećmi w żłobkach, klubach dziecięcych i przedszkolach, pomoc rzeczową lub finansową i pomoc na cele mieszkaniowe (art. 2 pkt 1). Od 1 stycznia 2028 r. przepis wymieni też punkty opieki dziennej i oddziały przedszkolne w szkołach podstawowych, a nie wymieni już dziennego opiekuna (Dz.U. 2026 poz. 1123).</li>
+      <li>Pieniądze idą na wypoczynek, kulturę, sport i rekreację, opiekę nad dziećmi w żłobkach, klubach dziecięcych i przedszkolach, pomoc rzeczową lub finansową i pomoc na cele mieszkaniowe (art. 2 pkt 1). W brzmieniu od 1 stycznia 2028 r. przepis wymienia też punkty opieki dziennej i oddziały przedszkolne w szkołach podstawowych, a nie wymienia dziennego opiekuna (Dz.U. 2026 poz. 1123).</li>
       <li>Ulgowe usługi, świadczenia i wysokość dopłat zależą od sytuacji życiowej, rodzinnej i materialnej (art. 8 ust. 1). Dane o sobie podajesz w oświadczeniu, a pracodawca może żądać dokumentów w zakresie potrzebnym do ich potwierdzenia (art. 8 ust. 1a).</li>
-      <li>Zasady podaje regulamin funduszu. Pracodawca ustala go w uzgodnieniu z zakładową organizacją związkową, a świadczenia przyznaje w uzgodnieniu z nią (art. 8 ust. 2 ustawy o ZFŚS, art. 27 ust. 1–2 ustawy o związkach zawodowych). Gdy działa kilka związków, z których każdy zrzesza co najmniej 5% pracowników (albo jest reprezentatywny), i w ciągu 30 dni od otrzymania projektu nie przedstawią wspólnego stanowiska, o regulaminie decyduje pracodawca po rozpatrzeniu ich odrębnych stanowisk (art. 30 ust. 6–7 ustawy o związkach zawodowych). Bez związku zawodowego regulamin uzgadnia z pracownikami wybranymi przez załogę (art. 8 ust. 2 zd. 2 ustawy o ZFŚS, w tym brzmieniu od 27 stycznia 2026 r.).</li>
+      <li>Zasady podaje regulamin funduszu. Pracodawca ustala go w uzgodnieniu z zakładową organizacją związkową, a świadczenia przyznaje w uzgodnieniu z nią (art. 8 ust. 2 ustawy o ZFŚS, art. 27 ust. 1–2 ustawy o związkach zawodowych). Gdy działa kilka związków (wszystkie albo tylko reprezentatywne), z których każdy zrzesza co najmniej 5% pracowników, i w ciągu 30 dni od przekazania im projektu nie przedstawią wspólnego stanowiska, o regulaminie decyduje pracodawca po rozpatrzeniu ich odrębnych stanowisk. Tak samo jest, gdy działa jedna reprezentatywna organizacja, która zrzesza co najmniej 5% pracowników (art. 30 ust. 6–7 ustawy o związkach zawodowych). Bez związku zawodowego regulamin uzgadnia z pracownikami wybranymi przez załogę (art. 8 ust. 2 zd. 2 ustawy o ZFŚS, w tym brzmieniu od 27 stycznia 2026 r.).</li>
       <li>Niewykorzystane pieniądze przechodzą na następny rok (art. 11), a środki funduszu nie podlegają egzekucji, chyba że chodzi o zobowiązania samego funduszu (art. 12 ust. 2).</li>
     </ul>
 
@@ -159,7 +159,7 @@ const faq = [
     <ul>
       <li>Świadczenia z funduszu nie wchodzą do podstawy składek ZUS (§ 2 ust. 1 pkt 19 rozporządzenia o podstawie składek), a więc i składki zdrowotnej (art. 81 ust. 1 ustawy o świadczeniach opieki zdrowotnej).</li>
       <li>Pracownik nie płaci podatku do 1000 zł w roku łącznie, gdy świadczenie rzeczowe albo pieniężne jest w całości z funduszu albo z funduszy związków zawodowych. Bony, talony i inne znaki wymienne na towary lub usługi nie są świadczeniem rzeczowym (art. 21 ust. 1 pkt 67 ustawy o PIT).</li>
-      <li>Bez limitu: dopłaty z funduszu do wypoczynku dzieci i młodzieży do 18 lat zorganizowanego przez podmioty, które się tym zajmują (wczasy, kolonie, obozy, zimowiska), do leczenia sanatoryjnego i do przejazdów z tym związanych (art. 21 ust. 1 pkt 78 lit. a), a także świadczenia z funduszu związane z pobytem dziecka w żłobku, klubie dziecięcym lub przedszkolu (art. 21 ust. 1 pkt 67a).</li>
+      <li>Bez limitu: dopłaty z funduszu do wypoczynku dzieci i młodzieży do 18 lat zorganizowanego przez podmioty, które się tym zajmują (wczasy, kolonie, obozy, zimowiska), do ich pobytu na leczeniu sanatoryjnym i do ich przejazdów z tym związanych (art. 21 ust. 1 pkt 78 lit. a; dorosłych to zwolnienie nie obejmuje), a także świadczenia z funduszu związane z pobytem dziecka w żłobku, klubie dziecięcym lub przedszkolu (art. 21 ust. 1 pkt 67a).</li>
     </ul>
 
     <h2 id="gdy-nie-tworzy">Gdy pracodawca nie tworzy funduszu</h2>
@@ -183,12 +183,11 @@ const faq = [
     </p>
     <p>
       Czego przepisy nie rozstrzygają: do kiedy związek ma złożyć wniosek i od kiedy wtedy liczy się odpis; czy terminy
-      wpłat z art. 6 ust. 2 obowiązują pracodawcę z 20–49 etatami, który tworzy fundusz na wniosek związku (art. 6 ust. 2a
+      wpłat z art. 6 ust. 2 obowiązują pracodawcę z co najmniej 20 i mniej niż 50 etatami, który tworzy fundusz na wniosek związku (art. 6 ust. 2a
       wyłącza pracodawców z art. 3 ust. 3, czyli poniżej 50 etatów; pokazujemy terminy, bo to wariant korzystniejszy dla
-      pracowników), i to samo przy jednostce budżetowej poniżej 50 etatów; czy w jednostce budżetowej układ zbiorowy może wyłączyć fundusz (art. 4 ust. 1 odsyła tylko do art. 3
-      ust. 1 i 1c). Żadnej z tych spraw nie przesądzamy. Ustawy okołobudżetowe na 2025 i 2026 r. podstawy odpisu nie zmieniają,
-      projekt na 2027 r. (druk sejmowy nr 3154) też nie. Kwota na 2027 r. będzie znana po obwieszczeniu Prezesa GUS do
-      20 lutego 2027 r.
+      pracowników), i to samo przy jednostce budżetowej poniżej 50 etatów; czy w jednostce budżetowej układ zbiorowy albo regulamin wynagradzania może wyłączyć fundusz (art. 4 ust. 1–2 odsyła tylko do art. 3
+      ust. 1 i 1c, a jednostka od 50 etatów pasuje i do art. 3 ust. 1, i do ust. 2; w wyniku przyjmujemy, że fundusz musi być, bo to wariant korzystniejszy dla
+      pracowników). Żadnej z tych spraw nie przesądzamy. Ustawy okołobudżetowe na 2025, 2026 i 2027 r. podstawy odpisu nie zmieniają. {zdanieNastepnejKwoty()}
     </p>
   </Fragment>
 </StronaNarzedzia>
@@ -196,6 +195,7 @@ const faq = [
 <script>
   import { KOMUNIKATY_ETATOW, opisFunduszu, wczytajEtaty, type Pracodawca, type Zwiazek } from '../../lib/narzedzia/fundusz-socjalny';
   import { typografia } from '../../lib/typografia.mjs';
+  import { dzisWPolsce } from '../../lib/narzedzia/terminy';
   import { liczPoPowrocie, pokazBlad } from '../../lib/narzedzia/formularz';
 
   const form = document.querySelector<HTMLFormElement>('[data-fundusz]');
@@ -218,7 +218,7 @@ const faq = [
         pisz('fundusz-etykieta', 'Odpis na rok');
         return;
       }
-      const o = opisFunduszu(Number(el('rok').value), e.tys, el('zwiazek').value as Zwiazek, el('pracodawca').value as Pracodawca);
+      const o = opisFunduszu(Number(el('rok').value), e.tys, el('zwiazek').value as Zwiazek, el('pracodawca').value as Pracodawca, Number(dzisWPolsce().slice(0, 4)));
       pisz('werdykt', o.werdykt);
       pisz('opis', o.opis);
       pisz('odpis', o.odpis);

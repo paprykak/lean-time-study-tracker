@@ -1,7 +1,7 @@
 ---
 // Świadczenie urlopowe (art. 3 ust. 3–6 i art. 5 ustawy o ZFŚS). Logika: src/lib/narzedzia/swiadczenie-urlopowe.ts.
 import StronaNarzedzia from '../../components/narzedzia/StronaNarzedzia.astro';
-import { LATA_ODPISU, PODSTAWA_ODPISU, RODZAJE, etat, maksimum, naReke, podstawaOdpisu, zlDokladnie, type RodzajZatrudnienia } from '../../lib/narzedzia/swiadczenie-urlopowe';
+import { LATA_ODPISU, PODSTAWA_ODPISU, RODZAJE, etat, maksimum, naReke, podstawaOdpisu, uwagaBrakuKwoty, zdanieNastepnejKwoty, zlDokladnie, type RodzajZatrudnienia } from '../../lib/narzedzia/swiadczenie-urlopowe';
 import { zl } from '../../lib/narzedzia/format';
 import { dzisWPolsce } from '../../lib/narzedzia/terminy';
 
@@ -32,7 +32,7 @@ const faq = [
   },
   {
     pytanie: 'Czy pracodawca musi wypłacić świadczenie urlopowe?',
-    odpowiedz: 'Nie musi. Pracodawca, który 1 stycznia zatrudnia mniej niż 50 osób w przeliczeniu na pełne etaty, może utworzyć fundusz socjalny, wypłacać świadczenie urlopowe albo nie robić żadnej z tych rzeczy; przy 20–49 etatach fundusz tworzy na wniosek związku zawodowego (art. 3 ust. 1c i 3 ustawy o ZFŚS). Gdy nie tworzy funduszu i nie wypłaca świadczenia, informuje o tym w pierwszym miesiącu roku, a gdy ma układ zbiorowy albo regulamin wynagradzania, zapisuje to w nim (art. 3 ust. 3a–3b). Pracodawca od 50 etatów co do zasady tworzy fundusz socjalny (układ albo regulamin może stanowić inaczej, art. 4 ust. 1–2), a świadczenia urlopowego z art. 3 nie wypłaca.',
+    odpowiedz: 'Nie musi. Pracodawca, który 1 stycznia zatrudnia mniej niż 50 osób w przeliczeniu na pełne etaty, może utworzyć fundusz socjalny, wypłacać świadczenie urlopowe albo nie robić żadnej z tych rzeczy; przy co najmniej 20 i mniej niż 50 etatach fundusz tworzy na wniosek związku zawodowego (art. 3 ust. 1c i 3 ustawy o ZFŚS). Gdy nie tworzy funduszu i nie wypłaca świadczenia, a nie obejmuje go układ zbiorowy i nie musi mieć regulaminu wynagradzania, informuje o tym pracowników w pierwszym miesiącu roku (art. 3 ust. 3a). Przy co najmniej 50 pracownikach (przepis nie mówi o etatach, więc liczą się osoby) zapisuje to w układzie zbiorowym, a bez układu w regulaminie wynagradzania (art. 3 ust. 3b). Pracodawca od 50 etatów co do zasady tworzy fundusz socjalny (układ albo regulamin może stanowić inaczej, art. 4 ust. 1–2), a świadczenia urlopowego z art. 3 nie wypłaca.',
   },
   {
     pytanie: 'Ile świadczenia urlopowego zostaje na rękę?',
@@ -129,7 +129,7 @@ const faq = [
         <div><dt>Urlop</dt><dd data-w="urlop">14 dni kalendarzowych: warunek spełniony</dd></div>
         <div><dt>Wypłata najpóźniej</dt><dd data-w="termin">5 lipca {rok} r.</dd></div>
       </dl>
-      <p class="wynik-uwaga" data-w="uwaga">Pracodawca poniżej 50 etatów nie musi wypłacać świadczenia. Jeśli je wypłaca, nie może dać więcej niż ta kwota, a mniej może.</p>
+      <p class="wynik-uwaga" data-w="uwaga">{['Pracodawca poniżej 50 etatów nie musi wypłacać świadczenia. Jeśli je wypłaca, nie może dać więcej niż ta kwota, a mniej może.', uwagaBrakuKwoty(rok, rokBiezacy)].filter(Boolean).join(' ')}</p>
       <noscript><p class="wynik-uwaga">Kalkulator liczy w przeglądarce i potrzebuje JavaScriptu. Kwoty są w tabeli poniżej.</p></noscript>
     </div>
   </form>
@@ -158,8 +158,8 @@ const faq = [
 
     <h2 id="zasady">Komu i kiedy</h2>
     <ul>
-      <li>Pracodawca, który 1 stycznia zatrudnia co najmniej 50 osób w przeliczeniu na pełne etaty, tworzy fundusz socjalny (art. 3 ust. 1 ustawy o ZFŚS), chyba że układ zbiorowy albo regulamin wynagradzania stanowi inaczej (art. 4 ust. 1–2). Przy 20–49 etatach tworzy go na wniosek związku zawodowego (art. 3 ust. 1c). Wtedy o świadczeniach decyduje regulamin funduszu.</li>
-      <li>Poniżej 50 etatów pracodawca może utworzyć fundusz, wypłacać świadczenie urlopowe albo nie robić nic; informuje o tym w pierwszym miesiącu roku albo zapisuje to w układzie zbiorowym lub regulaminie wynagradzania (art. 3 ust. 3–3b).</li>
+      <li>Pracodawca, który 1 stycznia zatrudnia co najmniej 50 osób w przeliczeniu na pełne etaty, tworzy fundusz socjalny (art. 3 ust. 1 ustawy o ZFŚS), chyba że układ zbiorowy albo regulamin wynagradzania stanowi inaczej (art. 4 ust. 1–2). Przy co najmniej 20 i mniej niż 50 etatach tworzy go na wniosek związku zawodowego (art. 3 ust. 1c). Wtedy o świadczeniach decyduje regulamin funduszu; czy pracodawca musi go tworzyć i ile wynosi odpis, sprawdzisz w narzędziu <a href="/narzedzia/fundusz-socjalny">fundusz socjalny</a>.</li>
+      <li>Poniżej 50 etatów pracodawca może utworzyć fundusz, wypłacać świadczenie urlopowe albo nie robić żadnej z tych rzeczy (art. 3 ust. 3). Gdy nie robi żadnej, a nie obejmuje go układ zbiorowy i nie musi mieć regulaminu wynagradzania, informuje o tym pracowników w pierwszym miesiącu roku (art. 3 ust. 3a); przy co najmniej 50 pracownikach zapisuje to w układzie zbiorowym, a bez układu w regulaminie wynagradzania (art. 3 ust. 3b).</li>
       <li>Świadczenie nie może przekroczyć odpisu: 37,5% przeciętnego wynagrodzenia, przy pracach w szczególnych warunkach lub o szczególnym charakterze w rozumieniu ustawy o emeryturach pomostowych (nie każda ciężka praca) 50%, u młodocianych 5, 6 albo 7% (art. 3 ust. 4, art. 5 ust. 2–3). Przy niepełnym etacie limit maleje proporcjonalnie, poza młodocianymi.</li>
       <li>Należy się raz w roku, gdy korzystasz z urlopu wypoczynkowego przez co najmniej 14 kolejnych dni kalendarzowych, a wypłata jest najpóźniej w dniu przed tym urlopem (art. 3 ust. 5–5a).</li>
       <li>Od świadczenia do wysokości odpisu nie ma składek ZUS ani zdrowotnej (art. 3 ust. 6, § 2 ust. 1 pkt 21 rozporządzenia o podstawie składek, art. 81 ust. 1 ustawy o świadczeniach opieki zdrowotnej). Podatek jest jak od pensji (art. 12 ust. 1 ustawy o PIT): zwolnienie do 1000 zł z art. 21 ust. 1 pkt 67 dotyczy tylko świadczeń z funduszu socjalnego.</li>
@@ -171,7 +171,7 @@ const faq = [
       przekroczyć” odpisu. Jako podstawę bierzemy kwotę z obwieszczenia Prezesa GUS, wyższą z dwóch: za cały rok
       poprzedni albo za jego drugie półrocze (art. 5 ust. 2 i 7). Obwieszczenie podaje przeciętne wynagrodzenie
       pomniejszone o składki; ustawa tego nie definiuje, ale to jedyny akt wydany na jej podstawie. Ustawy
-      okołobudżetowe na lata 2024–2026 nie zmieniają tej podstawy. Kwotę na rękę liczymy tak, jakby świadczenie było
+      okołobudżetowe na lata 2024–2027 nie zmieniają tej podstawy. Kwotę na rękę liczymy tak, jakby świadczenie było
       wypłacone razem z pensją: koszty uzyskania przychodu i kwotę zmniejszającą podatek wykorzystuje wtedy pensja,
       więc zaliczka to 12% albo 32% świadczenia, zaokrąglone do pełnych złotych. Przy osobnej wypłacie w miesiącu bez
       pensji podatek może być niższy.
@@ -180,16 +180,15 @@ const faq = [
       Czego przepisy nie rozstrzygają: proporcji przy pracy przez część roku (ustawa jej nie przewiduje), dnia, według
       którego ustala się etat, i roku urlopu, który zaczyna się w grudniu, a kończy w styczniu (liczymy rok pierwszego
       dnia urlopu, bo wypłata jest przed jego rozpoczęciem). Zwiększenie odpisu o 6,25% na osobę z niepełnosprawnością
-      nie podnosi limitu, bo art. 3 ust. 4 odsyła tylko do art. 5 ust. 2, 2a i 3. Kwota na kolejny rok będzie znana
-      po obwieszczeniu GUS do 20 lutego. Ile dni urlopu Ci przysługuje, policzy <a href="/narzedzia/kalkulator-urlopu">kalkulator urlopu</a>, a ile wynosi pensja na rękę, <a href="/narzedzia/brutto-netto">kalkulator brutto netto</a>.
+      nie podnosi limitu, bo art. 3 ust. 4 odsyła tylko do art. 5 ust. 2, 2a i 3. {zdanieNastepnejKwoty()} Ile dni urlopu Ci przysługuje, policzy <a href="/narzedzia/kalkulator-urlopu">kalkulator urlopu</a>, a ile wynosi pensja na rękę, <a href="/narzedzia/brutto-netto">kalkulator brutto netto</a>.
     </p>
   </Fragment>
 </StronaNarzedzia>
 
 <script>
-  import { LATA_ODPISU, etat, maksimum, naReke, urlop, zlDokladnie, type RodzajZatrudnienia, type StawkaPit } from '../../lib/narzedzia/swiadczenie-urlopowe';
+  import { LATA_ODPISU, etat, maksimum, naReke, urlop, uwagaBrakuKwoty, zlDokladnie, type RodzajZatrudnienia, type StawkaPit } from '../../lib/narzedzia/swiadczenie-urlopowe';
   import { wpisanaLiczba, zl } from '../../lib/narzedzia/format';
-  import { dataPoPolsku, poprawnaData } from '../../lib/narzedzia/terminy';
+  import { dataPoPolsku, dzisWPolsce, poprawnaData } from '../../lib/narzedzia/terminy';
   import { odmiana } from '../../lib/redakcja';
   import { typografia } from '../../lib/typografia.mjs';
   import { liczPoPowrocie, pokazBlad } from '../../lib/narzedzia/formularz';
@@ -246,6 +245,10 @@ const faq = [
             ? `Urlop zaczyna się w ${u.rok} r., a limit jest na ${rok} r.: wybierz rok pierwszego dnia urlopu.`
             : `Kwoty na ${u.rok} r. jeszcze nie ogłoszono (Prezes GUS ogłasza ją do 20 lutego); pokazujemy limit na ${rok} r.`,
         );
+      else {
+        const brak = uwagaBrakuKwoty(rok, Number(dzisWPolsce().slice(0, 4)));
+        if (brak) uwagi.push(brak);
+      }
       pisz('uwaga', uwagi.join(' '));
     };
     form.addEventListener('input', przelicz);
