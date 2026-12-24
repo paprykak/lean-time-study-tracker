@@ -52,6 +52,27 @@ test('błędne dane: koniec pracy przed końcem zmiany, zła liczba godzin', asy
   await expect(page.locator('[data-blad="dane"]')).toHaveText('Wpisz liczbę godzin, na przykład 40 albo 12,5.');
 });
 
+test('zmiana krótsza niż 8 h w ciąży: zależy od normy tygodniowej; zmiana 16 h: odpoczynek tak długi jak praca', async ({ page }) => {
+  await page.getByLabel('Jesteś w ciąży').check();
+  await expect(page.locator('[data-w="najpozniej"]')).toHaveText(/^14:00,\skoniec\szmiany:\snadgodzin\snie\swolno$/);
+  await page.getByLabel('Zmiana do (grafik)').fill('12:00');
+  await page.getByLabel('Praca miałaby trwać do').fill('14:00');
+  await expect(page.locator('[data-w="werdykt"]')).toHaveText('Zależy od normy tygodniowej');
+  await page.getByLabel('Jesteś w ciąży').uncheck();
+  await page.getByLabel('Zmiana do (grafik)').fill('22:00');
+  await page.getByLabel('Praca miałaby trwać do').fill('23:00');
+  await expect(page.locator('[data-w="powody"]')).toContainText(/art\.\s136\s§\s2.*zostałoby\s7\sh/);
+});
+
+test('treść strony: przedłużony wymiar, art. 151 § 4 jak w przepisie; linki z sąsiednich narzędzi', async ({ page }) => {
+  await expect(page.locator('main')).toContainText(/ponad\sprzedłużony\sdobowy\swymiar/);
+  await expect(page.locator('main')).not.toContainText(/bez\sukładu\si\sbez\sobowiązku\sregulaminu/);
+  for (const [slug, cel] of [['kalkulator-nadgodzin', 'odmowa-nadgodzin'], ['doba-pracownicza', 'odmowa-nadgodzin'], ['rodzic-w-pracy', 'odmowa-nadgodzin'], ['co-wolno-na-l4', 'l4-wstecz']]) {
+    await page.goto(adresNarzedzia(slug));
+    await expect(page.locator(`main a[href="/narzedzia/${cel}"]:not(.podobne-link)`)).toHaveCount(1);
+  }
+});
+
 test('puste pole limitu to 150 h; nocna zmiana; błąd następnej zmiany', async ({ page }) => {
   await page.getByLabel('Limit w roku (h)').fill('');
   await expect(page.locator('[data-w="limit"]')).toHaveText(/^zostało\s110\sz\s150\sh/);
@@ -71,4 +92,11 @@ test('awaria przy zmianie 14–22 i następnej o 6:00', async ({ page }) => {
   await page.getByLabel('Zmiana do (grafik)').fill('22:00');
   await page.getByLabel('Praca miałaby trwać do').fill('23:00');
   await expect(page.locator('[data-w="najpozniej"]')).toHaveText(/^przy\szwykłej\spracy\snadgodzin\sdziś\sbyć\snie\smoże/);
+});
+
+test('bez uwag nie ma pustej ramki pod wynikiem', async ({ page }) => {
+  // Błąd danych czyści uwagę; pusta ramka z paskiem nie może zostać na ekranie.
+  await page.getByLabel('Praca miałaby trwać do').fill('');
+  await expect(page.locator('[data-w="uwaga"]')).toHaveText('');
+  await expect(page.locator('[data-w="uwaga"]')).toBeHidden();
 });

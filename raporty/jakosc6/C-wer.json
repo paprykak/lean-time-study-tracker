@@ -1,0 +1,87 @@
+{
+  "partia": "C",
+  "werdykty": [
+    {
+      "id": "C-1",
+      "werdykt": "potwierdzone",
+      "uzasadnienie": "Linijka liczy art. 115 KC od nowa z samej daty i pomija `rozne: false`, którym narzędzie celowo wyłącza przesunięcie przy odmowie bez pouczenia. W jednym wyniku stoją obok siebie „ostatni dzień to poniedziałek 4 stycznia 2027 r.” i „tego dnia nie przesuwamy… następnego dnia obowiązują już nowe warunki”. To jedyne miejsce, które przekazuje `rozne: false` w dniu objętym art. 115 KC; pozostałe siedem narzędzi przekazuje wynik terminPracownika albo samo `zdazDo`.",
+      "dowod": "Podgląd, page.clock 2027-01-01 i 2027-01-02 (praca od 2026-10-01, doręczenie 2026-12-16, pouczenie odznaczone): oba zdania widoczne, „Gdy przyjmiesz: nowe warunki od 3 stycznia 2027 r.”; 2026-12-31 i 2027-01-03 poprawnie. DU_2026_1245.txt, art. 42 § 3 zd. 3: „pracownik może do końca okresu wypowiedzenia złożyć oświadczenie o odmowie”. Przy stażu 76 dni i doręczeniu każdego dnia lat 2026–2028 koniec wypada w dzień wolny w 1096 z 1096 przypadków. Liczby 1707 z raportu audytora nie odtwarzano (definicja par nieznana). Poprawka na kopii: dla wszystkich dni od 2016-06-01 do 2030-12-30, 7 dotychczasowych rodzajów linijki i 5 wariantów „dziś” tekst nowy = stary (dla terminPracownika i dla samego {zdazDo}).",
+      "poprawka": "src/lib/narzedzia/terminy.ts: (1) sygnatura `linijkaDniaWolnego(t: Pick<TerminPracownika, 'zdazDo'> & Partial<Pick<TerminPracownika, 'rozne'>>, rodzaj: RodzajLinijki, dzis?: string)`; (2) `const dalej = art115.rozne && t.rozne !== false ? …` (reszta wiersza bez zmian); (3) w JSDoc: „Gdy wywołujący przekaże `rozne: false` (odmowa bez pouczenia: koniec okresu wypowiedzenia), linijka nie podaje dnia z art. 115 KC”. Wywołań nie trzeba zmieniać. Nie używać `t.rozne ?`, bo zalegly-urlop i testy przekazują samo {zdazDo}.",
+      "testy": "wypowiedzenie-zmieniajace.test.ts: r = wypowiedzenieZmieniajace('2026-10-01','2026-12-16',false) → koniec i odmowa.zdazDo 2027-01-02. Dziś 2027-01-01 i 2027-01-02: odmowaPraktycznie dokładnie „To sobota. Ostatnim dniem roboczym przed tą datą był czwartek 31 grudnia 2026 r. Złóż odmowę (najlepiej na piśmie) jak najszybciej, najlepiej osobiście: liczy się dzień, w którym odmowa dotrze do pracodawcy, a nie dzień nadania (art. 61 § 1 Kodeksu cywilnego).” (bez poprawki kończy się zdaniem o 4 stycznia). Dziś 2026-12-31: „czyli w czwartek 31 grudnia 2026 r.:”. Dziś 2027-01-03: ''."
+    },
+    {
+      "id": "C-2",
+      "werdykt": "potwierdzone",
+      "uzasadnienie": "Luka jest prawdziwa: jedyny test linijki bez pouczenia ma „dziś” 2026-10-01, a gałęzi „Ostatnim dniem roboczym… był” dla rodzaju „odmowa” nie sprawdza żaden test wypowiedzenia zmieniającego.",
+      "dowod": "wypowiedzenie-zmieniajace.test.ts, blok „terminy3”: linijka odmowy sprawdzana dla dziś 2026-11-15 i 2026-12-07 (z pouczeniem) oraz 2026-10-01 (bez).",
+      "poprawka": "Dodać testy z C-1 i przypadek z pouczeniem; bez zmian w kodzie poza C-1.",
+      "testy": "Z pouczeniem: wypowiedzenieZmieniajace('2026-05-12','2026-11-12') → zdazDo 2026-12-06 (niedziela), wedlugArt115 2026-12-07; dziś 2026-12-05 i 2026-12-06: „był piątek 4 grudnia 2026 r.” i na końcu „Według art. 115 Kodeksu cywilnego ostatni dzień to poniedziałek 7 grudnia 2026 r.” Bez pouczenia: ('2026-06-01','2026-10-01',false), dziś 2026-10-17: „To sobota. Ostatnim dniem roboczym przed tą datą był piątek 16 października 2026 r.” i brak „art. 115”."
+    },
+    {
+      "id": "C-3",
+      "werdykt": "potwierdzone",
+      "uzasadnienie": "Przy wniosku o sprostowanie zdanie „liczy się dzień, w którym pismo do niego dotrze, a nie dzień nadania” jest zbyt pewne: art. 97 § 2¹ Kp o tym milczy, a wyrok cytowany przez stronę przyjął termin za zachowany, podając dzień nadania. Przy sprzeciwie od kary brzmienie ma oparcie w VII Pa 90/16 i IX P 762/20, więc zostaje. Audytor nie wskazał, że w świadectwie rodzaj linijki idzie także przez `terminyPracownika` (glownyPraktycznie); zmiana samego wiersza 205 nie wystarczy.",
+      "dowod": "IX P 666/18: w SAOS (id 405909) textContent pusty, więc nie jest podstawą nowego cytatu; pełny tekst przeczytany w Portalu Orzeczeń: „wniosek o jego sprostowania nadał w dniu 13 listopada 2018 r., a więc 8 dnia, nie przekroczył jednak siedmiodniowego terminu”. W stanie faktycznym sąd pisze „złożył do pracodawcy”, a zagadnienia nadanie czy doręczenie nie rozważa, dlatego nie pisać, że sąd je rozstrzygnął. SAOS 228379 (VII Pa 90/16): „wpłynął do pozwanego w dniu 21 maja 2015 roku. Dopiero w tym dniu pracodawca miał faktyczną możliwość zapoznania się”; 457870 (IX P 762/20): „Dopiero z tą datą pracodawca miał możliwość zapoznania się”. Podgląd odwolanie-do-sadu-pracy, sprostowanie-wniosek 2026-11-28, dziś 2026-12-12: kategoryczne zdanie widoczne. Obecny cytat IX P 666/18 na stronie (samo zastosowanie art. 115) jest zgodny z tekstem i może zostać.",
+      "poprawka": "terminy.ts: `RodzajLinijki` i `Dotarcie` + 'sprostowanie'; warunek `if (rodzaj === 'pracodawca' || rodzaj === 'sprostowanie' || …)`; w DOTARCIE: sprostowanie: { gdy: 'Jeśli zakład nie przyjmuje pism tego dnia', co: 'wniosek do pracodawcy', bo: 'Kodeks pracy nie mówi, czy wystarczy nadanie na poczcie, więc przyjmij, że liczy się dzień, w którym wniosek do niego dotrze' }. termin-odwolania.ts: `linijkaDniaWolnego(t, doSadu ? 'sad' : sprawa === 'sprostowanie-wniosek' ? 'sprostowanie' : 'pracodawca', dzis)`. swiadectwo-pracy.ts: import typu RodzajLinijki; wiersz 205 'sprostowanie'; tablica `terminyPracownika` z `rodzaj: RodzajLinijki` i `rodzaj: 'sprostowanie'` przy wniosku. `zdanieArt115`/`dopiskArt115` nadal z 'pracodawca'. Bez nowej sygnatury.",
+      "testy": "termin-odwolania.test.ts (obecny przypadek 2026-10-18, dziś 2026-10-20 trzeba zmienić): „To dzień wolny od pracy (Wszystkich Świętych). Jeśli zakład nie przyjmuje pism tego dnia, bezpieczniej złóż wniosek do pracodawcy najpóźniej w ostatnim dniu roboczym przed tą datą, czyli w piątek 30 października 2026 r.: Kodeks pracy nie mówi, czy wystarczy nadanie na poczcie, więc przyjmij, że liczy się dzień, w którym wniosek do niego dotrze.” Nowy: opisOdwolania('2026-12-06','kara-sprzeciw','2026-12-07').praktycznie nadal zawiera „art. 61 § 1”. Do poprawy także E2E: narzedzie-odwolanie.spec.ts (test „sprostowanie do pracodawcy w sobotę 2 stycznia 2027 r.”) i narzedzie-swiadectwo.spec.ts („Złóż pismo do pracodawcy” → „Złóż wniosek do pracodawcy”; „bezpieczniej złóż pismo” → „bezpieczniej złóż wniosek”). Na kopii pozostałe testy ośmiu narzędzi przechodzą."
+    },
+    {
+      "id": "C-4",
+      "werdykt": "potwierdzone",
+      "uzasadnienie": "W oknie między datą „zdąż do” a dniem z art. 115 KC wiersz nie mówi, że pierwsza data minęła, a przedawnienie.ts w tym samym stanie to mówi. Przypadek jest bieżący: ustanie 24.12.2023 r. daje okno 25–28.12.2026 r. Tak samo status główny dopisuje „mógł się już przedawnić” dopiero po dniu z art. 115 KC.",
+      "dowod": "Podgląd, ustanie 2023-12-13: dziś 2026-12-14 → „pozew zdąż do 13 grudnia 2026 r.” bez stanu i bez linijki; dziś 2026-12-15 → „: termin minął”. opisPrzedawnienia dla tego samego terminu ma fazę „Pierwsza data minęła, więc roszczenie jest prawdopodobnie przedawnione…”.",
+      "poprawka": "swiadectwo-pracy.ts: `const STAN_WYDANIA = { 'w-terminie': '', 'tylko-art-115': ': pierwsza data minęła, więc roszczenie jest prawdopodobnie przedawnione', 'po-terminie': ': termin minął' };` i w wierszu „wydanie-sad”: wartosc: `pozew ${zdaz(t.przedawnienie)}${STAN_WYDANIA[fazaTerminu(t.przedawnienie, dzis).faza]}`. W statusie głównym warunek `dzis > t.przedawnienie.wedlugArt115` zmienić na `dzis > t.przedawnienie.zdazDo` („mógł się już przedawnić” jest prawdziwe także w oknie).",
+      "testy": "swiadectwo-pracy.test.ts, wartosc wiersza wydanie-sad. Ustanie 2023-12-13: dziś 2026-12-13 → „pozew zdąż do 13 grudnia 2026 r.”; 2026-12-14 → „pozew zdąż do 13 grudnia 2026 r.: pierwsza data minęła, więc roszczenie jest prawdopodobnie przedawnione”; 2026-12-15 → „pozew zdąż do 13 grudnia 2026 r.: termin minął”. Ustanie 2023-12-24: dziś 2026-12-24 bez dopisku, 2026-12-25 i 2026-12-28 z dopiskiem, 2026-12-29 „: termin minął”. Bez dat świadectwa status 2026-12-14: „Pracodawca miał wydać świadectwo 1097 dni temu; pozew o wydanie mógł się już przedawnić (art. 291 § 1)”."
+    },
+    {
+      "id": "C-5",
+      "werdykt": "potwierdzone",
+      "uzasadnienie": "Po obu datach strona pokazuje „zdąż do 13 grudnia 2026 r.” i jedyny, zielony status „Kara nałożona w terminie”, który dotyczy kary, a nie sprzeciwu. Odwołanie, świadectwo, wypowiedzenie zmieniające i badania podają stan terminu.",
+      "dowod": "Podgląd, naruszenie 2026-12-01, wiadomość 2026-12-02, ukaranie 2026-12-06: dziś 2026-12-14, 2026-12-15 i 2026-12-20 → ten sam tekst, bez informacji o upływie. Brak przywrócenia: art. 265 § 1 Kp obejmuje art. 97 § 2¹ i 264, a SAOS 432358 (IX P 280/20): Kodeks pracy „nie przewiduje przywrócenia pracownikowi przez sąd pracy terminu do czynności związanych z zakwestionowaniem kary porządkowej”; to samo zdanie jest już w termin-odwolania.ts.",
+      "poprawka": "kara-porzadkowa.ts: import fazaTerminu i typu TerminPracownika; pole `sprzeciwStan` w opisKary (dzis undefined → ''): w terminie ''; w oknie `Sprzeciw: pierwsza data minęła; ostatni dzień według art. 115 KC: ${dziś | data}`; po obu „Termin na sprzeciw minął: Kodeks pracy nie przewiduje przywrócenia tego terminu”. kara-porzadkowa.astro: w `<div aria-live=\"polite\" aria-atomic=\"true\">`, po `dl` z art. 115: `<p class=\"status-terminu\" data-w=\"sprzeciw-stan\" data-status={o.sprzeciwArt115 ? 'pilne' : 'po-terminie'} hidden={!o.sprzeciwStan}>{o.sprzeciwStan}</p>` (pole pomocnicze `sprzeciwArt115` = faza 'tylko-art-115'); skrypt ustawia textContent przez typografia(), data-status i hidden, a w gałęzi błędu hidden = true. Opis „do pierwszej daty” zostaje.",
+      "testy": "kara-porzadkowa.test.ts, sprzeciwStan. Ukaranie 2026-12-06: dziś 2026-12-13 ''; 2026-12-14 „Sprzeciw: pierwsza data minęła; ostatni dzień według art. 115 KC: dziś”; 2026-12-15 i 2026-12-20 „Termin na sprzeciw minął: Kodeks pracy nie przewiduje przywrócenia tego terminu”. Ukaranie 2026-12-17 (naruszenie i wiadomość 2026-12-16): 2026-12-24 ''; 2026-12-25 „…: 28 grudnia 2026 r.”; 2026-12-28 „…: dziś”; 2026-12-29 minął. Bez argumentu dzis: ''. E2E z zegarem 2026-12-20: [data-w=\"sprzeciw-stan\"] widoczne; po wyczyszczeniu daty ukryte."
+    },
+    {
+      "id": "C-6",
+      "werdykt": "czesciowo",
+      "uzasadnienie": "Powód „nie mogliśmy sprawdzić” jest nieaktualny, ale proponowane zdanie („nie znaleźliśmy takiego, które dotyczyłoby wprost terminu z art. 264”) byłoby nieprawdziwe. W SAOS jest wyrok SN z 7.08.2002 r., I PKN 480/01 (id 81533), właśnie o terminie z art. 264 § 1 Kp kończącym się w sobotę: pozew nadany w poniedziałek uznano za spóźniony. Zapadł przed zmianą art. 115 KC od 1.01.2017 r. i nie wspomina o art. 115, więc nie przeczy konwencji. Prawdziwe jest węższe zdanie: brak rozstrzygnięcia, czy art. 115 przesuwa te terminy.",
+      "dowod": "I PKN 480/01, SAOS 81533, pełny tekst: „Termin ten upływał w sobotę 4 marca 2000 r., powódka jednak wniosła pozew do Sądu Pracy listem poleconym nadanym na poczcie w poniedziałek 6 marca 2000 r., a więc z przekroczeniem siedmiodniowego terminu” (ustalenie sądu rejonowego) i w rozważaniach SN: „Powódka przekroczyła siedmiodniowy termin nieznacznie (o dwa dni - łącznie z niedzielą)”; słów „art. 115” w tekście nie ma. Przeszukano wzorcem 270 orzeczeń SN z SAOS o art. 264/265 Kp i 233 o art. 115 KC, sprzeciwie od kary i sprostowaniu świadectwa: rozstrzygnięcia o art. 115 przy tych terminach nie znaleziono (art. 115 stosowano do terminów procesowych, np. I PKN 471/97, id 78057). Wyszukiwanie nie dowodzi braku. III CZP 8/03 (id 81978) przeczytana w SAOS: „Sobota nie jest dniem uznanym ustawowo za wolny od pracy w rozumieniu art. 115 k.c.”",
+      "poprawka": "odwolanie-do-sadu-pracy.astro, „Jak liczymy”: zamiast „; orzeczeń Sądu Najwyższego w tej sprawie nie mogliśmy sprawdzić, więc zalecamy pierwszą datę.” → „. W orzeczeniach Sądu Najwyższego z bazy SAOS, które przejrzeliśmy, nie znaleźliśmy rozstrzygnięcia, czy art. 115 przesuwa te terminy, więc zalecamy pierwszą datę.” Bez nowej sygnatury na stronie. terminy.ts: w komentarzu przy SOBOTA_ART_115_OD „w przytoczeniach” → „SAOS 81978, pełny tekst”; w komentarzu ZDANIE_ART_115 zdanie o przerwie technicznej zastąpić: „W SAOS (24.12.2026) nie znaleźliśmy orzeczenia SN rozstrzygającego, czy art. 115 KC przesuwa termin z art. 264 Kp; I PKN 480/01 (id 81533) uznaje za spóźniony pozew po sobocie 4.03.2000 r., ale sprzed zmiany z 1.01.2017 r. i bez rozważań o art. 115, więc strony się na nie nie powołują”. III CZP 21/23 nadal tylko z przytoczenia w IV P 553/24.",
+      "testy": "narzedzie-odwolanie.spec.ts: `main` nie zawiera /nie\\smogliśmy\\ssprawdzić/ i zawiera /nie\\sznaleźliśmy\\srozstrzygnięcia,\\sczy\\sart\\.\\s115\\sprzesuwa\\ste\\sterminy/."
+    },
+    {
+      "id": "C-7",
+      "werdykt": "potwierdzone",
+      "uzasadnienie": "To luka w testach, nie błąd: wszystkie sześć par audytora jest poprawnych. Własny kalendarz (Wielkanoc algorytmem Meeusa) zgadza się z terminy.ts dzień po dniu.",
+      "dowod": "Własny rachunek w Pythonie, 2025-01-01–2030-12-31: 2191 dni × 3 wielkości, 0 różnic. Święta (data → art. 115 KC / ostatni dzień roboczy przed). 2027: Nowy Rok pt 1.01 → 4.01 / 31.12.2026; 6.01 śr → 7.01 / 5.01; Wielkanoc 28.03 i 29.03 → 30.03 / 26.03; 1–3.05 → 4.05 / 30.04; Boże Ciało czw 27.05 → 28.05 / 26.05; 1.11 pon → 2.11 / 29.10; 11.11 czw → 12.11 / 10.11; 24–26.12 (pt–nd) → 27.12 / 23.12. 2028: 1.01 sob i 2.01 → 3.01 / 31.12.2027; 6.01 czw → 7.01 / 5.01; Wielkanoc 16.04 i 17.04 → 18.04 / 14.04; 1.05 pon → 2.05 / 28.04; 3.05 śr → 4.05 / 2.05; Boże Ciało czw 15.06 → 16.06 / 14.06; 1.11 śr → 2.11 / 31.10; 11.11 sob → 13.11 / 10.11; 24–26.12 (nd–wt) → 27.12 / 22.12; Nowy Rok 2029 pon → 2.01.2029 / 29.12.2028.",
+      "poprawka": "Tylko src/lib/narzedzia/terminy.test.ts: dopisać wiersze do tabel „terminPracownika (art. 115 KC)” i „ostatni dzień roboczy”; bez zmian w kodzie.",
+      "testy": "data → art. 115 / ostatni roboczy (dzień): 2027-11-01 → 2027-11-02 / 2027-10-29 (w piątek); 2027-11-11 → 2027-11-12 / 2027-11-10 (w środę); 2027-12-26 → 2027-12-27 / 2027-12-23 (w czwartek); 2028-01-02 → 2028-01-03 / 2027-12-31 (w piątek); 2028-04-17 → 2028-04-18 / 2028-04-14 (w piątek); 2028-05-01 → 2028-05-02 / 2028-04-28 (w piątek); 2028-05-03 → 2028-05-04 / 2028-05-02 (we wtorek); 2028-06-15 → 2028-06-16 / 2028-06-14 (w środę); 2028-11-11 → 2028-11-13 / 2028-11-10 (w piątek); 2028-12-26 → 2028-12-27 / 2028-12-22 (w piątek); 2029-01-01 → 2029-01-02 / 2028-12-29 (w piątek). Te testy przechodzą też bez poprawek (uzupełnienie pokrycia)."
+    }
+  ],
+  "nowe": [
+    {
+      "id": "C-wer-1",
+      "slug": "wypowiedzenie-zmieniajace",
+      "wymiar": "tresc-ux",
+      "waga": "niska",
+      "plik": "src/lib/narzedzia/wypowiedzenie-zmieniajace.ts",
+      "linia": 179,
+      "zdanie": "„Tego dnia nie przesuwamy z soboty ani dnia wolnego: następnego dnia obowiązują już nowe warunki. Staż osiąga próg w trakcie wypowiedzenia, więc okres się wydłuża…”",
+      "problem": "Bez pouczenia i z progiem stażu odmowę liczymy od krótszego okresu, a nowe warunki zaczynają się po dłuższym, więc „następnego dnia obowiązują już nowe warunki” przeczy wierszowi „nowe warunki od”.",
+      "dowod": "opisZmieniajacego(wypowiedzenieZmieniajace('2026-05-13','2026-11-12',false),'2026-11-12'): odmowa 28 listopada 2026 r., koniec okresu 31 grudnia 2026 r., nowe warunki od 1 stycznia 2027 r., a uwaga mówi „następnego dnia”.",
+      "poprawka": "W uwadze: `Tego dnia nie przesuwamy z soboty ani dnia wolnego${r.prog ? '.' : ': następnego dnia obowiązują już nowe warunki.'}` (dalej bez zmian). Test: dla tego przypadku uwaga nie zawiera „następnego dnia obowiązują” i zawiera „ani dnia wolnego. Staż osiąga próg”; dla ('2026-10-01','2026-12-16',false) zdanie o następnym dniu zostaje. Sprawdzone na kopii."
+    },
+    {
+      "id": "C-wer-2",
+      "slug": "wypowiedzenie-zmieniajace",
+      "wymiar": "spojnosc",
+      "waga": "niska",
+      "plik": "src/lib/narzedzia/wypowiedzenie.ts",
+      "linia": 17,
+      "zdanie": "Komentarz: „II PK 12/11 (id 95376) dotyczy jednego odszkodowania przy kilku wypowiedzeniach i tej tezy nie zawiera, więc go nie cytujemy” (tak samo umowa-zastepstwo.ts:31 i DECYZJE.md, 2026-11-15, runda 10).",
+      "problem": "Komentarz jest nieprawdziwy: uzasadnienie II PK 12/11 zawiera tezę o stażu wprost. Strona wypowiedzenie-zmieniajace („tak samo II PK 12/11”) cytuje go poprawnie, więc cytatu nie należy usuwać na podstawie komentarza ani DECYZJE.md.",
+      "dowod": "SAOS 95376, wyrok SN z 6.07.2011 r., II PK 12/11, rozważania SN: „Zasadny jest zarzut naruszenia art. 36 § 1 pkt 2 i 3 k.p., gdyż okres zatrudnienia, od którego zależy okres wypowiedzenia, liczy się do jego upływu, czyli do końca zatrudnienia po wypowiedzeniu, a nie do dnia wypowiedzenia” z odesłaniem do I PKN 34/99. Teza nagłówkowa dotyczy odszkodowania, stąd zapewne pomyłka.",
+      "poprawka": "Bez zmian na stronach. Poprawić komentarze w wypowiedzenie.ts i umowa-zastepstwo.ts: „II PK 12/11 (SAOS 95376) w uzasadnieniu powtarza tę tezę z odesłaniem do I PKN 34/99 (teza nagłówkowa dotyczy odszkodowania)” i dopisać sprostowanie z datą w DECYZJE.md. Testu nie trzeba (komentarze)."
+    }
+  ]
+}

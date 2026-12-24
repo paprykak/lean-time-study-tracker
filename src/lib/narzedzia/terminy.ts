@@ -127,7 +127,7 @@ export const ETYKIETA_ART_115 = 'Ostatni dzień według art. 115 KC';
 /**
  * Pierwszy dzień, od którego sobota przesuwa koniec terminu: słowa „lub na sobotę” dodała do art. 115 KC ustawa
  * z 16.12.2016 r. (Dz.U. 2016 poz. 2255, art. 1 pkt 3), w mocy od 1.01.2017 r., dla terminów, które wtedy nie upłynęły
- * (art. 21). Wcześniej sobota nie była dniem ustawowo wolnym od pracy (uchwała 7 sędziów SN III CZP 8/03 w przytoczeniach).
+ * (art. 21). Wcześniej sobota nie była dniem ustawowo wolnym od pracy (uchwała 7 sędziów SN III CZP 8/03, SAOS 81978, pełny tekst).
  */
 export const SOBOTA_ART_115_OD = '2017-01-01';
 /** Jednorazowe dni ustawowo wolne spoza stałej listy świąt (ustawa z 2018 r. o ustanowieniu 12 listopada 2018 r. dniem wolnym). */
@@ -205,8 +205,10 @@ export function zdanieArt115(t: TerminPracownika, rodzaj: RodzajTerminu): string
 }
 
 /**
- * Jak pewne jest przesunięcie w danym rodzaju terminu (raporty/terminy/PRZEPISY.md). API SAOS było w przerwie technicznej
- * (2026-11-15), a sn.pl blokuje automaty, więc strony nie powołują się na orzeczenia Sądu Najwyższego; sygnatury to
+ * Jak pewne jest przesunięcie w danym rodzaju terminu (raporty/terminy/PRZEPISY.md). W SAOS (24.12.2026)
+ * nie znaleźliśmy orzeczenia SN rozstrzygającego, czy art. 115 KC przesuwa termin z art. 264 Kp; I PKN 480/01 (id 81533)
+ * uznaje za spóźniony pozew po sobocie 4.03.2000 r., ale sprzed zmiany z 1.01.2017 r. i bez rozważań o art. 115, więc
+ * strony się na nie nie powołują. Sygnatury na stronach to
  * wyroki sądów pracy z Portalu Orzeczeń MS, sprawdzone w pełnym tekście uzasadnienia: SR w Jeleniej Górze, IV P 24/19
  * (pozew z art. 264 Kp, koniec w sobotę i niedzielę), SR Szczecin-Centrum, IX P 280/20 (sprzeciw od kary, Poniedziałek
  * Wielkanocny), SO w Łodzi, VII Pa 90/16 (do sprzeciwu nie stosuje się art. 165 § 2 KPC), SR dla Wrocławia-Śródmieścia,
@@ -242,11 +244,13 @@ export const ZDANIE_ART_115: Record<RodzajTerminu, string> = {
  * Z `dzis` po dniu „Zdąż do” linijki nie ma: rada o tym dniu jest już nieaktualna, a stan terminu podaje status. Gdy pismo
  * ma dotrzeć, a ostatni dzień roboczy już minął (dziś dzień wolny przed „Zdąż do” albo sam ten dzień), linijka mówi, kiedy
  * ten dzień był, i radzi złożyć pismo jak najszybciej.
+ * Gdy wywołujący przekaże `rozne: false` (odmowa bez pouczenia: koniec okresu wypowiedzenia, którego nie przesuwamy), linijka
+ * nie podaje dnia z art. 115 KC. `sprostowanie` to wniosek z art. 97 § 2¹ Kp: przepis nie mówi, czy wystarczy nadanie.
  * Ten sam tekst w HTML ze strony i w skrypcie przeglądarki (skrypt przepuszcza go jeszcze przez typografia()).
  */
-export type RodzajLinijki = RodzajTerminu | 'odmowa' | 'odwolanie-zus' | 'zastrzezenia-zus' | 'orzeczenie-lekarskie';
+export type RodzajLinijki = RodzajTerminu | 'sprostowanie' | 'odmowa' | 'odwolanie-zus' | 'zastrzezenia-zus' | 'orzeczenie-lekarskie';
 
-type Dotarcie = 'pracodawca' | 'odmowa' | 'zastrzezenia-zus' | 'orzeczenie-lekarskie';
+type Dotarcie = 'pracodawca' | 'sprostowanie' | 'odmowa' | 'zastrzezenia-zus' | 'orzeczenie-lekarskie';
 /**
  * Pisma, które muszą dotrzeć do adresata: warunek („gdy adresat tego dnia nie przyjmuje pism”; weryfikacja prawna P-2 i P-6:
  * art. 61 § 1 KC wymaga tylko dojścia, a dnia roboczego nie wymaga żaden przepis), co złożyć i dlaczego nie wystarcza nadanie.
@@ -257,6 +261,11 @@ const DOTARCIE: Record<Dotarcie, { gdy: string; co: string; bo: string }> = {
     gdy: 'Jeśli zakład nie przyjmuje pism tego dnia',
     co: 'pismo do pracodawcy',
     bo: 'liczy się dzień, w którym pismo do niego dotrze, a nie dzień nadania (art. 61 § 1 Kodeksu cywilnego)',
+  },
+  sprostowanie: {
+    gdy: 'Jeśli zakład nie przyjmuje pism tego dnia',
+    co: 'wniosek do pracodawcy',
+    bo: 'Kodeks pracy nie mówi, czy wystarczy nadanie na poczcie, więc przyjmij, że liczy się dzień, w którym wniosek do niego dotrze',
   },
   odmowa: {
     gdy: 'Jeśli zakład nie przyjmuje pism tego dnia',
@@ -277,20 +286,20 @@ const DOTARCIE: Record<Dotarcie, { gdy: string; co: string; bo: string }> = {
 
 const DZIEN_TYGODNIA = ['niedziela', 'poniedziałek', 'wtorek', 'środa', 'czwartek', 'piątek', 'sobota'];
 
-export function linijkaDniaWolnego(t: Pick<TerminPracownika, 'zdazDo'>, rodzaj: RodzajLinijki, dzis?: string): string {
+export function linijkaDniaWolnego(t: Pick<TerminPracownika, 'zdazDo'> & Partial<Pick<TerminPracownika, 'rozne'>>, rodzaj: RodzajLinijki, dzis?: string): string {
   if (!poprawnaData(t.zdazDo)) throw new RangeError(`Błędna data „Zdąż do”: ${t.zdazDo}`);
   const powod = dzienWolny(t.zdazDo);
   if (!powod || (dzis !== undefined && dzis > t.zdazDo)) return '';
   const art115 = terminPracownika(t.zdazDo);
   const dzien = `To ${powod === 'sobota' || powod === 'niedziela' ? powod : JEDNORAZOWE_WOLNE[t.zdazDo] ? 'dzień wolny od pracy' : `dzień wolny od pracy (${powod})`}.`;
-  if (rodzaj === 'pracodawca' || rodzaj === 'odmowa' || rodzaj === 'zastrzezenia-zus' || rodzaj === 'orzeczenie-lekarskie') {
+  if (rodzaj === 'pracodawca' || rodzaj === 'sprostowanie' || rodzaj === 'odmowa' || rodzaj === 'zastrzezenia-zus' || rodzaj === 'orzeczenie-lekarskie') {
     const d = DOTARCIE[rodzaj];
     const roboczy = ostatniDzienRoboczyPrzed(t.zdazDo);
     // Dzień roboczy już minął (dziś to dzień wolny przed „Zdąż do” albo ten dzień): ta sama zasada, bez rady na przeszłość.
     if (dzis !== undefined && dzis > roboczy) {
       const nazwa = DZIEN_TYGODNIA[new Date(`${roboczy}T00:00:00Z`).getUTCDay()];
       // Audyt A-1: rada „zdąż do pierwszej daty” jest już nie do spełnienia, więc wprost dzień z art. 115 KC, gdy jest późniejszy.
-      const dalej = art115.rozne ? ` Według art. 115 Kodeksu cywilnego ostatni dzień to ${DZIEN_TYGODNIA[new Date(`${art115.wedlugArt115}T00:00:00Z`).getUTCDay()]} ${dataPoPolsku(art115.wedlugArt115)}` : '';
+      const dalej = art115.rozne && t.rozne !== false ? ` Według art. 115 Kodeksu cywilnego ostatni dzień to ${DZIEN_TYGODNIA[new Date(`${art115.wedlugArt115}T00:00:00Z`).getUTCDay()]} ${dataPoPolsku(art115.wedlugArt115)}` : '';
       return `${dzien} Ostatnim dniem roboczym przed tą datą był${nazwa === 'środa' ? 'a' : ''} ${nazwa} ${dataPoPolsku(roboczy)} Złóż ${d.co} jak najszybciej, najlepiej osobiście: ${d.bo}.${dalej}`;
     }
     return `${dzien} ${d.gdy}, bezpieczniej złóż ${d.co} najpóźniej w ostatnim dniu roboczym przed tą datą, czyli ${wDniu(roboczy)}: ${d.bo}.`;

@@ -184,3 +184,21 @@ describe('terminy3: terminy świadectwa w dzień wolny', () => {
     expect(opisSwiadectwa(dane({ ustanie: '2023-12-13' }), '2026-12-14').pozycje.find((p) => p.klucz === 'wydanie-sad')!.praktycznie).toBe('');
   });
 });
+
+describe('jakość 6: pozew o wydanie między „zdąż do” a dniem z art. 115 KC (C-4)', () => {
+  const okno = ': pierwsza data minęła, więc roszczenie jest prawdopodobnie przedawnione';
+  it.each([
+    ['2023-12-13', '2026-12-13', 'pozew zdąż do 13 grudnia 2026 r.'],
+    ['2023-12-13', '2026-12-14', `pozew zdąż do 13 grudnia 2026 r.${okno}`],
+    ['2023-12-13', '2026-12-15', 'pozew zdąż do 13 grudnia 2026 r.: termin minął'],
+    ['2023-12-24', '2026-12-24', 'pozew zdąż do 24 grudnia 2026 r.'],
+    ['2023-12-24', '2026-12-25', `pozew zdąż do 24 grudnia 2026 r.${okno}`],
+    ['2023-12-24', '2026-12-28', `pozew zdąż do 24 grudnia 2026 r.${okno}`],
+    ['2023-12-24', '2026-12-29', 'pozew zdąż do 24 grudnia 2026 r.: termin minął'],
+  ])('ustanie %s, dziś %s', (ustanie, dzis, tekst) => {
+    expect(sp(opisSwiadectwa(dane({ ustanie }), dzis).pozycje.find((p) => p.klucz === 'wydanie-sad')!.wartosc)).toBe(tekst);
+  });
+  it('status główny mówi o możliwym przedawnieniu już po pierwszej dacie', () => {
+    expect(opisSwiadectwa(dane({ ustanie: '2023-12-13' }), '2026-12-14').status).toContain('mógł się już przedawnić');
+  });
+});

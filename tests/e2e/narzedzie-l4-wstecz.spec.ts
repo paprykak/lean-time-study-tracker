@@ -35,14 +35,19 @@ test('4 dni wstecz: dzień bez zwolnienia; psychiatra: wyjątek z § 7 ust. 4', 
   await expect(page.locator('[data-w="opis"]')).toContainText(/§\s7\sust\.\s4/);
 });
 
-test('L4 od poniedziałku po piątkowej wizycie: z warunkiem; termin i uprzedzenie; 5. dzień za późno', async ({ page }) => {
+test('L4 od poniedziałku po piątkowej wizycie: tak, gdy zacznie się wcześniej; termin i uprzedzenie; 5. dzień', async ({ page }) => {
   await page.getByLabel('Nie pracujesz od').fill('2026-11-16');
-  await expect(page.locator('[data-w="werdykt"]')).toHaveText('Tylko w dwóch sytuacjach');
+  await expect(page.locator('[data-w="werdykt"]')).toHaveText('Tak, jeśli L4 zacznie się wcześniej');
+  await expect(page.locator('[data-w="opis"]')).toContainText(/może\sobjąć\stakże\sten\sdzień.*§\s7\sust\.\s2/);
   await expect(page.locator('[data-w="zawiadom-etykieta"]')).toHaveText('Zawiadom pracodawcę');
   await expect(page.locator('[data-w="zawiadom"]')).toHaveText(/^niezwłocznie,\snajpóźniej\s17\slistopada\s2026\sr\.\s\(wtorek\);\sgdy\sprzyczynę\sznasz\sz\sgóry,\suprzedź\sprzed\s16\slistopada\s2026\sr\.\s\(§\s2\sust\.\s1\)$/);
   await page.getByLabel('Nie pracujesz od').fill('2026-11-18');
-  await expect(page.locator('[data-w="werdykt"]')).toHaveText('Nie, to za daleko od wizyty');
+  await expect(page.locator('[data-w="werdykt"]')).toHaveText('Tak, jeśli L4 zacznie się wcześniej');
   await expect(page.locator('[data-w="opis"]')).toHaveText(/najwcześniej\s14\slistopada\s2026\sr\.\s\(4\sdni\sprzed\spoczątkiem\)\.$/);
+});
+
+test('teleporada: przepisy nie rozstrzygają, czy to bezpośrednie badanie', async ({ page }) => {
+  await expect(page.locator('main')).toContainText(/badaniu\sna\sodległość\s\(art\.\s42\sust\.\s1\)/);
 });
 
 test('nieobecność od dziś: zawiadom do soboty, uwaga o dniu wolnym', async ({ page }) => {

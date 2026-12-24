@@ -18,10 +18,13 @@ export const WYPADKOWA_DOMYSLNA = 1.67;
 /** Roczny limit podstawy składek emerytalnej i rentowych w 2026 r.: 30 × 9420 zł (art. 19 ust. 1, art. 24 ustawy budżetowej). */
 export const LIMIT_ROCZNY_2026 = 30 * 9420;
 
+/** Dzień, w którym w API Sejmu nie było jeszcze ustawy budżetowej na 2027 r. (strona podaje tę datę). */
+export const BUDZET_SPRAWDZONO = '2026-12-24';
+
 /** Parametry roku: stopy funduszy (z ustawy budżetowej), z którego roku pochodzą, i roczny limit podstawy. */
 export const ROKI_KOSZTU = {
   2026: { stopy: STOPY_PRACODAWCY_2026, stopyZRoku: 2026, limitRoczny: LIMIT_ROCZNY_2026, limitZrodlo: 'art. 24 ustawy budżetowej na 2026 r.' },
-  // Ustawa budżetowa na 2027 r. jeszcze nieogłoszona (sprawdzone 2026-11-13): stopy jak w 2026 r., opisane na stronie.
+  // Ustawa budżetowa na 2027 r. jeszcze nieogłoszona (BUDZET_SPRAWDZONO): stopy jak w 2026 r., opisane na stronie.
   2027: { stopy: STOPY_PRACODAWCY_2026, stopyZRoku: 2026, limitRoczny: 300_990, limitZrodlo: 'M.P. 2026 poz. 1098' },
 } as const;
 export type RokKosztu = keyof typeof ROKI_KOSZTU;

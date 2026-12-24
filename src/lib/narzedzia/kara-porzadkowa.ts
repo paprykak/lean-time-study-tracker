@@ -9,7 +9,7 @@
 // po przesunięciu, wynik mówi, że pracodawca może się powołać na art. 115 KC (`wOknieArt115`). Zatarcie (art. 113 § 1)
 // to koniec okresu, a nie termin do czynności, więc też bez przesunięcia.
 import { doGrosza } from './dodatek-nocny';
-import { BEZ_PRZESUNIECIA, ETYKIETA_ZDAZ_DO, dataPoPolsku, dodajDni, dodajLata, dodajMiesiace, linijkaDniaWolnego, terminPracownika, zdanieArt115 } from './terminy';
+import { BEZ_PRZESUNIECIA, ETYKIETA_ZDAZ_DO, dataPoPolsku, dodajDni, dodajLata, dodajMiesiace, fazaTerminu, linijkaDniaWolnego, terminPracownika, zdanieArt115 } from './terminy';
 
 export interface DaneKary {
   naruszenie: string;
@@ -43,7 +43,16 @@ export function karaPorzadkowa(d: DaneKary) {
  */
 export function opisKary(d: DaneKary, dzis?: string) {
   const r = karaPorzadkowa(d);
+  const f = dzis === undefined ? null : fazaTerminu(r.sprzeciw, dzis);
   return {
+    /** Stan terminu na sprzeciw po „Zdąż do” (status niżej dotyczy kary, a nie sprzeciwu); pusty w terminie. */
+    sprzeciwStan:
+      f?.faza === 'tylko-art-115'
+        ? `Sprzeciw: pierwsza data minęła; ostatni dzień według art. 115 KC: ${f.dni === 0 ? 'dziś' : dataPoPolsku(r.sprzeciw.wedlugArt115)}`
+        : f?.faza === 'po-terminie'
+          ? 'Termin na sprzeciw minął: Kodeks pracy nie przewiduje przywrócenia tego terminu'
+          : '',
+    sprzeciwKlasa: f?.faza === 'tylko-art-115' ? 'pilne' : 'po-terminie',
     etykieta: r.sprzeciw.rozne ? `Sprzeciw do pracodawcy: ${ETYKIETA_ZDAZ_DO.toLowerCase()}` : 'Sprzeciw do pracodawcy najpóźniej',
     sprzeciw: dataPoPolsku(r.sprzeciw.zdazDo),
     art115: r.sprzeciw.rozne ? dataPoPolsku(r.sprzeciw.wedlugArt115) : null,

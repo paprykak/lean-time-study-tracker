@@ -3,7 +3,6 @@
 // i nowe przepisy o upale (§ 30a, od 11 stycznia 2027 r.). Logika: src/lib/narzedzia/temperatura.ts (testy obok).
 import StronaNarzedzia from '../../components/narzedzia/StronaNarzedzia.astro';
 import { OD_30A } from '../../lib/narzedzia/temperatura';
-import { dzisWPolsce } from '../../lib/narzedzia/terminy';
 
 const faq = [
   {
@@ -12,7 +11,7 @@ const faq = [
   },
   {
     pytanie: 'Jaka jest maksymalna temperatura w pracy?',
-    odpowiedz: 'Od 11 stycznia 2027 r. w pomieszczeniach pracy najwyżej 35°C, a przy pracy na otwartej przestrzeni z dużym wysiłkiem fizycznym 32°C, chyba że nie pozwalają na to względy technologiczne. Gdy pogoda podniesie temperaturę ponad te progi, pracy nie wolno wykonywać (§ 30a ust. 1 i 2). Do tego dnia § 30 tych przepisów określa tylko temperaturę minimalną.',
+    odpowiedz: 'Od 11 stycznia 2027 r. w pomieszczeniach pracy najwyżej 35°C, a przy pracy na otwartej przestrzeni z dużym wysiłkiem fizycznym 32°C, chyba że nie pozwalają na to względy technologiczne. Gdy pogoda podniesie temperaturę ponad te progi, pracy nie wolno wykonywać (§ 30a ust. 1 i 2). Przed tym dniem § 30 tych przepisów określał tylko temperaturę minimalną.',
   },
   {
     pytanie: 'Od jakiej temperatury pracodawca musi dać wodę?',
@@ -37,7 +36,7 @@ const faq = [
   tytul="Temperatura w pracy: minimum, upał, zmiany 2027"
   opis="Jaka temperatura w pracy jest dozwolona: minimum 14 i 18°C, napoje od 28°C, zakaz pracy powyżej 35°C i 32°C od 11 stycznia 2027 r. Sprawdź swoją sytuację."
   h1="Temperatura w pracy: co musi zrobić pracodawca"
-  lead="Za zimno czy już za gorąco? Wpisz temperaturę i opisz pracę, a pokażemy, co mówią przepisy: minimum w pomieszczeniach, napoje i nowe zasady na upał z § 30a, które wchodzą w życie 11 stycznia 2027 r."
+  lead="Za zimno czy już za gorąco? Wpisz temperaturę i opisz pracę, a pokażemy, co mówią przepisy: minimum w pomieszczeniach, napoje i zasady na upał z § 30a, które obowiązują od 11 stycznia 2027 r."
   faq={faq}
 >
   <form class="kalkulator" data-temperatura novalidate aria-labelledby="kalkulator-tytul">
@@ -125,7 +124,7 @@ const faq = [
       w sole mineralne i witaminy (§ 4 ust. 2).
     </p>
 
-    <h2 id="od-2027">Co się zmienia 11 stycznia 2027 r.</h2>
+    <h2 id="od-2027">Przepisy o upale od 11 stycznia 2027 r.</h2>
     <p>
       Rozporządzenie z 9 lipca 2026 r. dodaje do przepisów ogólnych BHP § 30a z górną granicą temperatury:
       35°C w pomieszczeniach i 32°C przy dużym wysiłku na otwartej przestrzeni, chyba że nie pozwalają
@@ -136,7 +135,7 @@ const faq = [
     <p>
       Rozwiązania organizacyjne pracodawca ustala po konsultacji w komisji BHP, a gdy jej nie ma, z pracownikami
       albo ich przedstawicielami i po opinii lekarza medycyny pracy, a potem informuje o nich pracowników
-      (§ 30a ust. 5–7). Przepisy weszły do Dziennika Ustaw 10 lipca 2026 r. i {dzisWPolsce() >= OD_30A ? 'obowiązują' : 'zaczną obowiązywać'} od 11 stycznia 2027 r. Co jeszcze zmienia się na początku roku, zbiera <a href="/narzedzia/zmiany-w-prawie-pracy-2027">lista zmian w prawie pracy 2027</a>.
+      (§ 30a ust. 5–7). Przepisy weszły do Dziennika Ustaw 10 lipca 2026 r. i obowiązują od 11 stycznia 2027 r. Co jeszcze zmienia się na początku roku, zbiera <a href="/narzedzia/zmiany-w-prawie-pracy-2027">lista zmian w prawie pracy 2027</a>.
     </p>
 
     <h2 id="napoje">Napoje: kiedy i jakie</h2>

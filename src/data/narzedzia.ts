@@ -669,7 +669,7 @@ export const NARZEDZIA: Narzedzie[] = [
     nazwa: 'Świadczenie urlopowe',
     krotko: 'Ile najwyżej wynosi świadczenie urlopowe przy Twoim etacie, kiedy się należy i ile zostaje na rękę.',
     kategoria: 'wynagrodzenie',
-    przepisy: ['zfss', 'przecietneZfss2026', 'okolobudzetowa2026', 'podstawaSkladek', 'swiadczeniaZdrowotne', 'pit', 'ordynacja', 'kodeksPracy', 'pracaTymczasowa'],
+    przepisy: ['zfss', 'przecietneZfss2026', 'okolobudzetowa2026', 'okolobudzetowa2027', 'podstawaSkladek', 'swiadczeniaZdrowotne', 'pit', 'ordynacja', 'kodeksPracy', 'pracaTymczasowa'],
     sprawdzono: '2026-11-13',
   },
   {
@@ -933,7 +933,7 @@ export const NARZEDZIA: Narzedzie[] = [
     nazwa: 'Fundusz socjalny (ZFŚS)',
     krotko: 'Czy pracodawca musi mieć fundusz socjalny, ile wynosi odpis na etat, kto korzysta i od czego zależy dopłata.',
     kategoria: 'wynagrodzenie',
-    przepisy: ['zfss', 'zfssZmiana2026', 'zfssLiczbaZatrudnionych', 'przecietneZfss2026', 'okolobudzetowa2025', 'okolobudzetowa2026', 'zwiazkiZawodowe', 'pit', 'podstawaSkladek', 'swiadczeniaZdrowotne', 'pip'],
+    przepisy: ['zfss', 'zfssZmiana2026', 'zfssLiczbaZatrudnionych', 'przecietneZfss2026', 'okolobudzetowa2025', 'okolobudzetowa2026', 'okolobudzetowa2027', 'zwiazkiZawodowe', 'pit', 'podstawaSkladek', 'swiadczeniaZdrowotne', 'pip'],
     sprawdzono: '2026-11-15',
   },
   {
@@ -941,7 +941,7 @@ export const NARZEDZIA: Narzedzie[] = [
     nazwa: 'L4 wstecz i zawiadomienie pracodawcy',
     krotko: 'Ile dni wstecz lekarz może wystawić L4, od kiedy zacznie się zwolnienie i do kiedy zgłosić je pracodawcy.',
     kategoria: 'wynagrodzenie',
-    przepisy: ['zaswiadczeniaLekarskie', 'usprawiedliwianieNieobecnosci', 'zasilkowaZaswiadczenia', 'kodeksPracy'],
+    przepisy: ['zaswiadczeniaLekarskie', 'usprawiedliwianieNieobecnosci', 'zasilkowaZaswiadczenia', 'zawodyLekarza', 'kodeksPracy'],
     sprawdzono: '2026-11-15',
   },
   {

@@ -52,7 +52,7 @@ const faq = [
       <div class="mt-4 grid grid-cols-1 gap-4 sm:grid-cols-2">
         <div>
           <label for="u-rok" class="etykieta-pola">Rok podatkowy</label>
-          <select id="u-rok" name="rok" class="pole mt-1">
+          <select id="u-rok" name="rok" class="pole mt-1" data-rok-biezacy="poprzedni">
             {LATA_PIT.map((r) => <option value={r} selected={r === rok}>{r}</option>)}
           </select>
         </div>
@@ -174,7 +174,7 @@ const faq = [
 <script>
   import { opisUlgi, type Sytuacja } from '../../lib/narzedzia/ulga-na-dzieci';
   import { wpisanaLiczba } from '../../lib/narzedzia/format';
-  import { dzisWPolsce } from '../../lib/narzedzia/terminy';
+  import { ustawDzisiejszeWartosci } from '../../lib/narzedzia/dzis-w-formularzu';
   import { typografia } from '../../lib/typografia.mjs';
   import { liczPoPowrocie, pokazBlad } from '../../lib/narzedzia/formularz';
 
@@ -185,9 +185,7 @@ const faq = [
     const pisz = (k: string, tekst: string) => {
       w(k).textContent = typografia(tekst);
     };
-    const rokLista = el('rok') as unknown as HTMLSelectElement;
-    const poprzedni = String(Number(dzisWPolsce().slice(0, 4)) - 1);
-    if (rokLista.value === [...rokLista.options].find((o) => o.defaultSelected)?.value && [...rokLista.options].some((o) => o.value === poprzedni)) rokLista.value = poprzedni;
+    ustawDzisiejszeWartosci(form); // domyślnie rok poprzedni względem dzisiaj
     const kwota = (n: string) => {
       const t = el(n).value.trim();
       if (!t) return 0;

@@ -29,7 +29,7 @@ test('2027: próg FP i FS to płaca minimalna 4950 zł, limit 300 990 zł', asyn
   await expect(page.locator('[data-w="fp"]')).toHaveText('0,00 zł');
   await expect(page.locator('[data-w="koszt"]')).toHaveText('5783,47 zł');
   await expect(page.locator('[data-w="uwaga"]')).toContainText(/300\s990\szł/);
-  await expect(page.locator('[data-w="uwaga"]')).toContainText(/nie\sogłoszono/);
+  await expect(page.locator('[data-w="uwaga"]')).toContainText(/24\sgrudnia\s2026\sr\.\sustawy\sbudżetowej\sna\s2027\sr\.\snie\sbyło\sjeszcze\sw\sDzienniku\sUstaw/);
 });
 
 test('strona zbudowana w 2026 r. otwarta w styczniu 2027 r. liczy 2027 r.', async ({ page }) => {

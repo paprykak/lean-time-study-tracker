@@ -86,7 +86,7 @@ export const AKTY = {
   pit: {
     nazwa: 'Ustawa o podatku dochodowym od osób fizycznych',
     publikator: 'Dz.U. 2026 poz. 592',
-    uwaga: 'tekst jednolity; późniejsze zmiany, także te od 1 stycznia 2027 r. (Dz.U. 2026 poz. 1541, 1542, 1585, 1586), nie dotyczą skali, kosztów pracowniczych, zaliczek od wynagrodzeń ani zwolnienia diet; ulga na internet zniesiona od dochodów z 2027 r. (poz. 1541); art. 21 ust. 1 pkt 11, 11b, 16 i 148, art. 22 ust. 2, art. 27, 31b, 32',
+    uwaga: 'tekst jednolity; późniejsze zmiany, także te od 1 stycznia 2027 r. (Dz.U. 2026 poz. 1541, 1542, 1585, 1586), nie dotyczą skali, kosztów pracowniczych, zaliczek od wynagrodzeń ani zwolnienia diet; ulga na internet zniesiona od dochodów z 2027 r. (poz. 1541); art. 21 ust. 1 pkt 11, 11b, 16, 67, 67a, 78 i 148, art. 22 ust. 2, art. 27, 31b, 32',
     adres: eli(2026, 592),
     sprawdzono: '2026-12-24',
   },
@@ -303,15 +303,15 @@ export const AKTY = {
   podstawaSkladek: {
     nazwa: 'Rozporządzenie w sprawie szczegółowych zasad ustalania podstawy wymiaru składek na ubezpieczenia emerytalne i rentowe',
     publikator: 'Dz.U. 2025 poz. 316',
-    uwaga: 'tekst jednolity, bez późniejszych zmian; § 2 ust. 1 pkt 6: świadczenia i ekwiwalenty z przepisów BHP, pranie odzieży, bony na posiłki i napoje; § 2 ust. 1 pkt 15: diety i należności z podróży służbowej do limitów z przepisów o podróżach w sferze budżetowej',
+    uwaga: 'tekst jednolity, bez późniejszych zmian; § 2 ust. 1 pkt 6: świadczenia i ekwiwalenty z przepisów BHP, pranie odzieży, bony na posiłki i napoje; § 2 ust. 1 pkt 15: diety i należności z podróży służbowej do limitów z przepisów o podróżach w sferze budżetowej; § 2 ust. 1 pkt 19: świadczenia z ZFŚS; § 2 ust. 1 pkt 21: świadczenie urlopowe do wysokości odpisu podstawowego',
     adres: eli(2025, 316),
     sprawdzono: '2026-11-12',
   },
   waloryzacjaRehabilitacyjnego2026: {
     nazwa: 'Obwieszczenia Prezesa ZUS w sprawie wskaźnika waloryzacji podstawy wymiaru zasiłku chorobowego przyjętej do obliczenia świadczenia rehabilitacyjnego',
-    publikator: 'M.P. 2026 poz. 858',
-    uwaga: 'I kwartał 2027 r. bez waloryzacji (M.P. 2026 poz. 1159, wskaźnik 97,43%); IV kwartał 2026 r.: 100,4%; III kwartał: 109,0% (M.P. 2026 poz. 495); II kwartał: 105,1% (M.P. 2026 poz. 210); I kwartał bez waloryzacji (M.P. 2025 poz. 1205)',
-    adres: 'https://eli.gov.pl/eli/MP/2026/858/ogl',
+    publikator: 'M.P. 2026 poz. 1159',
+    uwaga: 'I kwartał 2027 r. bez waloryzacji (wskaźnik 97,43%); IV kwartał 2026 r.: 100,4% (M.P. 2026 poz. 858); III kwartał: 109,0% (M.P. 2026 poz. 495); II kwartał: 105,1% (M.P. 2026 poz. 210); I kwartał bez waloryzacji (M.P. 2025 poz. 1205)',
+    adres: 'https://eli.gov.pl/eli/MP/2026/1159/ogl',
     sprawdzono: '2026-12-24',
   },
   zasilekPogrzebowy2026: {
@@ -394,7 +394,7 @@ export const AKTY = {
   temperatura2026: {
     nazwa: 'Rozporządzenie z 9 lipca 2026 r. zmieniające rozporządzenie w sprawie ogólnych przepisów BHP (§ 30a: temperatura)',
     publikator: 'Dz.U. 2026 poz. 927',
-    uwaga: 'wchodzi w życie 11 stycznia 2027 r.',
+    uwaga: 'obowiązuje od 11 stycznia 2027 r.',
     adres: eli(2026, 927),
     sprawdzono: '2026-11-11',
   },
@@ -650,9 +650,9 @@ export const AKTY = {
   pit2025: {
     nazwa: 'Ustawa o podatku dochodowym od osób fizycznych (brzmienie na 2025 r.)',
     publikator: 'Dz.U. 2025 poz. 163',
-    uwaga: 'tekst jednolity ogłoszony 10 stycznia 2025 r.; art. 6, 21 ust. 1 pkt 148 i 152–154, ust. 39 i 43–48, art. 22 ust. 2, 26 ust. 1, 27 ust. 1 i 27f brzmią tak samo jak w t.j. Dz.U. 2026 poz. 592; zmiany po t.j. z 2026 r. (Dz.U. 2026 poz. 779, 846, 1079, 1098, 1123, 1287, 1347, 1354, 1371; 1347 od 1 grudnia 2026 r. i 1354 od 1 stycznia 2027 r. zmieniają tylko art. 14 ust. 2) tych przepisów nie dotyczą',
+    uwaga: 'tekst jednolity ogłoszony 10 stycznia 2025 r.; art. 6, 21 ust. 1 pkt 148 i 152–154, ust. 39 i 43–48, art. 22 ust. 2, 26 ust. 1, 27 ust. 1 i 27f brzmią tak samo jak w t.j. Dz.U. 2026 poz. 592; zmiany po t.j. z 2026 r. (Dz.U. 2026 poz. 779, 846, 1079, 1098, 1123, 1287, 1347, 1354, 1371, 1542, 1556, 1585, 1586, 1609, 1733; 1347 od 1 grudnia 2026 r. i 1354 od 1 stycznia 2027 r. zmieniają tylko art. 14 ust. 2) tych przepisów nie dotyczą, a Dz.U. 2026 poz. 1541 od dochodów z 2027 r. uchyla w art. 26 ust. 1 pkt 6a (ulga na internet) i zmienia pkt 9 lit. c (krwiodawstwo)',
     adres: eli(2025, 163),
-    sprawdzono: '2026-11-13',
+    sprawdzono: '2026-12-24',
   },
   polskiLad: {
     nazwa: 'Ustawa z 29 października 2021 r. o zmianie ustawy o podatku dochodowym od osób fizycznych oraz niektórych innych ustaw',
@@ -797,7 +797,7 @@ export const AKTY = {
   pip: {
     nazwa: 'Ustawa o Państwowej Inspekcji Pracy',
     publikator: 'Dz.U. 2024 poz. 1712',
-    uwaga: 'tekst jednolity; art. 10–11 (zadania, nakazy, nakaz wypłaty wynagrodzenia, wystąpienie albo polecenie), art. 23 ust. 2–3 (tajemnica tożsamości osoby przesłuchanej), art. 44 ust. 3 (tajemnica, że kontrola jest po skardze); po tekście jednolitym art. 10 ust. 1 zmieniły Dz.U. 2025 poz. 321 (pkt 15e) i 620 (pkt 3 i 15), a art. 10 ust. 1 pkt 11, art. 11 i art. 23 ust. 1 Dz.U. 2026 poz. 473 (wpis zmianaPip2026); Dz.U. 2025 poz. 368, 769 i 2026 poz. 160 tych przepisów nie zmieniają; art. 23 ust. 2–3 i art. 44 ust. 3 bez zmian',
+    uwaga: 'tekst jednolity; art. 10–11 (zadania, nakazy, nakaz wypłaty wynagrodzenia, wystąpienie albo polecenie), art. 23 ust. 2–3 (tajemnica tożsamości osoby przesłuchanej), art. 44 ust. 3 (tajemnica, że kontrola jest po skardze); po tekście jednolitym art. 10 ust. 1 zmieniły Dz.U. 2025 poz. 321 (pkt 15e) i 620 (pkt 3 i 15), a art. 10 ust. 1 pkt 11, art. 11 i art. 23 ust. 1 Dz.U. 2026 poz. 473; Dz.U. 2025 poz. 368, 769 i 2026 poz. 160 tych przepisów nie zmieniają; art. 23 ust. 2–3 i art. 44 ust. 3 bez zmian',
     adres: eli(2024, 1712),
     sprawdzono: '2026-11-15',
   },
@@ -938,7 +938,7 @@ export const AKTY = {
   zwiazkiZawodowe: {
     nazwa: 'Ustawa o związkach zawodowych',
     publikator: 'Dz.U. 2026 poz. 549',
-    uwaga: 'tekst jednolity; art. 27 ust. 1–2 (regulamin ZFŚS i przyznawanie świadczeń w uzgodnieniu z zakładową organizacją związkową), art. 30 ust. 6 (kilka związków bez wspólnego stanowiska w 30 dni: decyduje pracodawca); zmiana Dz.U. 2026 poz. 1340 zmienia art. 32 ust. 9¹ i dodaje art. 32¹, art. 27 i 30 bez zmian',
+    uwaga: 'tekst jednolity; art. 27 ust. 1–2 (regulamin ZFŚS i przyznawanie świadczeń w uzgodnieniu z zakładową organizacją związkową), art. 30 ust. 6–7 (związki z co najmniej 5% pracowników bez wspólnego stanowiska w 30 dni: decyduje pracodawca); zmiana Dz.U. 2026 poz. 1340 zmienia art. 32 ust. 9¹ i dodaje art. 32¹, art. 27 i 30 bez zmian',
     adres: eli(2026, 549),
     sprawdzono: '2026-11-15',
   },
@@ -967,7 +967,7 @@ export const AKTY = {
   zasilkowaZaswiadczenia: {
     nazwa: 'Ustawa o świadczeniach pieniężnych z ubezpieczenia społecznego w razie choroby i macierzyństwa',
     publikator: 'Dz.U. 2026 poz. 854',
-    uwaga: 'tekst jednolity (stan prawny na 17 czerwca 2026 r.); art. 55 ust. 1–2 i 4, art. 55a ust. 6, 7 i 9, art. 58 ust. 1 i 5, art. 62 ust. 1: zaświadczenie elektroniczne, wydruk, formularz papierowy, udostępnienie płatnikowi; zmiany Dz.U. 2026 poz. 26, 441, 1123 i 1752 tych przepisów nie dotyczą',
+    uwaga: 'tekst jednolity (stan prawny na 17 czerwca 2026 r.); art. 17 ust. 1 pkt 1 (praca zarobkowa w czasie zwolnienia odbiera zasiłek), art. 55 ust. 1–2 i 4, art. 55a ust. 6, 7 i 9, art. 58 ust. 1 i 5, art. 62 ust. 1: zaświadczenie elektroniczne, wydruk, formularz papierowy, udostępnienie płatnikowi; zmiany Dz.U. 2026 poz. 26, 441 i 1123 tych przepisów nie dotyczą',
     adres: eli(2026, 854),
     sprawdzono: '2026-12-24',
   },
@@ -1032,6 +1032,13 @@ export const AKTY = {
     publikator: 'M.P. 2026 poz. 220',
     uwaga: 'pkt 4: 849,42 zł przy alimentach, 1401,57 zł przy innych egzekwowanych długach; nowe kwoty co roku od 1 marca',
     adres: 'https://eli.gov.pl/eli/MP/2026/220/ogl',
+    sprawdzono: '2026-12-24',
+  },
+  zawodyLekarza: {
+    nazwa: 'Ustawa o zawodach lekarza i lekarza dentysty',
+    publikator: 'Dz.U. 2026 poz. 37',
+    uwaga: 'tekst jednolity; art. 42 ust. 1: orzekanie o stanie zdrowia po zbadaniu osobistym albo na odległość; zmiany Dz.U. 2026 poz. 203 i 791 tego przepisu nie dotyczą',
+    adres: eli(2026, 37),
     sprawdzono: '2026-12-24',
   },
 } as const satisfies Record<string, Akt>;

@@ -158,3 +158,29 @@ describe('terminy3: odmowa i odwołanie w dzień wolny', () => {
     expect(sp(opisZmieniajacego(r, '2026-10-01').odmowaPraktycznie)).toContain('czyli w piątek 16 października 2026 r.:');
   });
 });
+
+describe('jakość 6: linijka odmowy po ostatnim dniu roboczym (C-1, C-2)', () => {
+  const sp = (t: string) => t.replace(/\s/g, ' ');
+  const bez = wypowiedzenieZmieniajace('2026-10-01', '2026-12-16', false); // 2 tygodnie do soboty 2 stycznia 2027 r.
+  it.each(['2027-01-01', '2027-01-02'])('bez pouczenia, dziś %s: bez dnia z art. 115 KC', (dzis) => {
+    expect(bez.odmowa.zdazDo).toBe('2027-01-02');
+    expect(sp(opisZmieniajacego(bez, dzis).odmowaPraktycznie)).toBe(
+      'To sobota. Ostatnim dniem roboczym przed tą datą był czwartek 31 grudnia 2026 r. Złóż odmowę (najlepiej na piśmie) jak najszybciej, najlepiej osobiście: liczy się dzień, w którym odmowa dotrze do pracodawcy, a nie dzień nadania (art. 61 § 1 Kodeksu cywilnego).',
+    );
+  });
+  it('bez pouczenia: 31 grudnia rada na ten dzień, po końcu okresu bez linijki', () => {
+    expect(sp(opisZmieniajacego(bez, '2026-12-31').odmowaPraktycznie)).toContain('czyli w czwartek 31 grudnia 2026 r.:');
+    expect(opisZmieniajacego(bez, '2027-01-03').odmowaPraktycznie).toBe('');
+  });
+  it.each(['2026-12-05', '2026-12-06'])('z pouczeniem, dziś %s: dzień z art. 115 KC zostaje', (dzis) => {
+    const t = sp(opisZmieniajacego(wypowiedzenieZmieniajace('2026-05-12', '2026-11-12'), dzis).odmowaPraktycznie);
+    expect(t).toContain('był piątek 4 grudnia 2026 r.');
+    expect(t).toMatch(/Według art\. 115 Kodeksu cywilnego ostatni dzień to poniedziałek 7 grudnia 2026 r\.$/);
+  });
+  it('próg stażu: nowe warunki dopiero po dłuższym okresie, więc bez „następnego dnia” (C-wer-1)', () => {
+    const u = opisZmieniajacego(wypowiedzenieZmieniajace('2026-05-13', '2026-11-12', false), '2026-11-12').uwaga;
+    expect(u).not.toContain('następnego dnia obowiązują');
+    expect(u).toContain('ani dnia wolnego. Staż osiąga próg');
+    expect(opisZmieniajacego(bez, '2026-12-16').uwaga).toContain('następnego dnia obowiązują już nowe warunki.');
+  });
+});

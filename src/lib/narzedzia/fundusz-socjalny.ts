@@ -2,7 +2,7 @@
 // - ustawa z 4 marca 1994 r. o zakładowym funduszu świadczeń socjalnych (t.j. Dz.U. 2024 poz. 288; po tekście jednolitym
 //   jedyna nowelizacja w mocy: Dz.U. 2026 poz. 25, od 27 stycznia 2026 r., art. 4 ust. 3 i art. 8 ust. 2 zd. 2:
 //   „z pracownikami wybranymi przez załogę”; Dz.U. 2026 poz. 1123 zmienia art. 2 pkt 1 od 1 stycznia 2028 r.):
-//   art. 3 ust. 1 (co najmniej 50 etatów 1 stycznia: fundusz), ust. 1c (20–49 etatów: fundusz na wniosek zakładowej
+//   art. 3 ust. 1 (co najmniej 50 etatów 1 stycznia: fundusz), ust. 1c (co najmniej 20 i mniej niż 50 etatów: fundusz na wniosek zakładowej
 //   organizacji związkowej), ust. 2 (jednostki budżetowe i samorządowe zakłady budżetowe bez względu na liczbę),
 //   ust. 3 (poniżej 50 etatów: fundusz albo świadczenie urlopowe), ust. 3a–3b (informacja o nietworzeniu w pierwszym
 //   miesiącu roku albo postanowienie w układzie zbiorowym lub regulaminie wynagradzania), art. 4 ust. 1–3 (układ albo
@@ -14,8 +14,8 @@
 //   zatrudnionych w roku, niepełne etaty przeliczone na pełne, suma średnich miesięcznych przez 12;
 // - obwieszczenia Prezesa GUS (art. 5 ust. 7): kwoty w PODSTAWA_ODPISU w swiadczenie-urlopowe.ts (jedno miejsce
 //   aktualizacji dla obu narzędzi; rejestr.test.ts zatrzyma build po 20 lutego bez nowej kwoty). Ustawy okołobudżetowe
-//   na 2025 r. (Dz.U. 2024 poz. 1925) i 2026 r. (Dz.U. 2025 poz. 1840, zmiana 2026 poz. 1349) podstawy nie zmieniają;
-//   projekt na 2027 r. (druk sejmowy nr 3154, uchwalony przez Sejm 6 listopada 2026 r.) też nie;
+//   na 2025 r. (Dz.U. 2024 poz. 1925) i 2026 r. (Dz.U. 2025 poz. 1840, zmiana 2026 poz. 1349) podstawy nie zmieniają,
+//   ustawa na 2027 r. (Dz.U. 2026 poz. 1747) też nie;
 // - ustawa o związkach zawodowych (t.j. Dz.U. 2026 poz. 549), art. 27 ust. 1–2: regulamin i przyznawanie świadczeń
 //   w uzgodnieniu z zakładową organizacją związkową;
 // - ustawa o PIT (t.j. Dz.U. 2026 poz. 592), art. 21 ust. 1 pkt 67 (1000 zł rocznie, bony nie są świadczeniem
@@ -25,9 +25,11 @@
 // „co najmniej 50”; (2) odpis na rok to odpis na jeden etat razy przeciętna liczba etatów; przyjmujemy, że w roku jest
 // tyle samo etatów co 1 stycznia (pracodawca koryguje odpis na koniec roku, § 1 rozporządzenia); (3) przepisy nie mówią
 // o zaokrąglaniu: odpis na etat i na rok zaokrąglamy do grosza (od 0,5 grosza w górę) i podajemy wartość dokładną,
-// a „co najmniej 75%” do 31 maja w górę do grosza; (4) jednostka budżetowa: czy układ zbiorowy może tam wyłączyć
-// fundusz, ustawa wprost nie mówi (art. 4 ust. 1 odsyła do art. 3 ust. 1 i 1c), więc tego nie przesądzamy.
-import { PODSTAWA_ODPISU, LATA_ODPISU, maksimum, podstawaOdpisu } from './swiadczenie-urlopowe';
+// a „co najmniej 75%” do 31 maja w górę do grosza; (4) jednostka budżetowa: czy układ zbiorowy albo
+// regulamin wynagradzania może tam zmienić odpis albo wyłączyć fundusz, ustawa wprost nie mówi: art. 4 ust. 1–2 odsyła
+// do art. 3 ust. 1 i 1c, a nie do ust. 2; jednostka z co najmniej 50 etatami pasuje i do ust. 1, i do ust. 2. Tego nie
+// przesądzamy, a w wyniku zostaje „musi” (wariant korzystniejszy dla pracowników).
+import { PODSTAWA_ODPISU, LATA_ODPISU, maksimum, podstawaOdpisu, uwagaBrakuKwoty } from './swiadczenie-urlopowe';
 import { zl } from './format';
 import { odmiana } from '../redakcja';
 
@@ -150,7 +152,7 @@ export const KTO = 'pracownicy, emeryci i renciści będący byłymi pracownikam
 export const OD_CZEGO = 'sytuacja życiowa, rodzinna i materialna (art. 8 ust. 1) i regulamin funduszu (art. 8 ust. 2)';
 
 /** Teksty wyniku: te same w HTML ze strony i w skrypcie przeglądarki. */
-export function opisFunduszu(rok: number, etatyTys: number, zwiazek: Zwiazek, pracodawca: Pracodawca): OpisFunduszu {
+export function opisFunduszu(rok: number, etatyTys: number, zwiazek: Zwiazek, pracodawca: Pracodawca, rokBiezacy: number = rok): OpisFunduszu {
   const o = obowiazek(etatyTys, zwiazek, pracodawca);
   const odpis = odpisNaEtat(rok);
   const f = funduszNaRok(rok, etatyTys);
@@ -181,6 +183,8 @@ export function opisFunduszu(rok: number, etatyTys: number, zwiazek: Zwiazek, pr
   else if (o === 'budzetowa') r.opis = 'jednostka budżetowa albo samorządowy zakład budżetowy tworzy fundusz bez względu na liczbę pracowników (art. 3 ust. 2)';
   else r.opis = 'mniej niż 50 etatów 1 stycznia: może utworzyć fundusz, wypłacać świadczenie urlopowe albo nie robić żadnej z tych rzeczy (art. 3 ust. 3)';
 
+  const brakKwoty = uwagaBrakuKwoty(rok, rokBiezacy);
+  if (brakKwoty) r.uwagi.push(pracodawca === 'firma' ? `${brakKwoty} Obowiązek w ${rokBiezacy} r. sprawdzasz według etatów 1 stycznia ${rokBiezacy} r.` : brakKwoty);
   if (o === 'prog50' || o === 'wniosek') {
     r.uwagi.push(
       'Układ zbiorowy pracy, a gdy go nie ma, regulamin wynagradzania może inaczej ustalić odpis albo postanowić, że funduszu nie będzie (art. 4 ust. 1–2). Bez zakładowej organizacji związkowej takie postanowienie regulaminu wynagradzania wymaga uzgodnienia z pracownikami wybranymi przez załogę (art. 4 ust. 3).',
@@ -206,7 +210,10 @@ export function opisFunduszu(rok: number, etatyTys: number, zwiazek: Zwiazek, pr
   }
   if (o === 'budzetowa') {
     r.uwagi.push(
-      'Czy układ zbiorowy może tu wyłączyć fundusz, ustawa wprost nie mówi: art. 4 ust. 1 odsyła tylko do art. 3 ust. 1 i 1c. Dla nauczycieli odpis wynika z Karty Nauczyciela, a uczelni publicznych ten sposób liczenia nie dotyczy (art. 5 ust. 8). W jednostkach podległych ministrowi spraw wewnętrznych, w więziennictwie i u pracowników cywilnych wojska odpis może określać rozporządzenie, nie wyżej niż ustawa (art. 1 ust. 2–3). Tego nie liczymy.',
+      etatyTys >= 50_000
+        ? 'Czy układ zbiorowy albo regulamin wynagradzania może tu zmienić odpis albo wyłączyć fundusz, ustawa nie rozstrzyga: art. 4 ust. 1–2 dotyczy pracodawców z art. 3 ust. 1, czyli od 50 etatów, ale jednostkom budżetowym osobny art. 3 ust. 2 każe tworzyć fundusz bez względu na liczbę pracowników. Przyjmujemy, że fundusz musi być, bo to wariant korzystniejszy dla pracowników.'
+        : 'Czy układ zbiorowy może tu wyłączyć fundusz, ustawa wprost nie mówi: art. 4 ust. 1 odsyła tylko do art. 3 ust. 1 i 1c. Przyjmujemy, że fundusz musi być, bo to wariant korzystniejszy dla pracowników.',
+      'Dla nauczycieli odpis wynika z Karty Nauczyciela, a uczelni publicznych ten sposób liczenia nie dotyczy (art. 5 ust. 8). W jednostkach podległych ministrowi spraw wewnętrznych, w więziennictwie i u pracowników cywilnych wojska odpis może określać rozporządzenie, nie wyżej niż ustawa (art. 1 ust. 2–3). Tego nie liczymy.',
     );
   }
   if (musi) {

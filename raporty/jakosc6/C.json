@@ -1,0 +1,277 @@
+{
+  "partia": "C",
+  "sprawdzone": [
+    {
+      "slug": "terminy.ts (wspólne)",
+      "pliki": [
+        "src/lib/narzedzia/terminy.ts",
+        "src/lib/narzedzia/czas-pracy.ts (swieta)"
+      ],
+      "wynik": "problemy: C-1 (linijka liczy art. 115 KC mimo rozne=false), C-3, C-6, C-7. Kalendarz 1.01.2015–31.12.2030 dzień po dniu (5844 dni, 7 wielkości na dzień: dzienWolnyArt115, dzienRoboczy, ostatniDzienRoboczyPrzed, wedlugArt115, rozne, wolne, wDniu): 0 różnic. Osiem narzędzi: 41 407 opisów, jedyna rozbieżność to C-1."
+    },
+    {
+      "slug": "odwolanie-do-sadu-pracy",
+      "pliki": [
+        "src/lib/narzedzia/termin-odwolania.ts",
+        "src/pages/narzedzia/odwolanie-do-sadu-pracy.astro"
+      ],
+      "wynik": "problemy: C-3, C-6; art. 97, 112, 264, 265 Kp i 165 KPC zgodne; linijka i dwie daty zgodne z niezależnym kalendarzem dla każdego „Zdąż do” w dniu wolnym 2026–2028 (wszystkie „dziś” od dnia przed ostatnim dniem roboczym do dnia po dacie z art. 115 KC); podgląd 320 i 412 px z ustawionym zegarem: treść i widoczność linijki zgodne z logiką, SSR = skrypt (porównane tylko dla bieżącej daty i wartości domyślnych), bez przewijania w bok i podwójnych kropek"
+    },
+    {
+      "slug": "kara-porzadkowa",
+      "pliki": [
+        "src/lib/narzedzia/kara-porzadkowa.ts",
+        "src/pages/narzedzia/kara-porzadkowa.astro"
+      ],
+      "wynik": "problemy: C-5; art. 112 Kp (termin sprzeciwu) zgodny; linijka i dwie daty zgodne z niezależnym kalendarzem dla każdego „Zdąż do” w dniu wolnym 2026–2028 (wszystkie „dziś” od dnia przed ostatnim dniem roboczym do dnia po dacie z art. 115 KC); podgląd 320 i 412 px z ustawionym zegarem: treść i widoczność linijki zgodne z logiką, SSR = skrypt (porównane tylko dla bieżącej daty i wartości domyślnych), bez przewijania w bok i podwójnych kropek"
+    },
+    {
+      "slug": "swiadectwo-pracy",
+      "pliki": [
+        "src/lib/narzedzia/swiadectwo-pracy.ts",
+        "src/pages/narzedzia/swiadectwo-pracy.astro"
+      ],
+      "wynik": "problemy: C-3, C-4; linijka i dwie daty zgodne z niezależnym kalendarzem dla każdego „Zdąż do” w dniu wolnym 2026–2028 (wszystkie „dziś” od dnia przed ostatnim dniem roboczym do dnia po dacie z art. 115 KC) (sprostowanie, pozew, wydanie); podgląd 320 i 412 px z ustawionym zegarem: treść i widoczność linijki zgodne z logiką, SSR = skrypt (porównane tylko dla bieżącej daty i wartości domyślnych), bez przewijania w bok i podwójnych kropek"
+    },
+    {
+      "slug": "przedawnienie-wynagrodzenia",
+      "pliki": [
+        "src/lib/narzedzia/przedawnienie.ts",
+        "src/pages/narzedzia/przedawnienie-wynagrodzenia.astro"
+      ],
+      "wynik": "ok: art. 291, 292 Kp i 165 § 2 KPC; linijka i dwie daty zgodne z niezależnym kalendarzem dla każdego „Zdąż do” w dniu wolnym 2026–2028 (wszystkie „dziś” od dnia przed ostatnim dniem roboczym do dnia po dacie z art. 115 KC); podgląd 320 i 412 px z ustawionym zegarem: treść i widoczność linijki zgodne z logiką, SSR = skrypt (porównane tylko dla bieżącej daty i wartości domyślnych), bez przewijania w bok i podwójnych kropek (pole „inna należność”)"
+    },
+    {
+      "slug": "zalegly-urlop",
+      "pliki": [
+        "src/lib/narzedzia/zalegly-urlop.ts",
+        "src/pages/narzedzia/zalegly-urlop.astro"
+      ],
+      "wynik": "ok: art. 291 § 1 Kp; linijka i dwie daty zgodne z niezależnym kalendarzem dla każdego „Zdąż do” w dniu wolnym 2026–2028 (wszystkie „dziś” od dnia przed ostatnim dniem roboczym do dnia po dacie z art. 115 KC) (ekwiwalent); podgląd 40 przypadków, linijka ukryta także przy błędzie pola"
+    },
+    {
+      "slug": "wypowiedzenie-zmieniajace",
+      "pliki": [
+        "src/lib/narzedzia/wypowiedzenie-zmieniajace.ts",
+        "src/pages/narzedzia/wypowiedzenie-zmieniajace.astro"
+      ],
+      "wynik": "problemy: C-1, C-2; odwołanie i odmowa z pouczeniem: linijka i dwie daty zgodne z niezależnym kalendarzem dla każdego „Zdąż do” w dniu wolnym 2026–2028 (wszystkie „dziś” od dnia przed ostatnim dniem roboczym do dnia po dacie z art. 115 KC); podgląd 320 i 412 px z ustawionym zegarem: treść i widoczność linijki zgodne z logiką, SSR = skrypt (porównane tylko dla bieżącej daty i wartości domyślnych), bez przewijania w bok i podwójnych kropek"
+    },
+    {
+      "slug": "badania-lekarskie-w-pracy",
+      "pliki": [
+        "src/lib/narzedzia/badania-lekarskie.ts",
+        "src/pages/narzedzia/badania-lekarskie-w-pracy.astro"
+      ],
+      "wynik": "ok: § 5 ust. 3 po zmianie DU_2026_456 („podstawowej jednostki służby medycyny pracy, w której orzeczenie zostało wydane”); DU_2026_726 dotyczy ołowiu; linijka i dwie daty zgodne z niezależnym kalendarzem dla każdego „Zdąż do” w dniu wolnym 2026–2028 (wszystkie „dziś” od dnia przed ostatnim dniem roboczym do dnia po dacie z art. 115 KC); podgląd 320 i 412 px z ustawionym zegarem: treść i widoczność linijki zgodne z logiką, SSR = skrypt (porównane tylko dla bieżącej daty i wartości domyślnych), bez przewijania w bok i podwójnych kropek"
+    },
+    {
+      "slug": "co-wolno-na-l4",
+      "pliki": [
+        "src/lib/narzedzia/co-wolno-na-l4.ts",
+        "src/pages/narzedzia/co-wolno-na-l4.astro"
+      ],
+      "wynik": "ok: art. 68e ust. 4–6 ustawy zasiłkowej, art. 83 ust. 2 i 5 ustawy o sus, art. 477⁹ § 1 i 3 KPC; linijka i dwie daty zgodne z niezależnym kalendarzem dla każdego „Zdąż do” w dniu wolnym 2026–2028 (wszystkie „dziś” od dnia przed ostatnim dniem roboczym do dnia po dacie z art. 115 KC) (terminy zastrzeżeń dla protokołów od 13.04.2026 r.); podgląd 320 i 412 px z ustawionym zegarem: treść i widoczność linijki zgodne z logiką, SSR = skrypt (porównane tylko dla bieżącej daty i wartości domyślnych), bez przewijania w bok i podwójnych kropek"
+    }
+  ],
+  "znaleziska": [
+    {
+      "id": "C-1",
+      "slug": "wypowiedzenie-zmieniajace",
+      "wymiar": "prawo",
+      "waga": "wysoka",
+      "plik": "src/lib/narzedzia/wypowiedzenie-zmieniajace.ts",
+      "linia": 162,
+      "zdanie": "Bez pouczenia, dziś 2.01.2027 r.: „To sobota. Ostatnim dniem roboczym przed tą datą był czwartek 31 grudnia 2026 r. Złóż odmowę (najlepiej na piśmie) jak najszybciej […] Według art. 115 Kodeksu cywilnego ostatni dzień to poniedziałek 4 stycznia 2027 r.”",
+      "problem": "Przy odmowie bez pouczenia narzędzie świadomie nie przesuwa terminu (`rozne: false`), ale linijkaDniaWolnego liczy art. 115 KC od nowa z samej daty `zdazDo` i podaje późniejszy ostatni dzień. Ta sama strona mówi obok „Tego dnia nie przesuwamy z soboty ani dnia wolnego: następnego dnia obowiązują już nowe warunki”, a „Gdy przyjmiesz: nowe warunki od 3 stycznia 2027 r.”. Kto zaufa linijce i odmówi w poniedziałek, może być uznany za zgadzającego się na nowe warunki. Okres 2-tygodniowy zawsze kończy się w sobotę, więc przypadek jest typowy: w rachunku 1707 par doręczenie i staż z końcem w latach 2026–2028.",
+      "dowod": "DU_2026_1245.txt, art. 42 § 3 zd. 3 Kp: „W razie braku takiego pouczenia, pracownik może do końca okresu wypowiedzenia złożyć oświadczenie o odmowie przyjęcia zaproponowanych warunków.” Podgląd: page.clock 2027-01-02, początek pracy 2026-10-01, doręczenie 2026-12-16, pouczenie odznaczone; na zrzucie 320 px oba sprzeczne zdania w jednym wyniku.",
+      "poprawka": "W linijkaDniaWolnego przyjąć opcjonalnie `rozne` i `wedlugArt115` z przekazanego terminu: zdanie „Według art. 115…” tylko, gdy przekazany termin nie ma `rozne: false`. Wywołanie w opisZmieniajacego przekazuje już cały `r.odmowa`, więc wystarczy zmiana w terminy.ts (typ `Pick<TerminPracownika,'zdazDo'> & Partial<Pick<TerminPracownika,'rozne'>>`). Test: wypowiedzenieZmieniajace('2026-10-01','2026-12-16',false), dziś 2027-01-02 (oraz 2027-01-01): odmowaPraktycznie nie zawiera „art. 115”; z pouczeniem w dzień wolny nadal zawiera."
+    },
+    {
+      "id": "C-2",
+      "slug": "wypowiedzenie-zmieniajace",
+      "wymiar": "testy",
+      "waga": "srednia",
+      "plik": "src/lib/narzedzia/wypowiedzenie-zmieniajace.test.ts",
+      "linia": 155,
+      "zdanie": "Test „bez pouczenia odmowa do końca 2 tygodni w sobotę 17 października 2026 r.” sprawdza linijkę tylko z „dziś” 1.10.2026 r.",
+      "problem": "Test nie obejmuje „dziś” po ostatnim dniu roboczym, więc przepuścił C-1. Linijka „był piątek…” przy odmowie nie jest sprawdzana wcale, ani z pouczeniem, ani bez.",
+      "dowod": "Wszystkie testy terminy.test.ts i wypowiedzenie-zmieniajace.test.ts przechodzą (270), choć C-1 występuje.",
+      "poprawka": "Dodać „dziś” = sobota końca okresu i dzień wolny przed nią, z pouczeniem i bez."
+    },
+    {
+      "id": "C-3",
+      "slug": "swiadectwo-pracy",
+      "wymiar": "prawo",
+      "waga": "niska",
+      "plik": "src/lib/narzedzia/terminy.ts",
+      "linia": 256,
+      "zdanie": "„liczy się dzień, w którym pismo do niego dotrze, a nie dzień nadania (art. 61 § 1 Kodeksu cywilnego)” pod terminem wniosku o sprostowanie świadectwa (także w odwolanie-do-sadu-pracy, sprawa „Sprostowanie świadectwa”).",
+      "problem": "Przy sprzeciwie od kary to zdanie ma oparcie w wyrokach, ale przy wniosku o sprostowanie wyrok, na który strona sama się powołuje (IX P 666/18), uznał termin za zachowany, licząc dzień nadania. Kategoryczne brzmienie jest też niezgodne z tekstem strony świadectwa („bezpieczniej uznać za złożony dopiero wtedy, gdy do niego dotrze”). Rada pozostaje bezpieczna, zawyżona jest tylko pewność.",
+      "dowod": "IX P 666/18 (Portal Orzeczeń MS): „wniosek o jego sprostowania nadał w dniu 13 listopada 2018 r., a więc 8 dnia, nie przekroczył jednak siedmiodniowego terminu”. DU_2026_795.txt, art. 61 § 1 KC dotyczy oświadczenia woli.",
+      "poprawka": "Dla wniosku o sprostowanie (osobny rodzaj linijki albo wspólne brzmienie): „przyjmij, że liczy się dzień, w którym pismo do niego dotrze, a nie dzień nadania”. Brzmienie dla sprzeciwu od kary może zostać."
+    },
+    {
+      "id": "C-4",
+      "slug": "swiadectwo-pracy",
+      "wymiar": "tresc-ux",
+      "waga": "niska",
+      "plik": "src/lib/narzedzia/swiadectwo-pracy.ts",
+      "linia": 267,
+      "zdanie": "Ustanie 13.12.2023 r., dziś 14.12.2026 r., wiersz „Gdy nie wyda świadectwa”: „pozew zdąż do 13 grudnia 2026 r.”",
+      "problem": "Między „zdąż do” a dniem z art. 115 KC wiersz przedawnienia nie mówi, że pierwsza data minęła: linijka znika, a dopisek „termin minął” pojawia się dopiero po dniu z art. 115 KC. Opis nadal radzi „pozew złóż najpóźniej w pierwszej dacie”. Inne terminy i narzędzie przedawnienia pokazują w tym oknie „Pierwsza data minęła…”.",
+      "dowod": "opisSwiadectwa({ustanie:'2023-12-13'},'2026-12-14') → wartosc „pozew zdąż do 13 grudnia 2026 r.”, praktycznie „”; dla '2026-12-15' → „…: termin minął”.",
+      "poprawka": "Dla fazy `tylko-art-115` dopisać „: pierwsza data minęła, więc roszczenie jest prawdopodobnie przedawnione” (jak w przedawnienie.ts) i test na 14.12.2026 r."
+    },
+    {
+      "id": "C-5",
+      "slug": "kara-porzadkowa",
+      "wymiar": "tresc-ux",
+      "waga": "niska",
+      "plik": "src/lib/narzedzia/kara-porzadkowa.ts",
+      "linia": 51,
+      "zdanie": "Zawiadomienie o karze 6.12.2026 r., dziś 20.12.2026 r.: „Sprzeciw do pracodawcy: zdąż do 13 grudnia 2026 r.”, status „Kara nałożona w terminie”.",
+      "problem": "Po obu datach linijka znika, ale nic nie mówi, że termin na sprzeciw minął; jedyny status dotyczy kary, a zdanie o art. 115 KC dalej radzi „zdążyć do pierwszej daty”. Pozostałe narzędzia terminowe z partii podają status terminu.",
+      "dowod": "opisKary({naruszenie:'2026-12-01',wiadomosc:'2026-12-02',ukaranie:'2026-12-06'},'2026-12-20'): brak pola ze stanem sprzeciwu.",
+      "poprawka": "Dodać krótki stan sprzeciwu z fazaTerminu (np. „Termin na sprzeciw minął”, w oknie „Pierwsza data minęła; ostatni dzień według art. 115 KC: …”) i test."
+    },
+    {
+      "id": "C-6",
+      "slug": "odwolanie-do-sadu-pracy",
+      "wymiar": "tresc-ux",
+      "waga": "niska",
+      "plik": "src/pages/narzedzia/odwolanie-do-sadu-pracy.astro",
+      "linia": 99,
+      "zdanie": "„orzeczeń Sądu Najwyższego w tej sprawie nie mogliśmy sprawdzić, więc zalecamy pierwszą datę”",
+      "problem": "Zdanie wynikało z przerwy w SAOS z 15.11.2026 r. Dziś SAOS działa, więc powód jest nieaktualny; tak samo komentarz w terminy.ts (linia 208) i „w przytoczeniach” przy III CZP 8/03 (pełny tekst jest w SAOS).",
+      "dowod": "SAOS 24.12.2026 r.: zapytania o orzeczenia SN z „art. 115” i „264” oraz „115 KC” i „pracy” dały 17 wyników; po przeszukaniu ich tekstów wzorcem (bez czytania całości) w żadnym nie ma obok siebie art. 115 KC i art. 264 Kp; I PKN 471/97 (id 78057) stosuje art. 115 KC w sprawie pracowniczej do terminu kasacji. III CZP 8/03: id 81978.",
+      "poprawka": "Np.: „wśród orzeczeń Sądu Najwyższego dostępnych w bazie SAOS nie znaleźliśmy takiego, które dotyczyłoby wprost terminu z art. 264, więc zalecamy pierwszą datę”. Uaktualnić komentarz w terminy.ts."
+    },
+    {
+      "id": "C-7",
+      "slug": "terminy.ts (wspólne)",
+      "wymiar": "testy",
+      "waga": "niska",
+      "plik": "src/lib/narzedzia/terminy.test.ts",
+      "linia": 412,
+      "zdanie": "Tabela linijki kończy się na 2028-01-01, a tabela art. 115 KC z 2028 r. ma tylko 29.02, 23.12 i 31.12.",
+      "problem": "Bez testu są ciągi: linijka 24–26.12.2027 r. (czwartek 23.12) i 2.01.2028 r. (piątek 31.12.2027), Wielkanoc 16–17.04.2028 r., 1 i 3.05.2028 r. z dniem roboczym pomiędzy, Boże Ciało 15.06.2028 r. Dziś wyniki są poprawne; to luka, a nie błąd.",
+      "dowod": "Rachunek w Pythonie dla tych dat: art. 115 KC 24–26.12.2027 → 27.12.2027; 1–2.01.2028 → 3.01.2028; 16–17.04.2028 → 18.04.2028; 1.05.2028 → 2.05.2028; 3.05.2028 → 4.05.2028; 15.06.2028 → 16.06.2028.",
+      "poprawka": "Dopisać do tabel terminPracownika i linijki: 2027-12-26 → 2027-12-27 / 2027-12-23; 2028-01-02 → 2028-01-03 / 2027-12-31; 2028-04-17 → 2028-04-18 / 2028-04-14; 2028-05-01 → 2028-05-02 / 2028-04-28; 2028-05-03 → 2028-05-04 / 2028-05-02; 2028-06-15 → 2028-06-16 / 2028-06-14."
+    }
+  ],
+  "orzeczenia": [
+    {
+      "sygnatura": "IV P 24/19 (SR w Jeleniej Górze)",
+      "saos_id": 0,
+      "wynik": "zgodne",
+      "fragment": "Brak w SAOS (są tam inne sądy z tą sygnaturą: 398546, 420396, 449627). Pełne uzasadnienie w Portalu Orzeczeń MS (155005100002021_IV_P_000024_2019_Uz_2019-10-07_001): „Powództwo wpłynęło do tutejszego Sądu w dniu 11 lutego 2019 r., a więc z zachowaniem ustawowego terminu, mając na uwadze, że 9 lutego przypadał w sobotę, a 10 lutego przypadał w niedzielę. Zgodnie z przepisem art. 115 k.c.”"
+    },
+    {
+      "sygnatura": "IX P 280/20",
+      "saos_id": 432358,
+      "wynik": "zgodne",
+      "fragment": "„13 kwietnia 2020r. był dniem świątecznym (Poniedziałkiem Wielkanocnym), zatem termin do wniesienia sprzeciwu zgodnie z art. 115 k.c. w zw. z art. 300 k.p. upływał w dniu następnym tj. 14 kwietnia 2020r.”"
+    },
+    {
+      "sygnatura": "IX P 666/18",
+      "saos_id": 405909,
+      "wynik": "zgodne",
+      "fragment": "W SAOS pusty tekst; uzasadnienie w Portalu Orzeczeń MS: „wniosek o jego sprostowania nadał w dniu 13 listopada 2018 r., a więc 8 dnia, nie przekroczył jednak siedmiodniowego terminu albowiem […] dzień 12 listopada 2018 r. został ustanowiony świętem narodowym”. Art. 115 KC zgodny; zob. C-3 (sąd liczył dzień nadania)."
+    },
+    {
+      "sygnatura": "VII Pa 90/16",
+      "saos_id": 228379,
+      "wynik": "zgodne",
+      "fragment": "„wysłany przez jego pełnomocnika pocztą w dniu 14 maja 2015 roku wpłynął do pozwanego w dniu 21 maja 2015 roku. Dopiero w tym dniu pracodawca miał faktyczną możliwość zapoznania się z treścią sprzeciwu”"
+    },
+    {
+      "sygnatura": "IX P 762/20",
+      "saos_id": 457870,
+      "wynik": "zgodne",
+      "fragment": "„Dopiero z tą datą pracodawca miał możliwość zapoznania się z treścią pisma zawierającego sprzeciw, a zatem już po upływie 7-dniowego terminu do jego wniesienia.”"
+    },
+    {
+      "sygnatura": "IV P 553/24",
+      "saos_id": 542094,
+      "wynik": "zgodne",
+      "fragment": "„Jednocześnie kwestie dni wolnych od pracy nie mają znaczenia dla samego upływu przedawnienia (uchwała Składu Siedmiu Sędziów Sądu Najwyższego – Izba Cywilna z dnia 22 maja 2024 r., sygn. akt III CZP 21/23, Legalis 3084327).”"
+    },
+    {
+      "sygnatura": "VI ACa 1552/13",
+      "saos_id": 62133,
+      "wynik": "zgodne",
+      "fragment": "„Pozew wywołuje skutki prawne od chwili wniesienia, a więc zgodnie z art. 165 § 2 k.p.c. od momentu złożenia pisma w sądzie albo oddania w polskiej placówce pocztowej operatora publicznego”"
+    },
+    {
+      "sygnatura": "V ACa 1254/17",
+      "saos_id": 342793,
+      "wynik": "zgodne",
+      "fragment": "„z dniem 28 czerwca 2016 r. (data nadania pisma inicjującego postępowanie u operatora wyznaczonego, co w związku z treścią art. 165 § 2 k. p. c. jest równoznaczny z wniesieniem tego pisma do sądu)”"
+    },
+    {
+      "sygnatura": "III AUz 11/18",
+      "saos_id": 343346,
+      "wynik": "zgodne",
+      "fragment": "„odwołanie wniesione w sprawie przez skarżących w dniu 9 stycznia 2015 r. (data nadania w polskiej placówce pocztowej operatora wyznaczonego) jest odwołaniem złożonym w terminie”"
+    },
+    {
+      "sygnatura": "VII U 2743/12",
+      "saos_id": 26990,
+      "wynik": "zgodne",
+      "fragment": "„w dniu 17 lutego 2012 r. (data stempla pocztowego – k. 4 akt rentowych – zgodnie z art. 165 § 2 k.p.c.)”"
+    },
+    {
+      "sygnatura": "I PKN 34/99",
+      "saos_id": 79015,
+      "wynik": "zgodne",
+      "fragment": "„O długości okresów wypowiedzenia (art. 36 § 1 KP) decyduje okres zatrudnienia u danego pracodawcy liczony od dnia zawarcia umowy o pracę do daty jej rozwiązania z upływem okresu wypowiedzenia”"
+    },
+    {
+      "sygnatura": "III CZP 8/03 (komentarz w kodzie)",
+      "saos_id": 81978,
+      "wynik": "zgodne",
+      "fragment": "„wykładnia językowa art. 115 k.c. w związku z art. 165 § 1 k.p.c., zgodnie z którą sobota nie jest dniem uznanym ustawowo za wolny od pracy, nie prowadzi do sprzeczności”"
+    },
+    {
+      "sygnatura": "III CZP 21/23 (komentarz w kodzie)",
+      "saos_id": 0,
+      "wynik": "brak w SAOS",
+      "fragment": "caseNumber=III CZP 21/23 → 0 wyników; znana tylko z przytoczenia w IV P 553/24, kod opisuje to uczciwie."
+    },
+    {
+      "sygnatura": "VII P 41/22 (komentarz w kodzie)",
+      "saos_id": 0,
+      "wynik": "niesprawdzone",
+      "fragment": "Nie pobierano; kod mówi, że sygnatura jest tylko w raporcie, na stronach jej nie ma."
+    },
+    {
+      "sygnatura": "II PK 36/04",
+      "saos_id": 82913,
+      "wynik": "niesprawdzone",
+      "fragment": "Istnieje w SAOS, data 13.10.2004 zgodna; teza dotyczy odszkodowania, a nie terminów, więc uzasadnienia nie czytano w tej partii."
+    }
+  ],
+  "do_stanu": [
+    {
+      "sprawa": "KPC art. 125¹ § 2 (portal informacyjny obowiązkowy dla adwokatów, radców prawnych, rzeczników patentowych, Prokuratorii i prokuratorów) wchodzi w życie 1.03.2027 r.; nie dotyczy pozwu ani pism pracownika bez pełnomocnika, więc linijka zostaje bez zmian. Sprawdzić, czy przepis nie obejmie stron.",
+      "kiedy_sprawdzic": "2027-03-01",
+      "gdzie_w_kodzie": "src/lib/narzedzia/terminy.ts linijkaDniaWolnego (rodzaj sad)"
+    }
+  ],
+  "poza_zakresem": [
+    "Nowelizacje KPC po t.j. DU_2026_468 (473, 830, 1003, 1046, 1296 i od 3.01.2027 r. 1608) nie zmieniają art. 165 ani 477⁹ i nie zmieniają sposobu wnoszenia pozwu pracownika ani odwołania od decyzji ZUS; 1608 zmienia tylko art. 477¹⁴ (orzekanie sądu). 473 dodaje odrębne odwołania od decyzji PIP (art. 477⁷ᵇ i nast., miesiąc, przez okręgowego inspektora).",
+    "Brakujące akty (DU_2026_473, 830, 1003, 1046, 1296, 456, 726) dopisano do .cache/narzedzia/prawo."
+  ],
+  "nie_sprawdzono": [
+    "Wybór Poczty Polskiej na operatora wyznaczonego na lata 2026–2035: ustawa (DU_2026_558, art. 3 pkt 13) tylko definiuje operatora wyznaczonego, decyzji Prezesa UKE nie pobierano.",
+    "Uchwała III CZP 21/23 w oryginale (brak w SAOS, sn.pl blokuje automaty).",
+    "Zmiany prawa, które dopiero zostaną ogłoszone w latach 2027–2028; sprawdzono akty wymienione w metadanych API Sejmu i wyszukiwanie po tytułach z 2026 r. dla KPC, KC, Kp i Prawa pocztowego.",
+    "Pozostałe części ośmiu stron (poza terminami i linijką), zgodnie z zakresem partii.",
+    "Linijka w SSR dla innych dat niż bieżąca (serwer podglądu ma prawdziwy zegar); dla dat ustawionych zegarem sprawdzono wynik skryptu przeglądarki.",
+    "Przepisy tych stron niezwiązane z terminem i linijką (np. art. 109, 113, 293¹, 295 Kp).",
+    "Testy jednostkowe uruchomiono tylko dla terminy.test.ts i wypowiedzenie-zmieniajace.test.ts; testów E2E nie uruchamiano. Przejrzano w nich tylko liczenie linków (toHaveCount): policzone linki są zawężone, bez zastrzeżeń.",
+    "Orzecznictwo SN o art. 115 KC i art. 264 Kp: wyszukiwanie w SAOS nie jest dowodem braku takich orzeczeń.",
+    "Czytnik ekranu: nie robiono zrzutu drzewa dostępności linijki; sprawdzono tylko widoczność, tekst i zgodność z SSR."
+  ]
+}

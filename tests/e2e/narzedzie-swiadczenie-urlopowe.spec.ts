@@ -1,5 +1,6 @@
 import { expect, test } from '@playwright/test';
 import { adresNarzedzia } from '../../src/data/narzedzia';
+import { LATA_ODPISU } from '../../src/lib/narzedzia/swiadczenie-urlopowe';
 
 // Świadczenie urlopowe 2026: 37,5% z 7848,60 zł = 2943,225 zł → najwyżej 2943,22 zł; 3/4 etatu 2207,41 zł;
 // urlop 6–19 lipca 2026 r. (14 dni) → wypłata do 5 lipca 2026 r.; na rękę przy 12%: 2943,22 − 353 = 2590,22 zł.
@@ -32,8 +33,9 @@ test('13 dni urlopu: warunek niespełniony; koniec przed początkiem to błąd',
 });
 
 test('urlop w roku bez ogłoszonej kwoty: informacja zamiast polecenia wyboru roku, którego nie ma', async ({ page }) => {
-  await page.getByLabel('Pierwszy dzień').fill('2027-07-05');
-  await page.getByLabel('Ostatni dzień').fill('2027-07-18');
-  await expect(page.locator('[data-w="uwaga"]')).toContainText(/Kwoty\sna\s2027\sr\.\sjeszcze\snie\sogłoszono/);
+  const bezKwoty = Math.max(...LATA_ODPISU) + 1;
+  await page.getByLabel('Pierwszy dzień').fill(`${bezKwoty}-07-05`);
+  await page.getByLabel('Ostatni dzień').fill(`${bezKwoty}-07-18`);
+  await expect(page.locator('[data-w="uwaga"]')).toContainText(new RegExp(`Kwoty\\sna\\s${bezKwoty}\\sr\\.\\sjeszcze\\snie\\sogłoszono`));
   await expect(page.locator('[data-w="uwaga"]')).not.toContainText('wybierz rok');
 });
