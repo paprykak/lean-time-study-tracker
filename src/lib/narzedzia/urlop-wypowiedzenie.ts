@@ -161,7 +161,7 @@ export function teksty(r: ReturnType<typeof urlopWWypowiedzeniu>) {
   const uwagi: string[] = [];
   if (r.nadwyzka)
     uwagi.push(
-      `Wykorzystane ponad proporcję: ${dni(r.nadwyzka)}. U kolejnego pracodawcy urlop w ${r.rok} r. będzie odpowiednio niższy, ale łącznie nie niższy niż wynikający z okresu przepracowanego w ${r.rok} r. u wszystkich pracodawców (art. 155¹ § 2 Kp).`,
+      `Wykorzystane ponad proporcję: ${dni(r.nadwyzka)}. U kolejnego pracodawcy urlop w ${r.rok} r. będzie odpowiednio niższy, ale łącznie co najmniej taki, jaki wynika z okresu przepracowanego w ${r.rok} r. u wszystkich pracodawców (art. 155¹ § 2 Kp).`,
     );
   if (r.innyRok)
     uwagi.push(

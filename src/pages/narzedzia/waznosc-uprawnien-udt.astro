@@ -202,7 +202,7 @@ const faq = [
     <div class="tabela">
       <table>
         <caption class="sr-only">Do kiedy ważne są imienne zezwolenia na wózki wystawione przez pracodawcę</caption>
-        <thead><tr><th scope="col">Zezwolenie wystawione</th><th scope="col">Ważne nie dłużej niż do</th><th scope="col">Przepis</th></tr></thead>
+        <thead><tr><th scope="col">Zezwolenie wystawione</th><th scope="col">Ważne najdłużej do</th><th scope="col">Przepis</th></tr></thead>
         <tbody>
           {PROGI_ZEZWOLEN.map((p) => (<tr><th scope="row">{okresWystawienia(p)}</th><td>{dataPoPolsku(p.waznoDo)}</td><td>§ 18 pkt {p.punkt}</td></tr>))}
         </tbody>

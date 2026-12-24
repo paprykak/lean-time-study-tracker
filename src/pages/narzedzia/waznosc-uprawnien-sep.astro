@@ -359,7 +359,7 @@ const faq = [
       } else if (r.podstawa === 'stare-bez-terminu') {
         pisz('podstawa', 'wydane przed 3 lipca 2021 r. bez terminu: limit 5 lat od 3 lipca 2021 r. (art. 25 pkt 2 ustawy z 2021 r.)');
       } else {
-        pisz('podstawa', `wydane przed 3 lipca 2021 r.: termin z wpisu, ale nie dłużej niż do ${dataPoPolsku(KONIEC_STARYCH)} (art. 25 pkt 2 ustawy z 2021 r.; wyjątek z pkt 1 pomijamy, bo nie wiemy, czy Cię dotyczy)`);
+        pisz('podstawa', `wydane przed 3 lipca 2021 r.: termin z wpisu, ale najdłużej do ${dataPoPolsku(KONIEC_STARYCH)} (art. 25 pkt 2 ustawy z 2021 r.; wyjątek z pkt 1 pomijamy, bo nie wiemy, czy Cię dotyczy)`);
         if (r.rozbieznosc) uwagi.push('Termin na świadectwie jest późniejszy niż limit z art. 25 pkt 2 ustawy z 2021 r., więc przyjmujemy limit. Nie dotyczy on osób świadczących usługi konsumentom i mikro-, małym i średnim przedsiębiorcom (art. 25 pkt 1); w razie wątpliwości zapytaj komisję.');
       }
       if (zDatyEgzaminu && r.podstawa === 'nowe') uwagi.push('Liczymy od daty egzaminu. Świadectwo wydaje się do 14 dni później (§ 13), więc faktyczny koniec może być do 14 dni dalej.');

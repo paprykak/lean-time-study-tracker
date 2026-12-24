@@ -151,7 +151,7 @@ export function odszkodowanieZaZwolnienie(d: DaneOdszkodowania): WynikOdszkodowa
   switch (d.sytuacja) {
     case 'wypowiedzenie': {
       const od = doGrosza(d.pensja * Math.max(0.5, MIESIACE[okres]));
-      const miara = 'od 2 tygodni do 3 miesięcy wynagrodzenia, nie mniej niż za okres wypowiedzenia';
+      const miara = 'od 2 tygodni do 3 miesięcy wynagrodzenia, co najmniej za okres wypowiedzenia';
       return wynik(od, trzyMiesiace, miara, okreslona ? Math.min(zaDni(d.dniPracy!), trzyMiesiace) : undefined);
     }
     case 'dyscyplinarka':
@@ -159,7 +159,7 @@ export function odszkodowanieZaZwolnienie(d: DaneOdszkodowania): WynikOdszkodowa
     case 'od-pracownika': {
       if (!okreslona) return wynik(zaOkres, zaOkres, `wynagrodzenie za okres wypowiedzenia (${NAZWA_OKRESU[okres]})`);
       const kwota = Math.min(zaDni(d.dniPracy!), zaOkres);
-      return wynik(kwota, kwota, 'wynagrodzenie za czas do końca umowy, nie więcej niż za okres wypowiedzenia');
+      return wynik(kwota, kwota, 'wynagrodzenie za czas do końca umowy, najwyżej za okres wypowiedzenia');
     }
     case 'w-wypowiedzeniu': {
       const kwota = zaDni(d.dniPracy!);

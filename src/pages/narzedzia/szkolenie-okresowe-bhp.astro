@@ -11,7 +11,7 @@ const raz = (n: number) => (n === 1 ? 'raz w roku' : `raz na ${n} ${n >= 5 ? 'la
 const faq = [
   {
     pytanie: 'Co ile szkolenie okresowe BHP na produkcji i w magazynie?',
-    odpowiedz: 'Na stanowiskach robotniczych nie rzadziej niż raz na 3 lata, a tam, gdzie wykonuje się prace szczególnie niebezpieczne, nie rzadziej niż raz w roku (§ 15 ust. 1 rozporządzenia w sprawie szkolenia BHP). Kierownicy, mistrzowie i brygadziści, technolodzy i służba BHP: nie rzadziej niż raz na 5 lat, a pracownicy biurowi raz na 6 lat (§ 15 ust. 2).',
+    odpowiedz: 'Na stanowiskach robotniczych co najmniej raz na 3 lata, a tam, gdzie wykonuje się prace szczególnie niebezpieczne, co najmniej raz w roku (§ 15 ust. 1 rozporządzenia w sprawie szkolenia BHP). Kierownicy, mistrzowie i brygadziści, technolodzy i służba BHP: co najmniej raz na 5 lat, a pracownicy biurowi raz na 6 lat (§ 15 ust. 2).',
   },
   {
     pytanie: 'Kiedy pierwsze szkolenie okresowe po rozpoczęciu pracy?',
@@ -23,7 +23,7 @@ const faq = [
   },
   {
     pytanie: 'Czy pracownik biurowy musi mieć szkolenie okresowe?',
-    odpowiedz: 'Nie musi, gdy przeważająca działalność pracodawcy jest w grupie z kategorią ryzyka nie wyższą niż trzecia (przepisy o ubezpieczeniu wypadkowym), chyba że ocena ryzyka zawodowego wskaże, że szkolenie jest konieczne (art. 237^3 § 2^2 Kodeksu pracy). Wtedy pracodawca przeprowadza je w ciągu 6 miesięcy (art. 237^3 § 2^3 i 2^4).',
+    odpowiedz: 'Nie musi, gdy przeważająca działalność pracodawcy jest w grupie z kategorią ryzyka najwyżej trzecią (przepisy o ubezpieczeniu wypadkowym), chyba że ocena ryzyka zawodowego wskaże, że szkolenie jest konieczne (art. 237^3 § 2^2 Kodeksu pracy). Wtedy pracodawca przeprowadza je w ciągu 6 miesięcy (art. 237^3 § 2^3 i 2^4).',
   },
   {
     pytanie: 'Kto płaci za szkolenie BHP i czy odbywa się w czasie pracy?',
@@ -58,7 +58,7 @@ const faq = [
       <div class="mt-4" data-tylko-biuro hidden>
         <label class="flex items-start gap-3 text-[0.9375rem]">
           <input type="checkbox" name="zwolnienie" class="mt-1 size-[1.125rem] flex-none accent-[var(--color-akcent-tekst)]" aria-describedby="bhp-zwolnienie-opis" />
-          <span>Przeważająca działalność pracodawcy ma kategorię ryzyka nie wyższą niż 3, a ocena ryzyka nie wymaga szkolenia</span>
+          <span>Przeważająca działalność pracodawcy ma kategorię ryzyka najwyżej 3, a ocena ryzyka nie wymaga szkolenia</span>
         </label>
         <p id="bhp-zwolnienie-opis" class="meta mt-1 ml-8">Kategorię ryzyka zna dział kadr albo BHP (art. 237<sup>3</sup> § 2<sup>2</sup> Kodeksu pracy).</p>
       </div>
@@ -85,7 +85,7 @@ const faq = [
         <p class="status-terminu" data-w="status" hidden></p>
       </div>
       <dl class="wynik-lista">
-        <div><dt>Jak często</dt><dd data-w="czestotliwosc">nie rzadziej niż {raz(GRUPY.robotnicze.coIleLat)}</dd></div>
+        <div><dt>Jak często</dt><dd data-w="czestotliwosc">co najmniej {raz(GRUPY.robotnicze.coIleLat)}</dd></div>
         <div><dt>Pierwsze szkolenie okresowe</dt><dd data-w="pierwsze">{miesiace(GRUPY.robotnicze.pierwszeMiesiecy)} od rozpoczęcia pracy na stanowisku</dd></div>
         <div><dt>Forma</dt><dd data-w="forma">{GRUPY.robotnicze.forma}</dd></div>
         <div><dt>Podstawa</dt><dd data-w="podstawa">{GRUPY.robotnicze.podstawa} rozporządzenia w sprawie szkolenia BHP</dd></div>
@@ -108,7 +108,7 @@ const faq = [
       <table>
         <caption class="sr-only">Częstotliwość szkolenia okresowego BHP według stanowisk</caption>
         <thead>
-          <tr><th scope="col">Stanowisko</th><th scope="col">Nie rzadziej niż</th><th scope="col">Pierwsze szkolenie</th><th scope="col">Forma</th></tr>
+          <tr><th scope="col">Stanowisko</th><th scope="col">Co najmniej</th><th scope="col">Pierwsze szkolenie</th><th scope="col">Forma</th></tr>
         </thead>
         <tbody>
           {KLUCZE_GRUP.map((k) => (
@@ -159,7 +159,7 @@ const faq = [
     <h2 id="biuro">Biuro: kiedy szkolenie okresowe nie jest wymagane</h2>
     <p>
       Szkolenie okresowe pracownika na stanowisku administracyjno-biurowym nie jest wymagane, gdy przeważająca
-      działalność pracodawcy jest w grupie z kategorią ryzyka nie wyższą niż trzecia, chyba że ocena ryzyka
+      działalność pracodawcy jest w grupie z kategorią ryzyka najwyżej trzecią, chyba że ocena ryzyka
       zawodowego wskaże, że jest konieczne (art. 237<sup>3</sup> § 2<sup>2</sup>). Gdy kategoria wzrośnie albo ocena
       ryzyka pokaże potrzebę szkolenia, pracodawca przeprowadza je w ciągu 6 miesięcy (art. 237<sup>3</sup>
       § 2<sup>3</sup> i 2<sup>4</sup>).
@@ -202,7 +202,7 @@ const faq = [
       const biuro = grupa === 'administracyjno-biurowe';
       form.querySelector<HTMLElement>('[data-tylko-biuro]')!.hidden = !biuro;
       w('grupa-opis').textContent = `${g.nazwa}, ${g.przyklady}; szkolenie ${lata(g.coIleLat)}.`;
-      w('czestotliwosc').textContent = `nie rzadziej niż ${g.coIleLat === 1 ? 'raz w roku' : `raz na ${g.coIleLat} ${g.coIleLat >= 5 ? 'lat' : 'lata'}`}`;
+      w('czestotliwosc').textContent = `co najmniej ${g.coIleLat === 1 ? 'raz w roku' : `raz na ${g.coIleLat} ${g.coIleLat >= 5 ? 'lat' : 'lata'}`}`;
       w('pierwsze').textContent = `do ${g.pierwszeMiesiecy} miesięcy od rozpoczęcia pracy na stanowisku`;
       w('forma').textContent = g.forma;
       w('podstawa').textContent = `${g.podstawa} rozporządzenia w sprawie szkolenia BHP`;

@@ -213,7 +213,7 @@ export function opisFunduszu(rok: number, etatyTys: number, zwiazek: Zwiazek, pr
       etatyTys >= 50_000
         ? 'Czy układ zbiorowy albo regulamin wynagradzania może tu zmienić odpis albo wyłączyć fundusz, ustawa nie rozstrzyga: art. 4 ust. 1–2 dotyczy pracodawców z art. 3 ust. 1, czyli od 50 etatów, ale jednostkom budżetowym osobny art. 3 ust. 2 każe tworzyć fundusz bez względu na liczbę pracowników. Przyjmujemy, że fundusz musi być, bo to wariant korzystniejszy dla pracowników.'
         : 'Czy układ zbiorowy może tu wyłączyć fundusz, ustawa wprost nie mówi: art. 4 ust. 1 odsyła tylko do art. 3 ust. 1 i 1c. Przyjmujemy, że fundusz musi być, bo to wariant korzystniejszy dla pracowników.',
-      'Dla nauczycieli odpis wynika z Karty Nauczyciela, a uczelni publicznych ten sposób liczenia nie dotyczy (art. 5 ust. 8). W jednostkach podległych ministrowi spraw wewnętrznych, w więziennictwie i u pracowników cywilnych wojska odpis może określać rozporządzenie, nie wyżej niż ustawa (art. 1 ust. 2–3). Tego nie liczymy.',
+      'Dla nauczycieli odpis wynika z Karty Nauczyciela, a uczelni publicznych ten sposób liczenia nie dotyczy (art. 5 ust. 8). W jednostkach podległych ministrowi spraw wewnętrznych, w więziennictwie i u pracowników cywilnych wojska odpis może określać rozporządzenie, najwyżej tyle co ustawa (art. 1 ust. 2–3). Tego nie liczymy.',
     );
   }
   if (musi) {

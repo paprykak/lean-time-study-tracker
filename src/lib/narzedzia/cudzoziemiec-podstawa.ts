@@ -155,7 +155,7 @@ export function podstawaPracy(obywatelstwo: Obywatelstwo, pobyt: Pobyt): Wynik {
   if (w.werdykt === 'oswiadczenie-lub-zezwolenie' || w.werdykt === 'zezwolenie') {
     obowiazki.push(
       { tekst: 'Pracodawca przekazuje umowę do urzędu przed powierzeniem pracy', podstawa: `art. 17 ust. 1 pkt 2 i art. 68 ust. 1 pkt 2 ${U}` },
-      { tekst: 'Wynagrodzenie nie niższe niż płaca minimalna i płaca osób na porównywalnym stanowisku', podstawa: `art. 30 ust. 1 pkt 2 i art. 65 ust. 1 pkt 1 ${U}` },
+      { tekst: 'Wynagrodzenie co najmniej takie jak płaca minimalna i płaca osób na porównywalnym stanowisku', podstawa: `art. 30 ust. 1 pkt 2 i art. 65 ust. 1 pkt 1 ${U}` },
     );
   }
   if (zgloszenie) obowiazki.push(zgloszenie);

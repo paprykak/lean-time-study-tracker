@@ -225,7 +225,7 @@ const faq = [
       const [blad, zle]: [string | null, (Element | null)[]] =
         !(stawka > 0 && stawka < 1_000_000) ? ['Wpisz pensję miesięczną, na przykład 6000.', [el('stawka')]]
         : !(od >= 1 && do_ <= dniMies && od <= do_)
-          ? [`Dni umowy wpisz od 1 do ${dniMies}, pierwszy nie później niż ostatni.`, [od >= 1 && od <= dniMies ? null : el('od'), do_ >= 1 && do_ <= dniMies && od <= do_ ? null : el('do')]]
+          ? [`Dni umowy wpisz od 1 do ${dniMies}, pierwszy przed ostatnim albo ten sam.`, [od >= 1 && od <= dniMies ? null : el('od'), do_ >= 1 && do_ <= dniMies && od <= do_ ? null : el('do')]]
         : !(dniL4 >= 0) ? ['Dni L4 wpisz jako liczbę całkowitą.', [el('l4')]]
         : dniL4 > do_ - od + 1 ? [`W tym miesiącu umowa trwa ${odmiana(do_ - od + 1, ['dzień', 'dni', 'dni'])}: tyle najwyżej może mieć L4.`, [el('l4')]]
         : !(nieob >= 0) ? ['Godziny nieobecności wpisz jako liczbę, na przykład 16.', [el('nieobecnosc')]]

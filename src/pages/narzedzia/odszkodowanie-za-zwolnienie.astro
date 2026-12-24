@@ -16,15 +16,15 @@ const wsp = wspolczynnik(ROK).toLocaleString('pl-PL', { maximumFractionDigits: 2
 const faq = [
   {
     pytanie: 'Ile odszkodowania za niezgodne z prawem wypowiedzenie?',
-    odpowiedz: 'Wynagrodzenie za okres od 2 tygodni do 3 miesięcy, ale nie mniej niż za okres wypowiedzenia (art. 47¹ Kodeksu pracy). Przy umowie na czas określony, która skończyła się przed wyrokiem albo zaraz się skończy, za czas do końca umowy, najwyżej za 3 miesiące. Konkretną kwotę w tych granicach ustala sąd pracy.',
+    odpowiedz: 'Wynagrodzenie za okres od 2 tygodni do 3 miesięcy, ale co najmniej za okres wypowiedzenia (art. 47¹ Kodeksu pracy). Przy umowie na czas określony, która skończyła się przed wyrokiem albo zaraz się skończy, za czas do końca umowy, najwyżej za 3 miesiące. Konkretną kwotę w tych granicach ustala sąd pracy.',
   },
   {
     pytanie: 'Ile odszkodowania za niesłuszną dyscyplinarkę?',
-    odpowiedz: 'Wynagrodzenie za okres wypowiedzenia, a przy umowie na czas określony za czas do końca umowy, nie więcej niż za okres wypowiedzenia (art. 58 Kodeksu pracy). Zamiast odszkodowania możesz żądać przywrócenia do pracy (art. 56 § 1). Gdy dyscyplinarka przyszła w trakcie okresu wypowiedzenia, należy się wyłącznie odszkodowanie za czas do końca wypowiedzenia (art. 60).',
+    odpowiedz: 'Wynagrodzenie za okres wypowiedzenia, a przy umowie na czas określony za czas do końca umowy, najwyżej za okres wypowiedzenia (art. 58 Kodeksu pracy). Zamiast odszkodowania możesz żądać przywrócenia do pracy (art. 56 § 1). Gdy dyscyplinarka przyszła w trakcie okresu wypowiedzenia, należy się wyłącznie odszkodowanie za czas do końca wypowiedzenia (art. 60).',
   },
   {
     pytanie: 'Co mi się należy, gdy odchodzę z pracy z winy pracodawcy?',
-    odpowiedz: 'Gdy pracodawca ciężko naruszył podstawowe obowiązki wobec Ciebie, możesz rozwiązać umowę bez wypowiedzenia i dostajesz odszkodowanie w wysokości wynagrodzenia za okres wypowiedzenia, przy umowie na czas określony za czas do końca umowy, nie więcej niż za okres wypowiedzenia (art. 55 § 1¹ Kodeksu pracy). Oświadczenie składasz na piśmie z przyczyną, w ciągu miesiąca od dowiedzenia się o naruszeniu (art. 55 § 2 w związku z art. 52 § 2). Skutki są takie jak przy wypowiedzeniu przez pracodawcę (art. 55 § 3).',
+    odpowiedz: 'Gdy pracodawca ciężko naruszył podstawowe obowiązki wobec Ciebie, możesz rozwiązać umowę bez wypowiedzenia i dostajesz odszkodowanie w wysokości wynagrodzenia za okres wypowiedzenia, przy umowie na czas określony za czas do końca umowy, najwyżej za okres wypowiedzenia (art. 55 § 1¹ Kodeksu pracy). Oświadczenie składasz na piśmie z przyczyną, w ciągu miesiąca od dowiedzenia się o naruszeniu (art. 55 § 2 w związku z art. 52 § 2). Skutki są takie jak przy wypowiedzeniu przez pracodawcę (art. 55 § 3).',
   },
   {
     pytanie: 'Ile mam czasu na pozew o odszkodowanie za zwolnienie?',
@@ -32,7 +32,7 @@ const faq = [
   },
   {
     pytanie: 'Czy pracodawca może żądać odszkodowania od pracownika?',
-    odpowiedz: 'Tak, gdy pracownik rozwiązał umowę bez wypowiedzenia z powodu rzekomego ciężkiego naruszenia obowiązków przez pracodawcę, a sąd uzna to za nieuzasadnione (art. 61¹ Kodeksu pracy). Odszkodowanie wynosi wtedy wynagrodzenie za okres wypowiedzenia, a przy umowie na czas określony za czas do końca umowy, nie więcej niż za okres wypowiedzenia (art. 61² § 1).',
+    odpowiedz: 'Tak, gdy pracownik rozwiązał umowę bez wypowiedzenia z powodu rzekomego ciężkiego naruszenia obowiązków przez pracodawcę, a sąd uzna to za nieuzasadnione (art. 61¹ Kodeksu pracy). Odszkodowanie wynosi wtedy wynagrodzenie za okres wypowiedzenia, a przy umowie na czas określony za czas do końca umowy, najwyżej za okres wypowiedzenia (art. 61² § 1).',
   },
 ];
 ---
@@ -106,11 +106,11 @@ const faq = [
         <caption class="sr-only">Odszkodowanie za rozwiązanie umowy o pracę z naruszeniem prawa według Kodeksu pracy</caption>
         <thead><tr><th scope="col">Sytuacja</th><th scope="col">Odszkodowanie</th></tr></thead>
         <tbody>
-          <tr><th scope="row">Wypowiedzenie niezgodne z prawem albo nieuzasadnione (art. 45 i 47<sup>1</sup>)</th><td>od 2 tygodni do 3 miesięcy wynagrodzenia, nie mniej niż za okres wypowiedzenia; przy umowie na czas określony, która minęła przed wyrokiem albo zaraz minie, za czas do jej końca, najwyżej 3 miesiące</td></tr>
-          <tr><th scope="row">Dyscyplinarka niezgodna z prawem (art. 56 i 58)</th><td>za okres wypowiedzenia; przy umowie na czas określony za czas do jej końca, nie więcej niż za okres wypowiedzenia</td></tr>
+          <tr><th scope="row">Wypowiedzenie niezgodne z prawem albo nieuzasadnione (art. 45 i 47<sup>1</sup>)</th><td>od 2 tygodni do 3 miesięcy wynagrodzenia, co najmniej za okres wypowiedzenia; przy umowie na czas określony, która minęła przed wyrokiem albo zaraz minie, za czas do jej końca, najwyżej 3 miesiące</td></tr>
+          <tr><th scope="row">Dyscyplinarka niezgodna z prawem (art. 56 i 58)</th><td>za okres wypowiedzenia; przy umowie na czas określony za czas do jej końca, najwyżej za okres wypowiedzenia</td></tr>
           <tr><th scope="row">Dyscyplinarka w trakcie wypowiedzenia (art. 60)</th><td>tylko odszkodowanie, za czas do końca okresu wypowiedzenia</td></tr>
           <tr><th scope="row">Okres próbny wypowiedziany z naruszeniem przepisów (art. 50 § 1)</th><td>tylko odszkodowanie, za czas do końca okresu próbnego</td></tr>
-          <tr><th scope="row">Odejście bez wypowiedzenia z winy pracodawcy (art. 55 § 1<sup>1</sup>)</th><td>za okres wypowiedzenia; przy umowie na czas określony za czas do jej końca, nie więcej niż za okres wypowiedzenia</td></tr>
+          <tr><th scope="row">Odejście bez wypowiedzenia z winy pracodawcy (art. 55 § 1<sup>1</sup>)</th><td>za okres wypowiedzenia; przy umowie na czas określony za czas do jej końca, najwyżej za okres wypowiedzenia</td></tr>
           <tr><th scope="row">Odejście bez podstawy, roszczenie pracodawcy (art. 61<sup>1</sup> i 61<sup>2</sup>)</th><td>tak samo jak wyżej, tylko płaci pracownik</td></tr>
         </tbody>
       </table>
