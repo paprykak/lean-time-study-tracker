@@ -94,7 +94,7 @@ const DLUGI = [
         </div>
         <div data-dla="etat zlecenie">
           <label for="pw-rok" class="etykieta-pola">Rok wypłaty</label>
-          <select id="pw-rok" name="rok" class="pole mt-1" data-rok-biezacy>
+          <select id="pw-rok" name="rok" class="pole mt-1" data-rok-biezacy data-brak-roku="Płacę minimalną na następny rok rząd ogłasza do 15 września.">
             {LATA.map((r) => <option value={String(r)} selected={r === rok}>{r}</option>)}
           </select>
         </div>
@@ -229,7 +229,7 @@ const DLUGI = [
     <h2 id="zasilek">Zasiłek, emerytura i renta z ZUS</h2>
     <ul>
       <li>Granice: 60% przy alimentach, 25% przy innych długach, razem najwyżej 60%. Liczy się je od kwoty brutto (art. 140 ust. 1, 6 i 7 ustawy o emeryturach i rentach z FUS, art. 833 § 5 KPC).</li>
-      <li>Na rękę musi zostać {zl(ZUS.alimenty)} przy alimentach i {zl(ZUS.inne)} przy innych długach (art. 141 ust. 1). To kwoty od {dataPoPolsku(ZUS.od)} Nowe zaczną obowiązywać {dataPoPolsku(ZUS_NASTEPNE)}</li>
+      <li>Na rękę musi zostać {zl(ZUS.alimenty)} przy alimentach i {zl(ZUS.inne)} przy innych długach (art. 141 ust. 1). To kwoty od {dataPoPolsku(ZUS.od)} ZUS ogłasza nowe co roku od 1 marca; następna zmiana: {dataPoPolsku(ZUS_NASTEPNE)}</li>
       <li>Gdy w jednym miesiącu dostajesz pensję i zasiłek, liczymy je osobno, bo mają inne przepisy. To nasze założenie; o kilku dochodach piszemy niżej.</li>
       <li>Gdy ZUS sam odzyskuje nieopłacone składki albo nadpłacone świadczenia, granica to 50%, a wolne jest 1121,28 zł (art. 139–141). Kalkulator tego nie liczy.</li>
       <li>Dodatku pielęgnacyjnego nie wlicza się przy ustalaniu kwoty wolnej z emerytury i renty (art. 141 ust. 3).</li>
@@ -254,6 +254,7 @@ const DLUGI = [
 </StronaNarzedzia>
 <script>
   import { wpisanaLiczba } from '../../lib/narzedzia/format';
+  import { ustawDzisiejszeWartosci } from '../../lib/narzedzia/dzis-w-formularzu';
   import { liczPoPowrocie, pokazBlad } from '../../lib/narzedzia/formularz';
   import { KOMUNIKATY, bladPotracen, opisPotracen, type BladPotracen, type DanePotracen, type OpisPotracen, type Rodzaj } from '../../lib/narzedzia/potracenia';
   import { typografia } from '../../lib/typografia.mjs';
@@ -315,6 +316,7 @@ const DLUGI = [
     form.addEventListener('input', przelicz);
     form.addEventListener('change', przelicz);
     form.addEventListener('submit', (e) => e.preventDefault());
+    ustawDzisiejszeWartosci(form);
     liczPoPowrocie(przelicz);
     przelicz();
   }

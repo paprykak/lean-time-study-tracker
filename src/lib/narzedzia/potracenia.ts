@@ -160,7 +160,7 @@ export function opisPotracen(d: DanePotracen): OpisPotracen {
   if (d.rodzaj === 'zlecenie' && pelnaOchrona) uwagi.push('Ta ochrona działa tylko wtedy, gdy wypłaty się powtarzają i służą Twojemu utrzymaniu albo są jedynym dochodem. Zleceniodawca może o tym nie wiedzieć, więc napisz do komornika.');
   if (d.rodzaj === 'etat' && d.brutto < PLACA_MINIMALNA[d.rok].miesiecznie * d.etat) uwagi.push('To mniej niż płaca minimalna dla tego etatu. Sprawdź etat i rok.');
   if (d.alimenty !== null && d.rodzaj !== 'zasilek' && pelnaOchrona) uwagi.push('Przy alimentach nie ma kwoty wolnej: potrącić wolno do 3/5 kwoty na rękę, także z płacy minimalnej.');
-  if (d.rodzaj === 'zasilek') uwagi.push(`Kwoty wolne obowiązują od ${dataPoPolsku(ZUS.od)} i zmienią się ${dataPoPolsku(ZUS_NASTEPNE)} Jeśli ZUS sam odzyskuje składki albo nadpłacone świadczenia, granice są inne.`);
+  if (d.rodzaj === 'zasilek') uwagi.push(`Kwoty wolne według ZUS od ${dataPoPolsku(ZUS.od)}; następna zmiana ${dataPoPolsku(ZUS_NASTEPNE)} Jeśli ZUS sam odzyskuje składki albo nadpłacone świadczenia, granice są inne.`);
   const kwota = (dlug: Dlug, x: number) => (dlug === null ? 'nie zaznaczono' : x > 0 ? `do ${zl(x)}` : 'nic');
   // Kwota wolna, która dotyczy zaznaczonych długów (przy samych alimentach z pensji nie ma żadnej).
   const przyZaliczce = d.rodzaj === 'etat' && d.zaliczka !== null ? zl(kwotaWolna(d.rok, d.etat, CZESC_WOLNA.zaliczka, d)) : null;

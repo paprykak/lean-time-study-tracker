@@ -115,7 +115,7 @@ describe('dane i opis', () => {
     expect(t({ brutto: 2403 }).uwaga).toContain('Sprawdź etat i rok');
     expect(t({ brutto: 2403, etat: 0.5 }).uwaga).toBe('');
     expect(t({ rodzaj: 'zlecenie' }).uwaga).toContain('działa tylko wtedy');
-    expect(t({ rodzaj: 'zasilek', brutto: 4000 }).uwaga).toContain('od 1 marca 2026 r. i zmienią się 1 marca 2027 r. Jeśli');
+    expect(t({ rodzaj: 'zasilek', brutto: 4000 }).uwaga).toContain('od 1 marca 2026 r.; następna zmiana 1 marca 2027 r. Jeśli');
     expect(nettoPensji(6000, TYPOWE)).toBe(4420.43);
   });
 });

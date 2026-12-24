@@ -325,16 +325,16 @@ export function uruchomKalendarz(korzen: HTMLElement) {
     );
   };
 
-  const ustawListy = (st: Stan) => {
+  const ustawListy = (wybranyRok: number) => {
     const teraz = Number(dzis.slice(0, 4));
-    const lata = [...new Set([teraz, teraz + 1, teraz + 2, st.rok])].filter((r) => r >= ROK_OD && r <= ROK_DO).sort();
+    const lata = [...new Set([teraz, teraz + 1, teraz + 2, wybranyRok])].filter((r) => r >= ROK_OD && r <= ROK_DO).sort();
     const rok = w<HTMLSelectElement>('rok');
     if ([...rok.options].map((x) => x.value).join() !== lata.join()) rok.replaceChildren(...lata.map((r) => el('option', { tekst: String(r), atrybuty: { value: String(r) } })));
-    rok.value = String(st.rok);
+    rok.value = String(wybranyRok);
     const miesiac = w<HTMLSelectElement>('miesiac');
     if (!miesiac.options.length) {
       miesiac.replaceChildren(...Array.from({ length: 12 }, (_, i) => el('option', { tekst: nazwaMiesiaca(i + 1), atrybuty: { value: String(i + 1) } })));
-      miesiac.value = String(st.rok === teraz ? Number(dzis.slice(5, 7)) : 1);
+      miesiac.value = String(wybranyRok === teraz ? Number(dzis.slice(5, 7)) : 1);
     }
   };
 
@@ -349,6 +349,7 @@ export function uruchomKalendarz(korzen: HTMLElement) {
     pokazGrupe();
     pokazWlasny();
     pokazMiejsca();
+    ustawListy(stan?.rok ?? domyslnyRok(dzis));
     if (dlaBrygady) return rysujWyborBrygady(stan!);
     if (!stan) {
       w('dzis').textContent = 'Wskaż swoje miejsce w cyklu';
@@ -356,7 +357,6 @@ export function uruchomKalendarz(korzen: HTMLElement) {
       w('wolne').textContent = '';
       return;
     }
-    ustawListy(stan);
     rysujDzis(stan);
     rysujLegende(stan);
     const miesiac = miesiace.rok === stan.rok ? widocznyMiesiac() : stan.rok === Number(dzis.slice(0, 4)) ? Number(dzis.slice(5, 7)) : 1;
@@ -693,6 +693,10 @@ export function uruchomKalendarz(korzen: HTMLElement) {
     zAdresu();
     rysuj();
   });
+
+  // Nagłówek z roku budowania: strona nieprzebudowana po Nowym Roku pokazuje rok, który naprawdę układamy.
+  const naglowek = document.querySelector('h1');
+  if (naglowek?.textContent) naglowek.textContent = naglowek.textContent.replace(/20\d\d/, String(domyslnyRok(dzis)));
 
   poleDnia.value = dzis;
   zAdresu();
