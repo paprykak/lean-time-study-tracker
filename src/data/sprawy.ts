@@ -151,6 +151,9 @@ export const HASLA: Record<string, string[]> = {
   // Podpowiedzi „czy pracodawca może zmusić do nadgodzin”, „odmowa nadgodzin”, „czy muszę zostać po godzinach”,
   // „czy nadgodziny są obowiązkowe”, „odmowa nadgodzin dziecko do lat 8”, „nadgodziny ile maksymalnie”.
   'odmowa-nadgodzin': ['odmowa nadgodzin', 'czy muszę zostać po godzinach', 'zostać po godzinach', 'każą zostać dłużej', 'czy nadgodziny są obowiązkowe', 'zmuszanie do nadgodzin', 'nadgodziny w ciąży', 'nadgodziny dziecko do lat 8', 'nadgodziny bez zgody', 'limit nadgodzin', 'nadgodziny ile maksymalnie', '150 godzin nadliczbowych'],
+  // Pakiet „sprzeciw-zus” (2026-12-24): podpowiedzi Google (pl) „sprzeciw od orzeczenia lekarza orzecznika zus”, „sprzeciw zus”,
+  // „odwołanie od decyzji zus”, „komisja lekarska zus”. Samo „sprzeciw” zostaje przy karze porządkowej.
+  'sprzeciw-od-orzeczenia-zus': ['sprzeciw ZUS', 'sprzeciw do ZUS', 'sprzeciw od orzeczenia lekarza orzecznika ZUS', 'sprzeciw od orzeczenia ZUS wzór', 'sprzeciw do komisji lekarskiej ZUS', 'komisja lekarska ZUS', 'OL-4', 'odwołanie od orzeczenia lekarza orzecznika ZUS', 'odwołanie od decyzji ZUS termin', 'odwołanie od decyzji ZUS wzór', 'jak odwołać się od decyzji ZUS', 'odwołanie od decyzji ZUS w sprawie renty', 'ile dni na odwołanie od decyzji ZUS', 'ZUS odmówił renty', 'pismo z ZUS'],
   // Podpowiedzi Google (pl) z 2026-12-24: „zmiany w prawie pracy 2027”, „nowe prawo pracy 2027”, „zmiany dla pracowników 2027”, „zmiany w l4 2027”.
   'zmiany-w-prawie-pracy-2027': ['zmiany w prawie pracy', 'nowe prawo pracy', 'nowe przepisy', 'zmiany dla pracowników', 'zmiany w L4', 'co się zmienia od stycznia', 'renta wdowia'],
   // Pakiet „odsetki” (2026-12-24): sprawa niezapłaconej pensji; „spóźniona wypłata” zostaje przy terminie wypłaty, a „zaległa wypłata” przy przedawnieniu.
