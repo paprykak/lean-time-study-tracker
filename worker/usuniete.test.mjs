@@ -28,6 +28,7 @@ describe('usunięte adresy (410 i 301)', () => {
 
   it('krótki adres /grafik prowadzi do kalendarza brygadowego', () => {
     expect(usuniety('/grafik')).toEqual({ 301: '/narzedzia/kalendarz-brygadowy' });
+    expect(usuniety('/oferta')).toEqual({ 301: '/narzedzia/porownaj-oferty-pracy' });
     expect(usuniety('/grafik/')).toEqual({ 301: '/narzedzia/kalendarz-brygadowy' });
     expect(usuniety('/grafiki')).toBeNull();
   });

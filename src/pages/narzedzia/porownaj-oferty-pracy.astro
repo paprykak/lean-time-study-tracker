@@ -1,0 +1,229 @@
+---
+// Porównanie dwóch ofert pracy z hali: ile zostaje na miesiąc i ile za godzinę od drzwi do drzwi. Projekt i założenia:
+// prompty/04-porownaj-oferty.md. Logika: src/lib/narzedzia/oferta.ts (testy obok, niezależny rachunek raporty/oferta/),
+// ekran: src/components/narzedzia/porownaj-oferty.ts i .css.
+import StronaNarzedzia from '../../components/narzedzia/StronaNarzedzia.astro';
+import '../../components/narzedzia/porownaj-oferty.css';
+import { LATA, PLACA_MINIMALNA } from '../../data/prawo';
+import { domyslnyRok } from '../../lib/narzedzia/brygady';
+import { zl } from '../../lib/narzedzia/format';
+import { MAKS_NAZWA_OFERTY, NAZWY_DOMYSLNE, ZA, ZMIANY, dodatekUstawowy, godzinyRoku, policzOferte, type Oferta } from '../../lib/narzedzia/oferta';
+import { dzisWPolsce } from '../../lib/narzedzia/terminy';
+
+const rok = Math.min(domyslnyRok(dzisWPolsce()), LATA.at(-1)!);
+const minimum = PLACA_MINIMALNA[rok];
+
+// Przykład na danych fikcyjnych: ta sama praca na trzy zmiany, etat bliżej domu i zlecenie z wyższą stawką dalej.
+const PRZYKLAD: Oferta[] = [
+  { nazwa: NAZWY_DOMYSLNE[0], umowa: 'praca', kwota: 5800, za: 'mb', zmiany: 'trzy', tydzien: 40, noc: null, premia: 0, premiaPewna: false, dojazd: 20, koszt: 150, przerwa: 0 },
+  { nazwa: NAZWY_DOMYSLNE[1], umowa: 'zlecenie', kwota: 40, za: 'hb', zmiany: 'trzy', tydzien: 40, noc: null, premia: 400, premiaPewna: false, dojazd: 45, koszt: 300, przerwa: 30 },
+];
+const oferty = (['a', 'b'] as const).map((x, i) => ({ x, o: PRZYKLAD[i], domyslna: NAZWY_DOMYSLNE[i] }));
+
+// Ta sama stawka na etacie i na zleceniu: ile kosztuje bezpłatny urlop.
+const wspolna = { nazwa: '', kwota: 36, za: 'hb', zmiany: 'dzien', tydzien: 40, noc: null, premia: 0, premiaPewna: false, dojazd: 0, koszt: 0, przerwa: 0 } as const;
+const etat36 = policzOferte({ ...wspolna, umowa: 'praca' }, { wiek: 'zwykle', urlop: 26 }, rok);
+const zlecenie36 = policzOferte({ ...wspolna, umowa: 'zlecenie' }, { wiek: 'zwykle', urlop: 26 }, rok);
+const cale = (x: number) => `${Math.round(x).toLocaleString('pl-PL')} zł`;
+
+const faq = [
+  {
+    pytanie: 'Czy pracodawca musi podać stawkę, zanim podpiszę umowę?',
+    odpowiedz: 'Tak. Osoba ubiegająca się o pracę dostaje od pracodawcy informację o wynagrodzeniu, jego początkowej wysokości albo przedziale (art. 18^3ca Kodeksu pracy). Pracodawca może ją podać w ogłoszeniu, przed rozmową albo najpóźniej przed nawiązaniem stosunku pracy. O zarobki w obecnej i poprzednich pracach pytać mu nie wolno.',
+  },
+  {
+    pytanie: 'Co się bardziej opłaca: umowa o pracę czy zlecenie?',
+    odpowiedz: `Przy tej samej stawce brutto za godzinę zwykle etat, bo płaci za urlop. Przykład na ${rok} rok: 36 zł brutto za godzinę, 26 dni wolnych. Etat daje przeciętnie ${cale(etat36.naReke)} na rękę na miesiąc, zlecenie ${cale(zlecenie36.naReke)}, bo wolne dni są bezpłatne. Etat daje też dodatki za noc i nadgodziny i ochronę przed zwolnieniem. Student do 26 lat na zleceniu nie płaci składek ani podatku, więc u niego wynik bywa odwrotny.`,
+  },
+  {
+    pytanie: 'Czy premia z ogłoszenia jest pewna?',
+    odpowiedz: 'Tylko wtedy, gdy umowa, regulamin albo układ zbiorowy mówi, za co i ile się należy. Premii uznaniowej pracodawca może nie wypłacić. Dlatego liczymy ją osobno, dopóki nie zaznaczysz, że masz ją na piśmie.',
+  },
+  {
+    pytanie: 'Ile wynosi dodatek za pracę w nocy?',
+    odpowiedz: `Na etacie co najmniej 20% stawki godzinowej z płacy minimalnej (art. 151^8 § 1 Kodeksu pracy): w ${rok} roku średnio ${zl(dodatekUstawowy(rok))} brutto za godzinę. Na zleceniu przepis go nie daje: dostaniesz go tylko wtedy, gdy jest w umowie.`,
+  },
+  {
+    pytanie: 'Dlaczego dojazd liczy się do godziny?',
+    odpowiedz: 'Bo to czas, którego nie masz dla siebie, a nikt za niego nie płaci. 45 minut w jedną stronę to przy ośmiogodzinnych zmianach ponad 25 godzin na miesiąc. Oferta z wyższą stawką, ale daleko od domu, potrafi dać mniej za godzinę niż gorzej płatna praca za rogiem.',
+  },
+];
+---
+<StronaNarzedzia
+  slug="porownaj-oferty-pracy"
+  tytul="Porównaj dwie oferty pracy: ile na rękę"
+  opis="Porównaj dwie oferty pracy z hali: ile zostaje na rękę i ile za godzinę z dojazdem. Etat i zlecenie, nocki, premia, niepłatna przerwa. Bez konta."
+  h1="Porównaj dwie oferty pracy"
+  lead="Wpisz kwoty z ogłoszeń. Policzymy, ile zostaje na miesiąc i ile naprawdę wychodzi za godzinę: po składkach i podatku, z nockami, dojazdem i niepłatną przerwą."
+  faq={faq}
+>
+  <div data-oferty>
+    <form class="kalkulator" novalidate aria-labelledby="kalkulator-tytul">
+      <div class="kalkulator-pola">
+        <h2 id="kalkulator-tytul" class="tytul-m">Dwie oferty</h2>
+        <p class="meta mt-1" data-w="przyklad">W polach jest przykład na zmyślonych danych. Wpisz swoje.</p>
+        <div class="para-pol mt-4">
+          <div>
+            <label for="o-wiek" class="etykieta-pola">Twój wiek</label>
+            <select id="o-wiek" name="wiek" class="pole mt-1">
+              <option value="zwykle" selected>ponad 26 lat</option>
+              <option value="do26">do 26 lat</option>
+              <option value="student">do 26 lat, uczę się</option>
+            </select>
+          </div>
+          <div>
+            <label for="o-urlop" class="etykieta-pola">Urlop na etacie</label>
+            <select id="o-urlop" name="urlop" class="pole mt-1">
+              <option value="20">20 dni</option>
+              <option value="26" selected>26 dni</option>
+            </select>
+          </div>
+        </div>
+
+        {oferty.map(({ x, o, domyslna }) => (
+          <fieldset class="oferta mt-5">
+            <legend>{domyslna}</legend>
+            <div class="przelacznik" role="radiogroup" aria-label="Umowa">
+              <label><input type="radio" name={`${x}-umowa`} value="praca" checked={o.umowa === 'praca'} /> Umowa o pracę</label>
+              <label><input type="radio" name={`${x}-umowa`} value="zlecenie" checked={o.umowa === 'zlecenie'} /> Zlecenie</label>
+            </div>
+            <div class="para-pol para-kwota mt-3">
+              <div>
+                <label for={`${x}-kwota`} class="etykieta-pola">Kwota z ogłoszenia</label>
+                <input id={`${x}-kwota`} name={`${x}-kwota`} type="text" inputmode="decimal" class="pole mt-1" value={o.kwota} aria-describedby={`${x}-blad`} />
+              </div>
+              <div>
+                <label for={`${x}-za`} class="etykieta-pola">Co to za kwota?</label>
+                <select id={`${x}-za`} name={`${x}-za`} class="pole mt-1">
+                  {Object.entries(ZA).map(([v, n]) => <option value={v} selected={v === o.za}>{n}</option>)}
+                </select>
+              </div>
+            </div>
+            <div class="mt-3">
+              <label for={`${x}-zmiany`} class="etykieta-pola">Zmiany</label>
+              <select id={`${x}-zmiany`} name={`${x}-zmiany`} class="pole mt-1">
+                {Object.entries(ZMIANY).map(([v, z]) => <option value={v} selected={v === o.zmiany}>{z.nazwa}</option>)}
+              </select>
+            </div>
+            <div class="para-pol mt-3">
+              <div>
+                <label for={`${x}-dojazd`} class="etykieta-pola">Dojazd w jedną stronę (min)</label>
+                <input id={`${x}-dojazd`} name={`${x}-dojazd`} type="text" inputmode="numeric" class="pole mt-1" value={o.dojazd} aria-describedby={`${x}-blad`} />
+              </div>
+              <div>
+                <label for={`${x}-koszt`} class="etykieta-pola">Koszt dojazdów na miesiąc (zł)</label>
+                <input id={`${x}-koszt`} name={`${x}-koszt`} type="text" inputmode="decimal" class="pole mt-1" value={o.koszt || ''} aria-describedby={`${x}-blad`} />
+              </div>
+            </div>
+            <details class="mt-3" data-wiecej={x} open={o.premia > 0 || o.przerwa > 0}>
+              <summary class="rozwin text-[0.9375rem] font-semibold">Premia, przerwa, dodatek za noc, nazwa</summary>
+              <div class="para-pol mt-1">
+                <div>
+                  <label for={`${x}-premia`} class="etykieta-pola">Premia na miesiąc (zł brutto)</label>
+                  <input id={`${x}-premia`} name={`${x}-premia`} type="text" inputmode="decimal" class="pole mt-1" value={o.premia || ''} aria-describedby={`${x}-blad`} />
+                </div>
+                <div>
+                  <label for={`${x}-przerwa`} class="etykieta-pola">Niepłatna przerwa na zmianie (min)</label>
+                  <input id={`${x}-przerwa`} name={`${x}-przerwa`} type="text" inputmode="numeric" class="pole mt-1" value={o.przerwa || ''} aria-describedby={`${x}-blad`} />
+                </div>
+                <div data-w={`noc-${x}`}>
+                  <label for={`${x}-noc`} class="etykieta-pola">Dodatek za noc (zł brutto za godzinę)</label>
+                  <input id={`${x}-noc`} name={`${x}-noc`} type="text" inputmode="decimal" class="pole mt-1" placeholder="nie podano" value={o.noc ?? ''} aria-describedby={`${x}-blad`} />
+                </div>
+                <div>
+                  <label for={`${x}-tydzien`} class="etykieta-pola">Godziny na tydzień</label>
+                  <input id={`${x}-tydzien`} name={`${x}-tydzien`} type="text" inputmode="decimal" class="pole mt-1" value={o.tydzien} aria-describedby={`${x}-blad`} />
+                </div>
+              </div>
+              <div class="mt-3">
+                <label for={`${x}-nazwa`} class="etykieta-pola">Nazwa oferty, na przykład firma</label>
+                <input id={`${x}-nazwa`} name={`${x}-nazwa`} type="text" class="pole mt-1" maxlength={MAKS_NAZWA_OFERTY} value={domyslna} />
+              </div>
+              <p class="mt-3" data-w={`pewna-${x}`} hidden={!o.premia}>
+                <label class="inline-flex min-h-11 items-center gap-3"><input type="checkbox" name={`${x}-pewna`} class="size-5 accent-akcent-tekst" checked={o.premiaPewna} /> <span>Premia jest na piśmie: w umowie albo regulaminie</span></label>
+              </p>
+            </details>
+            <p id={`${x}-blad`} class="blad-pola" data-w={`blad-${x}`} role="alert" hidden></p>
+          </fieldset>
+        ))}
+      </div>
+
+      <div class="kalkulator-wynik" aria-labelledby="wynik-tytul">
+        <h2 id="wynik-tytul" class="etykieta">Która daje więcej</h2>
+        <div aria-live="polite" aria-atomic="true">
+          <p class="wynik-data" data-w="glowne">—</p>
+          <p class="mt-2" data-w="dalej"></p>
+        </div>
+        <div data-w="szczegoly">
+          <table class="porownanie mt-5">
+            <caption class="sr-only">Dwie oferty obok siebie, przeciętnie w {rok} roku</caption>
+            <thead><tr><td></td><th scope="col" data-w="nazwa-a">{NAZWY_DOMYSLNE[0]}</th><th scope="col" data-w="nazwa-b">{NAZWY_DOMYSLNE[1]}</th></tr></thead>
+            <tbody>
+              <tr class="wazny"><th scope="row">Zostaje na miesiąc: na rękę minus dojazdy</th><td data-w="zostaje-a"></td><td data-w="zostaje-b"></td></tr>
+              <tr class="wazny"><th scope="row">Za godzinę od wyjścia z domu do powrotu</th><td data-w="drzwi-a"></td><td data-w="drzwi-b"></td></tr>
+              <tr><th scope="row">Na rękę na miesiąc</th><td data-w="reka-a"></td><td data-w="reka-b"></td></tr>
+              <tr><th scope="row">Na rękę za godzinę pracy</th><td data-w="godzina-a"></td><td data-w="godzina-b"></td></tr>
+              <tr><th scope="row">Brutto na miesiąc</th><td data-w="brutto-a"></td><td data-w="brutto-b"></td></tr>
+              <tr><th scope="row">Poza domem na miesiąc</th><td data-w="poza-a"></td><td data-w="poza-b"></td></tr>
+              <tr><th scope="row">Nocki na miesiąc</th><td data-w="nocki-a"></td><td data-w="nocki-b"></td></tr>
+            </tbody>
+          </table>
+          <p class="meta mt-2">Przeciętny miesiąc w {rok} roku, z urlopem. Etat płaci za urlop, zlecenie nie.</p>
+          <h3 class="etykieta mt-6">Zapytaj przed podpisem</h3>
+          {(['a', 'b'] as const).map((x, i) => (
+            <>
+              <h4 class="mt-3 font-bold" data-w={`pytania-tytul-${x}`}>{NAZWY_DOMYSLNE[i]}</h4>
+              <ul class="pytania mt-2" data-w={`pytania-${x}`}></ul>
+            </>
+          ))}
+          <p class="mt-6"><button type="button" class="przycisk przycisk-obrys" data-w="wyslij">Wyślij porównanie</button></p>
+          <p class="meta mt-2" data-w="komunikat" role="status"></p>
+        </div>
+        <noscript><p class="wynik-uwaga">Porównanie liczy się w przeglądarce i potrzebuje JavaScriptu.</p></noscript>
+      </div>
+    </form>
+  </div>
+
+  <Fragment slot="wyjasnienie">
+    <h2 id="jak-liczymy">Jak liczymy</h2>
+    <ul>
+      <li>Bierzemy cały {rok} rok: {godzinyRoku(rok)} godzin do przepracowania na pełnym etacie, minus dni urlopu. W obu ofertach masz tyle samo wolnego. Etat płaci za urlop, zlecenie tylko za przepracowane godziny.</li>
+      <li>Na rękę: składki, zdrowotna i zaliczka na podatek, ze złożonym PIT-2 i podstawowymi kosztami, bez PPK. Zlecenie liczymy jako jedyne źródło ubezpieczenia, bez dobrowolnego chorobowego.</li>
+      <li>Kwotę „na rękę” z ogłoszenia przeliczamy najpierw na brutto dla Twojej umowy i wieku, bo ogłoszenia liczą ją różnie.</li>
+      <li>Dodatek za noc na etacie: co najmniej ten z Kodeksu pracy, za 8 godzin każdej nocki między 22:00 a 6:00. Na zleceniu tylko taki, jaki jest w ogłoszeniu.</li>
+      <li>Godzina od wyjścia z domu do powrotu to kwota na rękę minus koszt dojazdów, podzielona przez godziny pracy, dojazdy w obie strony i niepłatne przerwy.</li>
+      <li>Nie liczymy nadgodzin, dodatków za niedziele i święta ani benefitów. Nadgodziny i nocki w konkretnym miesiącu policzy <a href="/narzedzia/wyplata-z-nadgodzinami">wypłata z nadgodzinami</a>.</li>
+    </ul>
+
+    <h2 id="na-co-patrzec">Na co patrzeć w ogłoszeniu</h2>
+    <div class="tabela">
+      <table>
+        <caption class="sr-only">Zwroty z ogłoszeń i pytania, które warto zadać</caption>
+        <thead><tr><th scope="col">W ogłoszeniu</th><th scope="col">O co zapytać</th></tr></thead>
+        <tbody>
+          <tr><th scope="row">„do 40 zł za godzinę”</th><td>Ile wynosi sama podstawa? Ile dostaje osoba, która dopiero zaczyna?</td></tr>
+          <tr><th scope="row">„na rękę”</th><td>Dla kogo to policzono: dla studenta, do 26 lat czy dla każdego? Jaka kwota brutto będzie w umowie?</td></tr>
+          <tr><th scope="row">„atrakcyjne premie”</th><td>Od czego zależą i gdzie to jest zapisane?</td></tr>
+          <tr><th scope="row">„praca zmianowa”</th><td>Jaki jest cykl i ile nocek na miesiąc? Cały rok zmian pokaże <a href="/narzedzia/kalendarz-brygadowy">kalendarz brygadowy</a>.</td></tr>
+          <tr><th scope="row">„elastyczna forma zatrudnienia”</th><td>Umowa o pracę czy zlecenie? Kto jest pracodawcą: zakład czy agencja?</td></tr>
+          <tr><th scope="row">„zapewniamy dojazd”</th><td>Skąd, o której i czy za darmo?</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p>
+      Płaca minimalna w {rok} roku to {zl(minimum.miesiecznie)} brutto na pełnym etacie, a na zleceniu {zl(minimum.stawkaGodzinowa)} brutto
+      za godzinę. Szczegóły obu umów policzą <a href="/narzedzia/brutto-netto">kalkulator brutto–netto</a> i <a href="/narzedzia/zlecenie-netto">kalkulator zlecenia</a>.
+    </p>
+    <p>
+      Porównania nie zapisujemy: siedzi w adresie strony, po znaku #, którego przeglądarka nie wysyła na serwer. Kto dostanie
+      Twój link, zobaczy wpisane kwoty.
+    </p>
+  </Fragment>
+</StronaNarzedzia>
+
+<script>
+  import { uruchomPorownanie } from '../../components/narzedzia/porownaj-oferty';
+
+  const korzen = document.querySelector<HTMLElement>('[data-oferty]');
+  if (korzen) uruchomPorownanie(korzen);
+</script>

@@ -369,6 +369,14 @@ export const NARZEDZIA: Narzedzie[] = [
     sprawdzono: '2026-11-12',
   },
   {
+    slug: 'porownaj-oferty-pracy',
+    nazwa: 'Porównaj dwie oferty pracy',
+    krotko: 'Ile zostaje na rękę i ile za godzinę z dojazdem: etat i zlecenie, nocki, premia, niepłatna przerwa.',
+    kategoria: 'wynagrodzenie',
+    przepisy: ['kodeksPracy', 'minimalneWynagrodzenie', 'pit', 'systemUbezpieczen', 'swiadczeniaZdrowotne', 'dniWolne', 'placa2026', 'placa2027'],
+    sprawdzono: '2026-12-24',
+  },
+  {
     slug: 'stawka-godzinowa',
     nazwa: 'Ile to na godzinę: stawka z pensji',
     krotko: 'Przelicz pensję na stawkę za godzinę w każdym miesiącu: godziny do przepracowania, średnia roczna.',

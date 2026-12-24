@@ -168,6 +168,7 @@ export const HASLA: Record<string, string[]> = {
   'nieobecnosc-nieusprawiedliwiona': ['porzucenie pracy', 'porzucenie pracy świadectwo pracy', 'odszkodowanie za porzucenie pracy', 'nieusprawiedliwiona nieobecność', 'NN w pracy', 'nie przyjść do pracy', 'nieprzyjście do pracy', 'rzucić pracę', 'odejście z pracy', 'spóźnienie do pracy', 'spóźnienie do pracy 15 minut', 'spóźnienie do pracy z powodu', 'zaspałem do pracy', 'zaspałam do pracy', 'spóźniłem się do pracy', 'spóźniłam się do pracy'],
   // Podpowiedzi Google (pl) z 2026-12-24: „kalendarz 4 brygadowy 2027”, „grafik 4 brygadowy 8 godzinny 2027”,
   // „kalendarz 5 brygadowy”, „kalendarz zmianowy 2027”, „kalendarz pracy 4 brygadowy”.
+  'porownaj-oferty-pracy': ['oferta pracy', 'porównanie ofert pracy', 'która oferta lepsza', 'czy opłaca się zmienić pracę', 'zmiana pracy', 'ogłoszenie o pracę', 'umowa o pracę czy zlecenie', 'etat czy zlecenie', 'dojazd do pracy', 'ile naprawdę zarabiam', 'nowa praca'],
   'kalendarz-brygadowy': ['kalendarz 4 brygadowy', 'kalendarz 5 brygadowy', 'kalendarz zmianowy', 'kalendarz pracy zmianowej', 'grafik 4 brygadowy', 'grafik brygad', 'grafik na cały rok', 'harmonogram brygad', 'czterobrygadówka', 'system czterobrygadowy', 'jaką mam zmianę', 'którą zmianę mam', 'kiedy mam wolne', 'brygada'],
 };
 

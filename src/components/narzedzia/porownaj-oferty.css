@@ -1,0 +1,90 @@
+/* Porównanie ofert: dwie karty z polami, tabela wyniku i pytania przed podpisem. */
+.oferta {
+  min-width: 0;
+  padding: 1rem;
+  border: 1px solid var(--color-linia);
+  border-top: 3px solid var(--color-grafit);
+}
+.oferta + .oferta {
+  margin-top: 1.25rem;
+}
+.oferta legend {
+  padding: 0 0.375rem;
+  font-family: var(--font-display);
+  font-size: 1.125rem;
+  font-weight: 700;
+}
+.para-pol {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.875rem 0.75rem;
+}
+.para-pol.para-kwota {
+  grid-template-columns: minmax(0, 2fr) minmax(0, 3fr);
+}
+@media (max-width: 23.99rem) {
+  .para-pol.para-kwota {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .para-kwota .etykieta-pola {
+    min-height: 0;
+  }
+}
+/* Obie umowy w jednym rzędzie także na telefonie. */
+.oferta .przelacznik label {
+  padding: 0 0.625rem;
+}
+.para-pol .etykieta-pola {
+  /* Etykiety w dwóch wierszach nie przesuwają pól obok siebie. */
+  display: flex;
+  align-items: flex-end;
+  min-height: 2.5rem;
+  line-height: 1.25;
+}
+.porownanie {
+  width: 100%;
+  border-collapse: collapse;
+  font-variant-numeric: tabular-nums;
+}
+.porownanie th,
+.porownanie td {
+  padding: 0.5rem 0;
+  border-bottom: 1px solid #c3c9d0;
+  text-align: right;
+  vertical-align: top;
+}
+.porownanie thead th {
+  padding-left: 0.5rem;
+  font-size: 0.875rem;
+  line-height: 1.25;
+  overflow-wrap: anywhere;
+}
+.porownanie td {
+  padding-left: 0.5rem;
+  white-space: nowrap;
+}
+.porownanie tbody th {
+  font-size: 0.9375rem;
+  font-weight: 400;
+  line-height: 1.35;
+  text-align: left;
+}
+.porownanie .wazny th {
+  font-weight: 700;
+}
+.porownanie .wazny td {
+  font-size: 1.125rem;
+}
+.porownanie .lepsza {
+  font-weight: 700;
+}
+.pytania {
+  display: grid;
+  gap: 0.625rem;
+  font-size: 0.9375rem;
+  line-height: 1.5;
+}
+.pytania li {
+  padding-left: 0.75rem;
+  border-left: 3px solid var(--color-akcent);
+}

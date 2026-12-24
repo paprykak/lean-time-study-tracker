@@ -10,6 +10,7 @@ import { plikZmian } from '../../lib/narzedzia/brygady-ics';
 import { dniWMiesiacu, minuty, nazwaMiesiaca } from '../../lib/narzedzia/czas-pracy';
 import { liczPoPowrocie, pokazBlad } from '../../lib/narzedzia/formularz';
 import { liczba } from '../../lib/narzedzia/format';
+import { zmianyZCyklu } from '../../lib/narzedzia/oferta';
 import { dniMiedzy, dodajDni, dzisWPolsce, poprawnaData } from '../../lib/narzedzia/terminy';
 import { odmiana } from '../../lib/redakcja';
 import { typografia } from '../../lib/typografia.mjs';
@@ -363,6 +364,7 @@ export function uruchomKalendarz(korzen: HTMLElement) {
             ? `Sam cykl ma w ${st.rok} roku ${liczba(c.godziny)} h, o ${liczba(-c.roznica)} h mniej niż ${etat}. Zakład dopisuje wtedy dodatkowe zmiany albo ma krótszy tydzień pracy. Jak jest u Ciebie, powiedzą kadry.`
             : `Sam cykl ma w ${st.rok} roku ${liczba(c.godziny)} h, prawie tyle co ${etat}.`,
     );
+    w<HTMLAnchorElement>('oferta').href = `/narzedzia/porownaj-oferty-pracy#zmiany=${zmianyZCyklu(st.sys.cykl, st.sys.dlugosc)}`;
     w('miesiace-tabela').replaceChildren(
       ...Array.from({ length: 12 }, (_, i) => {
         const p = podsumujMiesiac(o, st.rok, i + 1);

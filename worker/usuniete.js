@@ -10,6 +10,8 @@ export const ADRESY = {
   // Krótki adres kalendarza brygadowego, do powiedzenia i na kartkę (2026-12-24). Część po „#” zostaje: przeglądarka
   // dokleja ją do adresu z przekierowania.
   '/grafik': { 301: '/narzedzia/kalendarz-brygadowy' },
+  // Krótki adres porównania ofert (2026-12-24).
+  '/oferta': { 301: '/narzedzia/porownaj-oferty-pracy' },
   '/inwentaryzacja-ciagla': 410,
   '/kompletacja-droga': 410,
   '/krzywa-uczenia': 410,
