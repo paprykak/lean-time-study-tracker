@@ -189,6 +189,8 @@ export const NAJCZESTSZE: { pytanie: string; slug: string }[] = [
   { pytanie: 'Ile kilogramów wolno mi dźwigać?', slug: 'ile-kg-wolno-dzwigac' },
   { pytanie: 'Ile mi się należy za pracę w wolną sobotę?', slug: 'praca-w-sobote' },
   { pytanie: 'Co się należy za pracę w niedzielę albo w święto?', slug: 'praca-w-niedziele' },
+  { pytanie: 'Którą ofertę pracy wybrać?', slug: 'porownaj-oferty-pracy' },
+  { pytanie: 'Ile komornik może zabrać z wypłaty?', slug: 'potracenia-z-wyplaty' },
 ];
 
 /** Podpowiedzi pod polem wyszukiwania na stronie głównej: słowa, które ludzie wpisują najczęściej. */

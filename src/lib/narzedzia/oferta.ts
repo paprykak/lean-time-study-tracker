@@ -233,24 +233,75 @@ export const roznicaKrotko = (a: Pick<Kwoty, 'zostaje'>, b: Pick<Kwoty, 'zostaje
   return `${Math.abs(r) < 1 ? '' : r > 0 ? '+' : '−'}${ile} na miesiąc`;
 };
 
+/** Co jest w najlepszym wariancie: „górną kwotą”, „premią” albo jedno i drugie. */
+export const coWNajlepszym = (oferty: readonly Pick<Oferta, 'do' | 'premia' | 'premiaPewna'>[]) =>
+  [oferty.some((o) => o.do !== null) && 'górną kwotą', oferty.some((o) => o.premia > 0 && !o.premiaPewna) && 'premią'].filter(Boolean).join(' i ');
+
 /** Zdanie o najlepszym wariancie: górna kwota z widełek i premia bez gwarancji. */
-export function zdanieNajlepiej(a: Pick<Kwoty, 'zostaje'>, b: Pick<Kwoty, 'zostaje'>, nazwy: readonly [string, string]): string {
+export function zdanieNajlepiej(a: Pick<Kwoty, 'zostaje'>, b: Pick<Kwoty, 'zostaje'>, nazwy: readonly [string, string], co: string): string {
   const r = b.zostaje - a.zostaje;
-  return Math.abs(r) < PRAWIE_TYLE_SAMO ? 'Z górną kwotą i premią wychodzi prawie tyle samo.' : `Z górną kwotą i premią ${nazwy[r > 0 ? 1 : 0]} daje o ${naKwote(Math.abs(r))} więcej na miesiąc.`;
+  return Math.abs(r) < PRAWIE_TYLE_SAMO ? `Z ${co} wychodzi prawie tyle samo.` : `Z ${co} ${nazwy[r > 0 ? 1 : 0]} daje o ${naKwote(Math.abs(r))} więcej na miesiąc.`;
+}
+
+/** Etat obok zlecenia: czego nie widać w samej stawce. Tylko tam, gdzie to prawda i gdzie coś wyjaśnia. */
+export function etatAZlecenie(oferty: readonly [Oferta, Oferta], wyniki: readonly [Pick<Kwoty, 'zostaje'>, Pick<Kwoty, 'zostaje'>]): string {
+  const e = oferty.findIndex((o) => o.umowa === 'praca');
+  const n = oferty.findIndex((o) => o.umowa === 'zlecenie');
+  if (e < 0 || n < 0) return '';
+  const r = wyniki[e].zostaje - wyniki[n].zostaje;
+  if (Math.abs(r) < PRAWIE_TYLE_SAMO) return '';
+  if (r < 0) return 'Zlecenie daje więcej, choć wolne dni są na nim bez pieniędzy.';
+  const noce = ZMIANY[oferty[e].zmiany].nocki > 0 && !podanoNaReke(oferty[e].za) && !(ZMIANY[oferty[n].zmiany].nocki > 0 && (oferty[n].noc ?? 0) > 0);
+  return `Etat płaci za urlop${noce ? ' i dodatek za noc' : ''}, zlecenie nie.`;
 }
 
 // --- Kwota wpisana tak, jak w ogłoszeniu ----------------------------------------------------------------------------------
 
-/** „38”, „38 zł/h”, „6400–7100 zł”, „od 6400 do 7100”, „do 38”, „od 35”. Null, gdy nie da się odczytać. */
-export function kwotaZOgloszenia(tekst: string): { od: number | null; do: number | null } | null {
-  const t = tekst.toLowerCase().replace(/[\s\u00a0]/g, '').replace(/,/g, '.');
-  const m = /^(od|do)?(\d+(?:\.\d+)?)(?:zł|pln)?(?:(?:-|–|—|do)(\d+(?:\.\d+)?))?(?:zł|pln)?(?:\/h|\/godz\.?|\/mies\.?|nagodzinę|namiesiąc)?(?:brutto|netto|narękę)?$/.exec(t);
+export interface KwotaZOgloszenia {
+  od: number | null;
+  do: number | null;
+  /** „na rękę” i „netto” → true, „brutto” → false, bez dopisku null. */
+  reka: boolean | null;
+  /** „/h” → h, „/mies.” → m, bez dopisku null. */
+  okres: 'h' | 'm' | null;
+}
+const NA_REKE = /narękę|netto/;
+const GODZINA = /(?:\/|za|na)?(?:godzinę|godzina|godz\.?)|\/1?h|h$/;
+const MIESIAC = /(?:\/|za|na)?(?:miesięcznie|miesiąc|mies\.?|m-?c)/;
+/**
+ * Kwota tak, jak ją piszą w ogłoszeniach: „38”, „38 zł brutto/h”, „6.400–7.100 zł”, „od 6400 do 7100”, „do 38 zł/h z premią”,
+ * „27 zł na rękę”. Null, gdy nie da się odczytać jednej kwoty albo widełek.
+ */
+export function kwotaZOgloszenia(tekst: string): KwotaZOgloszenia | null {
+  let t = tekst.toLowerCase().replace(/[\s\u00a0]/g, '');
+  const reka = NA_REKE.test(t) ? true : t.includes('brutto') ? false : null;
+  const okres = GODZINA.test(t) ? 'h' : MIESIAC.test(t) ? 'm' : null;
+  t = t
+    .replace(/\+?z?premi[aąeę]/g, '')
+    .replace(new RegExp(NA_REKE, 'g'), '')
+    .replace(/brutto/g, '')
+    .replace(new RegExp(MIESIAC, 'g'), '')
+    .replace(new RegExp(GODZINA, 'g'), '')
+    .replace(/złotych|zł|pln/g, '')
+    .replace(/\/$/, '')
+    // Kropka przed trzema cyframi rozdziela tysiące: „6.400”.
+    .replace(/(\d)\.(\d{3})(?!\d)/g, '$1$2')
+    .replace(/,/g, '.');
+  const m = /^(od|do)?(\d+(?:\.\d+)?)(?:(?:-|–|—|do)(\d+(?:\.\d+)?))?$/.exec(t);
   if (!m) return null;
   const a = Number(m[2]);
-  if (m[3] === undefined) return m[1] === 'do' ? { od: null, do: a } : { od: a, do: null };
+  if (m[3] === undefined) return m[1] === 'do' ? { od: null, do: a, reka, okres } : { od: a, do: null, reka, okres };
   const b = Number(m[3]);
   if (m[1] === 'do' || b < a) return null;
-  return { od: a, do: b === a ? null : b };
+  return { od: a, do: b === a ? null : b, reka, okres };
+}
+
+/** „Co to za kwota?” z dopisków i z wielkości: 38 to godzina, 6400 to miesiąc. Czego nie wiadomo, zostaje jak wybrano. */
+export function zaZKwoty(k: KwotaZOgloszenia, wybrane: Za): Za {
+  const x = k.od ?? k.do!;
+  const okres = k.okres ?? (x < 300 ? 'h' : x >= 1000 ? 'm' : zaGodzine(wybrane) ? 'h' : 'm');
+  const reka = k.reka ?? podanoNaReke(wybrane);
+  return `${okres}${reka ? 'n' : 'b'}` as Za;
 }
 const liczbaPl = (x: number) => String(x).replace('.', ',');
 export const zapisKwoty = (o: Pick<Oferta, 'od' | 'do'>) => (o.od === null ? `do ${liczbaPl(o.do!)}` : o.do === null ? liczbaPl(o.od) : `${liczbaPl(o.od)}–${liczbaPl(o.do)}`);

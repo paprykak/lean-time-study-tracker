@@ -84,7 +84,7 @@ const faq = [
             <div class="para-pol para-kwota mt-3">
               <div>
                 <label for={`${x}-kwota`} class="etykieta-pola" data-w={`kwota-etykieta-${x}`}>{x === 'a' ? 'Ile masz teraz' : 'Kwota z ogłoszenia'}</label>
-                <input id={`${x}-kwota`} name={`${x}-kwota`} type="text" class="pole mt-1" value={kwota} aria-describedby={`${x}-kwota-opis ${x}-blad`} />
+                <input id={`${x}-kwota`} name={`${x}-kwota`} type="text" class="pole mt-1" value={kwota} aria-describedby={`${x}-kwota-opis ${x}-blad-kwoty`} />
               </div>
               <div>
                 <label for={`${x}-za`} class="etykieta-pola">Co to za kwota?</label>
@@ -93,7 +93,8 @@ const faq = [
                 </select>
               </div>
             </div>
-            <p id={`${x}-kwota-opis`} class="meta mt-1">{x === 'a' ? 'Najlepiej kwota brutto z umowy.' : 'Możesz wpisać tak, jak w ogłoszeniu: 38, 6400–7100 albo do 38.'}</p>
+            <p id={`${x}-blad-kwoty`} class="blad-pola" data-w={`blad-kwoty-${x}`} role="alert" hidden></p>
+            <p id={`${x}-kwota-opis`} class="meta mt-1">{x === 'a' ? 'Najlepiej kwota brutto z umowy.' : 'Możesz wpisać tak, jak w ogłoszeniu: 27 zł na rękę, 6400–7100 albo do 38 zł/h.'}</p>
             <p class="meta" data-w={`reke-${x}`} hidden>Kwotę na rękę bierzemy razem z dodatkiem za noc.</p>
             <div class="mt-3">
               <label for={`${x}-zmiany`} class="etykieta-pola">Zmiany</label>
@@ -134,6 +135,7 @@ const faq = [
                   </select>
                 </div>
               </div>
+              <p class="meta mt-1" data-w={`premia-w-kwocie-${x}`} hidden>Premia jest już w kwocie „do”? Zostaw puste.</p>
               <p class="mt-2" data-w={`pewna-${x}`} hidden>
                 <label class="inline-flex min-h-11 items-center gap-3"><input type="checkbox" name={`${x}-pewna`} class="size-5 shrink-0 accent-akcent-tekst" /> <span>Mam ją na piśmie: w umowie albo regulaminie</span></label>
               </p>
@@ -200,7 +202,7 @@ const faq = [
             <tbody>
               <tr class="wazny"><th scope="row">Zostaje na miesiąc po dojazdach</th><td data-w="zostaje-a"></td><td data-w="zostaje-b"></td></tr>
               <tr class="wazny"><th scope="row">Za godzinę od wyjścia z domu do powrotu</th><td data-w="drzwi-a"></td><td data-w="drzwi-b"></td></tr>
-              <tr data-w="wiersz-najlepiej" hidden><th scope="row">Zostaje z górną kwotą i premią</th><td data-w="lepiej-a"></td><td data-w="lepiej-b"></td></tr>
+              <tr data-w="wiersz-najlepiej" hidden><th scope="row" data-w="najlepiej-wiersz">Zostaje z górną kwotą i premią</th><td data-w="lepiej-a"></td><td data-w="lepiej-b"></td></tr>
               <tr><th scope="row">Na rękę na miesiąc</th><td data-w="reka-a"></td><td data-w="reka-b"></td></tr>
               <tr><th scope="row">Na rękę za godzinę pracy</th><td data-w="godzina-a"></td><td data-w="godzina-b"></td></tr>
               <tr><th scope="row">Brutto na miesiąc</th><td data-w="brutto-a"></td><td data-w="brutto-b"></td></tr>

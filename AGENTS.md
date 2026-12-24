@@ -1,7 +1,7 @@
 # Rytm Hali: zasady pracy w repozytorium
 
 Portal **Rytm Hali** (rytmhali.pl): darmowe narzędzia i przepisy dla ludzi z hali: prawo pracy, wynagrodzenia i zasiłki, czas pracy, urlopy, BHP, uprawnienia (zmiana profilu: DECYZJE.md, 2026-11-11 i 2026-11-12). Właściciel i redaktor naczelny: Patryk Korpyta. Rozmowy po polsku.
-Pełne zadanie i fazy: `prompty/01-budowa-portalu.md`. Praca wieloma zespołami i standard narzędzia: `prompty/02-fabryka.md`. Kalendarz brygadowy: `prompty/03-grafik-brygady.md`. Treści sprzed zmiany profilu: `archiwum/`. Stan prac: `STAN.md`. Decyzje: `DECYZJE.md`. Lista kontrolna startu: `START.md`.
+Pełne zadanie i fazy: `prompty/01-budowa-portalu.md`. Praca wieloma zespołami i standard narzędzia: `prompty/02-fabryka.md`. Kalendarz brygadowy: `prompty/03-grafik-brygady.md`. Porównanie ofert: `prompty/04-porownaj-oferty.md`. Treści sprzed zmiany profilu: `archiwum/`. Stan prac: `STAN.md`. Decyzje: `DECYZJE.md`. Lista kontrolna startu: `START.md`.
 
 ## Zasady nieprzekraczalne
 

@@ -5,8 +5,8 @@ import { domyslnyRok } from '../../lib/narzedzia/brygady';
 import { liczPoPowrocie, pokazBlad } from '../../lib/narzedzia/formularz';
 import { liczba, wpisanaLiczba, zl } from '../../lib/narzedzia/format';
 import {
-  NAZWY_DOMYSLNE, PIERWSZA_OFERTA, ZAKRESY, ZMIANY, bladOferty, dodatekUstawowy, kwotaZOgloszenia, oczyscNazweOferty, odczytajPorownanie, podanoNaReke, policzOferte, porownaj, roznicaKrotko,
-  zapisKwoty, zapiszPorownanie, zdanieNajlepiej, type BladOferty, type Kandydat, type Oferta, type WynikOferty, type Za, type Zmiany,
+  NAZWY_DOMYSLNE, PIERWSZA_OFERTA, ZAKRESY, ZMIANY, bladOferty, coWNajlepszym, dodatekUstawowy, etatAZlecenie, kwotaZOgloszenia, oczyscNazweOferty, odczytajPorownanie, podanoNaReke, policzOferte, porownaj, roznicaKrotko,
+  zapisKwoty, zaZKwoty, zapiszPorownanie, zdanieNajlepiej, type BladOferty, type Kandydat, type Oferta, type WynikOferty, type Za, type Zmiany,
 } from '../../lib/narzedzia/oferta';
 import { dzisWPolsce } from '../../lib/narzedzia/terminy';
 import { odmiana } from '../../lib/redakcja';
@@ -19,20 +19,27 @@ const cale = (x: number) => `${Math.round(x).toLocaleString('pl-PL')} zł`;
 const godzinowa = (za: Za) => za === 'hb' || za === 'hn';
 
 /** Ostrzeżenie widoczne od razu pod odpowiedzią: podstawa niższa, niż pozwala prawo. */
-export function ostrzezenie(o: Oferta, w: WynikOferty, rok: number): string {
+export function ostrzezenie(o: Oferta, w: WynikOferty, rok: number, obecna = false): string {
   if (w.minimum === 'ok') return '';
   const min = PLACA_MINIMALNA[rok];
   const prog = o.umowa === 'praca' ? `płaca minimalna: ${zl(min.miesiecznie * Math.min(1, o.tydzien / 40))} brutto na miesiąc` : `najniższa stawka na zleceniu: ${zl(min.stawkaGodzinowa)} brutto za godzinę`;
+  // Pensja z tego roku równa dawnej płacy minimalnej: od stycznia i tak musi wzrosnąć.
+  if (obecna) return `${o.nazwa}: w ${rok} roku musi być co najmniej ${o.umowa === 'praca' ? `${zl(min.miesiecznie * Math.min(1, o.tydzien / 40))} brutto na miesiąc` : `${zl(min.stawkaGodzinowa)} brutto za godzinę`}. Wpisz tę kwotę.`;
   if (w.minimum === 'dopieroZPremia') return `Uwaga, ${o.nazwa}: sama podstawa to mniej niż ${prog} w ${rok} roku. Gdy premii nie będzie, zakład musi dopłacić różnicę.`;
   return `Uwaga, ${o.nazwa}: to mniej niż ${prog} w ${rok} roku.`;
 }
+
+/** Samo „do” w ogłoszeniu: co przyjmujemy w głównym wyniku. */
+export const tylkoDo = (o: Oferta, w: WynikOferty) =>
+  o.od === null && w.najlepiej && w.minimum === 'ok'
+    ? `${o.nazwa}: ogłoszenie podaje tylko „${zapisKwoty(o)}”, więc liczymy najniższą stawkę, ${o.umowa === 'praca' ? `${cale(w.podstawa)} brutto na miesiąc` : `${zl(w.stawka)} brutto za godzinę`}.`
+    : '';
 
 /** Co warto wiedzieć o ofercie: skąd bierze się wynik i czego umowa nie daje. */
 export function fakty(o: Oferta, w: WynikOferty, k: Kandydat, rok: number): string[] {
   const nocki = ZMIANY[o.zmiany].nocki > 0;
   const noc = zl(dodatekUstawowy(rok));
   const f: string[] = [];
-  if (o.od === null && o.do !== w.stawka) f.push(`W ogłoszeniu jest tylko górna kwota, więc pewna jest najwyżej najniższa stawka: ${o.umowa === 'praca' ? `${cale(w.podstawa)} brutto na miesiąc` : `${zl(w.stawka)} brutto za godzinę`}. Tyle liczymy w głównym wyniku.`);
   if (podanoNaReke(o.za)) f.push(`${godzinowa(o.za) ? `${liczba(o.od ?? o.do!)} zł na rękę to u Ciebie ok. ${zl(w.stawka)} brutto za godzinę` : `${cale(o.od ?? o.do!)} na rękę to u Ciebie ok. ${cale(w.podstawa)} brutto podstawy na miesiąc`}${nocki && o.umowa === 'praca' ? ', a do tego dodatek za noc. Kwotę na rękę traktujemy jak cały przelew, razem z nockami' : ''}.`);
   if (o.premia > 0 && !o.premiaPewna) f.push('Premii nie ma w głównym wyniku, bo nie masz jej na piśmie.');
   if (o.umowa === 'zlecenie') {
@@ -57,7 +64,7 @@ export function pytania(o: Oferta, w: WynikOferty): string[] {
   const p: string[] = [];
   if (o.do !== null || o.premia > 0) p.push('Ile wynosi sama podstawa brutto, bez premii?');
   if (o.premia > 0 && !o.premiaPewna) p.push('Od czego zależy premia i gdzie to jest zapisane?');
-  if (podanoNaReke(o.za)) p.push(`Jaka kwota brutto będzie w umowie? Mnie wychodzi ok. ${godzinowa(o.za) ? `${zl(w.stawka)} za godzinę` : `${cale(w.podstawa)} na miesiąc`}.`);
+  if (podanoNaReke(o.za)) p.push(`Jaka kwota brutto będzie w umowie? Mnie wychodzi ok. ${godzinowa(o.za) ? `${zl(w.stawka)} za godzinę` : `${cale(w.podstawa)} na miesiąc`}${nocki && o.umowa === 'praca' ? ', bez nocek' : ''}.`);
   if (nocki) p.push(o.umowa === 'praca' ? 'Ile płacicie za godzinę w nocy?' : 'Czy za noc jest dodatek i ile wynosi?');
   p.push(['dzien', 'dwie', 'd12', 'n8', 'n12'].includes(o.zmiany) ? 'Ile sobót i niedziel wypada w miesiącu?' : 'Jaki jest cykl zmian i ile sobót i niedziel wypada w miesiącu?');
   p.push('Ile jest nadgodzin i jak je płacicie?');
@@ -67,7 +74,12 @@ export function pytania(o: Oferta, w: WynikOferty): string[] {
 }
 
 const KOMUNIKATY: Record<BladOferty, (o: Oferta) => string> = {
-  kwota: (o) => (godzinowa(o.za) ? 'Wpisz stawkę tak, jak w ogłoszeniu: 36,50 albo 35–38, albo do 38.' : 'Wpisz kwotę tak, jak w ogłoszeniu: 5800 albo 6400–7100, albo do 7100.'),
+  kwota: (o) => {
+    const x = o.od ?? o.do ?? 0;
+    if (x >= 1000 && godzinowa(o.za)) return 'To wygląda na kwotę za miesiąc. Zmień wybór w polu „Co to za kwota?”.';
+    if (x > 0 && x < 100 && !godzinowa(o.za)) return 'To wygląda na stawkę za godzinę. Zmień wybór w polu „Co to za kwota?”.';
+    return godzinowa(o.za) ? 'Wpisz stawkę tak, jak w ogłoszeniu: 36,50 albo 35–38, albo do 38.' : 'Wpisz kwotę tak, jak w ogłoszeniu: 5800 albo 6400–7100, albo do 7100.';
+  },
   dojazd: () => `Wpisz minuty w jedną stronę: od 0 do ${ZAKRESY.dojazd[1]}.`,
   koszt: () => `Wpisz koszt dojazdów: od 0 do ${ZAKRESY.koszt[1]} zł.`,
   noc: () => `Wpisz dodatek w złotych za godzinę, do ${ZAKRESY.noc[1]}, albo zostaw puste pole.`,
@@ -101,7 +113,8 @@ export function uruchomPorownanie(korzen: HTMLElement) {
   let ruszone = false;
   /** Formularz zwinięty: ktoś otworzył link albo zakładkę i ma zobaczyć wynik. */
   let zwiniety = false;
-  let ostatnie: { glowne: string; reka: [string, string] } | null = null;
+  /** Treść wiadomości do wysłania razem z linkiem. */
+  let ostatnie: string | null = null;
 
   const domyslnaNazwa = (i: number) => (i ? NAZWY_DOMYSLNE[1] : wartosc('tryb') === 'o' ? PIERWSZA_OFERTA : NAZWY_DOMYSLNE[0]);
   const oferta = (x: Litera, i: number): Oferta => {
@@ -153,7 +166,11 @@ export function uruchomPorownanie(korzen: HTMLElement) {
       if (blad) zle = true;
       // Pole z błędem w zwiniętych szczegółach musi być widoczne.
       if (blad && !['kwota', 'dojazd', 'koszt'].includes(blad)) form.querySelector<HTMLDetailsElement>(`[data-wiecej="${x}"]`)!.open = true;
-      pokazBlad(w(`blad-${x}`), blad ? KOMUNIKATY[blad](o) : null, blad ? el(`${x}-${blad}`) : undefined);
+      // Komunikat o kwocie stoi tuż pod nią: na telefonie koniec karty jest poza ekranem.
+      pokazBlad(w(`blad-kwoty-${x}`), blad === 'kwota' ? KOMUNIKATY.kwota(o) : null, el(`${x}-kwota`));
+      const inny = blad && blad !== 'kwota' ? blad : null;
+      pokazBlad(w(`blad-${x}`), inny ? KOMUNIKATY[inny](o) : null, inny ? el(`${x}-${inny}`) : []);
+      w(`premia-w-kwocie-${x}`).hidden = o.do === null;
       w(`pewna-${x}`).hidden = !(o.premia > 0);
       w(`noc-${x}`).hidden = ZMIANY[o.zmiany].nocki === 0 || podanoNaReke(o.za);
       w(`reke-${x}`).hidden = !(podanoNaReke(o.za) && ZMIANY[o.zmiany].nocki > 0 && o.umowa === 'praca');
@@ -173,18 +190,22 @@ export function uruchomPorownanie(korzen: HTMLElement) {
     const wyniki = oferty.map((o) => policzOferte(o, kandydat, rok)) as [WynikOferty, WynikOferty];
     const nazwy = (oferty[0].nazwa === oferty[1].nazwa ? [domyslnaNazwa(0), domyslnaNazwa(1)] : [oferty[0].nazwa, oferty[1].nazwa]) as [string, string];
     const z = porownaj(wyniki[0], wyniki[1], nazwy);
-    ostatnie = { glowne: z.glowne, reka: [cale(wyniki[0].naReke), cale(wyniki[1].naReke)] };
+    ostatnie = `${z.glowne}. Na rękę po dojazdach: ${nazwy[0]} ${cale(wyniki[0].zostaje)}, ${nazwy[1]} ${cale(wyniki[1].zostaje)}.`;
     pisz(w('glowne'), z.glowne);
     pisz(w('dalej'), z.dalej);
     pisz(w('pasek'), `${nazwy[1]}: ${roznicaKrotko(wyniki[0], wyniki[1])}`);
-    pisz(w('skad'), oferty[0].umowa === oferty[1].umowa ? '' : `Skąd różnica: etat płaci za urlop${oferty.some((o) => ZMIANY[o.zmiany].nocki > 0) ? ' i dodatek za noc' : ''}, zlecenie nie.`);
-    pisz(w('uwaga'), oferty.map((o, i) => ostrzezenie({ ...o, nazwa: nazwy[i] }, wyniki[i], rok)).filter(Boolean).join(' '));
+    const zNazwa = oferty.map((o, i) => ({ ...o, nazwa: nazwy[i] })) as [Oferta, Oferta];
+    const bezDojazdu = LITERY.flatMap((x, i) => (!el(`${x}-dojazd`).value.trim() && !el(`${x}-koszt`).value.trim() ? [nazwy[i]] : []));
+    pisz(w('skad'), [...zNazwa.map((o, i) => tylkoDo(o, wyniki[i])), etatAZlecenie(oferty, wyniki), bezDojazdu.length ? `Bez dojazdu, bo go nie wpisano: ${bezDojazdu.join(', ')}.` : ''].filter(Boolean).join(' '));
+    pisz(w('uwaga'), zNazwa.map((o, i) => ostrzezenie(o, wyniki[i], rok, i === 0 && zPraca)).filter(Boolean).join(' '));
 
     const sa = wyniki.some((r) => r.najlepiej);
     w('najlepiej').hidden = !sa;
     if (sa) {
       const lepsze = wyniki.map((r) => r.najlepiej ?? r) as [WynikOferty, WynikOferty];
-      pisz(w('najlepiej'), `${zdanieNajlepiej(lepsze[0], lepsze[1], nazwy)} Zapytaj, ile jest pewne.`);
+      const co = coWNajlepszym(oferty);
+      pisz(w('najlepiej'), `${zdanieNajlepiej(lepsze[0], lepsze[1], nazwy, co)} Zapytaj, ile jest pewne.`);
+      pisz(w('najlepiej-wiersz'), `Zostaje z ${co}`);
     }
     w('wiersz-najlepiej').hidden = !sa;
     const wiersze: [string, (r: WynikOferty) => string][] = [
@@ -258,6 +279,10 @@ export function uruchomPorownanie(korzen: HTMLElement) {
     if (!n) return;
     ruszone = true;
     zPrzykladu.delete(n);
+    // „27 zł na rękę” albo „6400” samo ustawia, co to za kwota.
+    const m = /^([ab])-kwota$/.exec(n);
+    const kwota = m && kwotaZOgloszenia((e.target as HTMLInputElement).value);
+    if (m && kwota) el(`${m[1]}-za`).value = zaZKwoty(kwota, el(`${m[1]}-za`).value as Za);
     przelicz();
   };
   form.addEventListener('input', zmiana);
@@ -285,7 +310,7 @@ export function uruchomPorownanie(korzen: HTMLElement) {
   w('wyslij').addEventListener('click', async () => {
     if (!ostatnie) return;
     const url = location.href;
-    const text = `${ostatnie.glowne}. Na rękę na miesiąc: ${ostatnie.reka[0]} i ${ostatnie.reka[1]}.`;
+    const text = ostatnie;
     const komunikat = w('komunikat');
     if (navigator.share && matchMedia('(pointer: coarse)').matches) {
       try {

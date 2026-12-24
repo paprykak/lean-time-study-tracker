@@ -2,8 +2,8 @@ import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import { zmianyZCyklu } from './brygady';
 import {
-  bladOferty, bruttoZNaReke, dodatekUstawowy, godzinyRoku, kwotaZOgloszenia, naReke, oczyscNazweOferty, odczytajPorownanie, policzOferte, porownaj, roznicaKrotko, zapisKwoty, zapiszPorownanie, zdanieNajlepiej, ZMIANY,
-  type Kandydat, type Kwoty, type Oferta, type Porownanie, type Umowa, type Wiek, type Zmiany,
+  bladOferty, bruttoZNaReke, coWNajlepszym, dodatekUstawowy, etatAZlecenie, godzinyRoku, kwotaZOgloszenia, naReke, oczyscNazweOferty, odczytajPorownanie, policzOferte, porownaj, roznicaKrotko, zaZKwoty, zapisKwoty, zapiszPorownanie, zdanieNajlepiej, ZMIANY,
+  type Kandydat, type Kwoty, type Oferta, type Porownanie, type Umowa, type Wiek, type Za, type Zmiany,
 } from './oferta';
 
 const K: Kandydat = { wiek: 'zwykle', urlop: 20 };
@@ -149,18 +149,50 @@ describe('porównanie ofert: zdanie z odpowiedzią', () => {
     expect(roznicaKrotko({ zostaje: 4000 }, { zostaje: 4305.4 })).toBe('+305 zł na miesiąc');
     expect(roznicaKrotko({ zostaje: 4305 }, { zostaje: 4000 })).toBe('−305 zł na miesiąc');
     expect(roznicaKrotko({ zostaje: 4000 }, { zostaje: 3238.5 })).toBe('−762 zł na miesiąc');
-    expect(zdanieNajlepiej({ zostaje: 4224 }, { zostaje: 4297 }, N)).toBe('Z górną kwotą i premią Nowa oferta daje o 73 zł więcej na miesiąc.');
+    expect(zdanieNajlepiej({ zostaje: 4224 }, { zostaje: 4297 }, N, 'górną kwotą')).toBe('Z górną kwotą Nowa oferta daje o 73 zł więcej na miesiąc.');
   });
 });
 
 describe('porównanie ofert: kwota wpisana jak w ogłoszeniu', () => {
+  const k = (od: number | null, do_: number | null, reka: boolean | null = null, okres: 'h' | 'm' | null = null) => ({ od, do: do_, reka, okres });
   it.each([
-    ['38', { od: 38, do: null }], ['36,50 zł', { od: 36.5, do: null }], ['38 zł/h', { od: 38, do: null }], ['6 400–7 100 zł brutto', { od: 6400, do: 7100 }], ['6400-7100', { od: 6400, do: 7100 }],
-    ['od 6400 do 7100 zł', { od: 6400, do: 7100 }], ['do 38 zł/h', { od: null, do: 38 }], ['od 35', { od: 35, do: null }], ['5600-5600', { od: 5600, do: null }],
+    ['38', k(38, null)], ['36,50 zł', k(36.5, null)], ['38 zł/h', k(38, null, null, 'h')], ['6 400–7 100 zł brutto', k(6400, 7100, false)], ['6400-7100', k(6400, 7100)],
+    ['od 6400 do 7100 zł', k(6400, 7100)], ['do 38 zł/h', k(null, 38, null, 'h')], ['od 35', k(35, null)], ['5600-5600', k(5600, null)],
+    ['6.400–7.100 zł', k(6400, 7100)], ['38 zł brutto/h', k(38, null, false, 'h')], ['38zł/godzinę', k(38, null, null, 'h')], ['6400-7100 zł brutto/mies.', k(6400, 7100, false, 'm')], ['6400 zł/m-c', k(6400, null, null, 'm')],
+    ['27 zł na rękę', k(27, null, true)], ['5000 netto miesięcznie', k(5000, null, true, 'm')], ['do 38 zł/h z premią', k(null, 38, null, 'h')], ['38 zł netto za godz.', k(38, null, true, 'h')], ['5200 zł + premia', k(5200, null)], ['32,30 PLN/h', k(32.3, null, null, 'h')],
   ])('„%s”', (t, w) => expect(kwotaZOgloszenia(t)).toEqual(w));
-  it.each(['', 'abc', '-1', '38-', '7100-6400', 'do 38-40', '38 40x', '1e5'])('„%s” to błąd', (t) => expect(kwotaZOgloszenia(t)).toBeNull());
+  it.each(['', 'abc', '-1', '38-', '7100-6400', 'do 38-40', '38 40x', '1e5', 'zł', '38 zł lub 40 zł'])('„%s” to błąd', (t) => expect(kwotaZOgloszenia(t)).toBeNull());
+  it('dopisek i wielkość kwoty ustawiają, co to za kwota, a reszta zostaje jak wybrano', () => {
+    const z = (t: string, wybrane: Za) => zaZKwoty(kwotaZOgloszenia(t)!, wybrane);
+    expect(z('27 zł na rękę', 'hb')).toBe('hn');
+    expect(z('5000 na rękę', 'mb')).toBe('mn');
+    expect(z('6400–7100', 'hb')).toBe('mb');
+    expect(z('38', 'mn')).toBe('hn');
+    expect(z('38 zł brutto/h', 'mn')).toBe('hb');
+    expect(z('5600', 'mn')).toBe('mn');
+    expect(z('500', 'hb')).toBe('hb');
+  });
   it('zapis wraca do tej samej postaci', () => {
     for (const t of ['38', '36,5', 'do 38', '6400–7100']) expect(zapisKwoty(kwotaZOgloszenia(t)!)).toBe(t);
+  });
+});
+
+describe('porównanie ofert: etat obok zlecenia i najlepszy wariant', () => {
+  const etat = oferta({ zmiany: 'trzy' });
+  const zlecenie = oferta({ umowa: 'zlecenie', od: 40, za: 'hb', zmiany: 'trzy' });
+  const w = (a: number, b: number) => [{ zostaje: a }, { zostaje: b }] as const;
+  it('zdanie o urlopie i nocce tylko wtedy, gdy jest prawdziwe', () => {
+    expect(etatAZlecenie([etat, zlecenie], w(4400, 4000))).toBe('Etat płaci za urlop i dodatek za noc, zlecenie nie.');
+    expect(etatAZlecenie([oferta(), { ...zlecenie, noc: 8 }], w(4400, 4000))).toBe('Etat płaci za urlop, zlecenie nie.');
+    expect(etatAZlecenie([etat, { ...zlecenie, noc: 8 }], w(4400, 4000))).toBe('Etat płaci za urlop, zlecenie nie.');
+    expect(etatAZlecenie([zlecenie, etat], w(4400, 4000))).toBe('Zlecenie daje więcej, choć wolne dni są na nim bez pieniędzy.');
+    expect(etatAZlecenie([etat, zlecenie], w(4000, 4010))).toBe('');
+    expect(etatAZlecenie([etat, etat], w(4400, 4000))).toBe('');
+  });
+  it('najlepszy wariant nazywa tylko to, co w nim jest', () => {
+    expect(coWNajlepszym([etat, oferta({ do: 7100 })])).toBe('górną kwotą');
+    expect(coWNajlepszym([etat, oferta({ premia: 300 })])).toBe('premią');
+    expect(coWNajlepszym([oferta({ do: 7100 }), oferta({ premia: 300 })])).toBe('górną kwotą i premią');
   });
 });
 

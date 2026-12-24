@@ -22,7 +22,7 @@ test('przykład od razu pokazuje sens: wyższa stawka, a za godzinę z dojazdem 
   await expect(w(page, 'przyklad-tekst')).toHaveText(/zmyślony\sprzykład/);
   await expect(w(page, 'godzina-b')).toHaveText(/^30,89\szł$/);
   await expect(w(page, 'drzwi-a')).toHaveClass(/lepsza/);
-  await expect(w(page, 'skad')).toHaveText(/^Skąd\sróżnica:\setat\spłaci\sza\surlop\si\sdodatek\sza\snoc,\szlecenie\snie\.$/);
+  await expect(w(page, 'skad')).toHaveText(/^Etat\spłaci\sza\surlop\si\sdodatek\sza\snoc,\szlecenie\snie\.$/);
   await expect(w(page, 'fakty-b')).toContainText(/Na\szleceniu\swolne\sdni\ssą\sbez\spieniędzy/);
   // Pytania tylko do nowej oferty: o obecnej pracy nie ma już kogo pytać.
   await expect(w(page, 'pytania-blok-a')).toBeHidden();
@@ -35,13 +35,15 @@ test('przykład nie miesza się ze swoimi danymi: strona mówi, co jest jeszcze 
   await page.goto(ADRES);
   await page.locator('#a-kwota').fill('5600');
   await expect(w(page, 'przyklad-tekst')).toHaveText(/^Z\sprzykładu\ssą\sjeszcze:\sObecna\spraca:\sdojazd,\skoszt\sdojazdów;\sNowa\soferta:\skwota,\sdojazd,\skoszt\sdojazdów\.$/);
+  // Kwota jak za miesiąc sama przestawia wybór obok.
   await page.locator('#b-kwota').fill('6400');
-  await page.locator('#b-za').selectOption('mb');
+  await expect(page.locator('#b-za')).toHaveValue('mb');
   await page.getByRole('button', { name: 'Wyczyść przykład' }).click();
   await expect(w(page, 'przyklad')).toBeHidden();
   await expect(page.locator('#b-dojazd')).toHaveValue('');
   await expect(page.locator('#a-kwota')).toHaveValue('5600');
   await expect(w(page, 'glowne')).not.toHaveText('—');
+  await expect(w(page, 'skad')).toContainText(/Bez\sdojazdu,\sbo\sgo\snie\swpisano:\sObecna\spraca,\sNowa\soferta/);
 });
 
 test('swoje dane: etat 6200 brutto na jedną zmianę zgadza się z kalkulatorem netto, link pokazuje od razu wynik', async ({ page }) => {
@@ -58,7 +60,7 @@ test('swoje dane: etat 6200 brutto na jedną zmianę zgadza się z kalkulatorem 
   await expect(w(page, 'nazwa-b')).toHaveText(/^Magazyn\sZachód$/);
   await w(page, 'wyslij').click();
   const wiadomosc = await page.evaluate(() => (window as unknown as { skopiowane: string }).skopiowane);
-  expect(wiadomosc).toMatch(/^.+ na miesiąc\. Na rękę na miesiąc: \d+ zł i \d+ zł\. https?:/);
+  expect(wiadomosc).toMatch(/^.+ na miesiąc\. Na rękę po dojazdach: Obecna praca \d+ zł, Magazyn Zachód \d+ zł\. https?:/);
   const link = wiadomosc.slice(wiadomosc.indexOf('http'));
   expect(odczytajPorownanie(new URL(link).hash)!.oferty[1].nazwa).toBe('Magazyn Zachód');
   const glowne = await w(page, 'glowne').innerText();
@@ -92,7 +94,8 @@ test('„do 38 zł/h” z premią: w głównym wyniku najniższa stawka, obok na
   await page.locator('[data-wiecej="b"] summary').click();
   await page.locator('#b-premia').fill('2');
   await page.locator('#b-premiaZa').selectOption('h');
-  await expect(w(page, 'fakty-b')).toContainText(/pewna\sjest\snajwyżej\snajniższa\sstawka:\s32,30\szł/);
+  await expect(w(page, 'skad')).toContainText(/podaje\stylko\s„do\s38”,\swięc\sliczymy\snajniższą\sstawkę,\s32,30\szł/);
+  await expect(w(page, 'premia-w-kwocie-b')).toBeVisible();
   await expect(w(page, 'najlepiej')).toContainText(/^Z\sgórną\skwotą\si\spremią/);
   await expect(w(page, 'lepiej-b')).toHaveText(/^\d+\szł$/);
   await expect(w(page, 'pytania-b').locator('li').first()).toHaveText(/^Ile\swynosi\ssama\spodstawa\sbrutto,\sbez\spremii\?$/);
@@ -104,9 +107,9 @@ test('„do 38 zł/h” z premią: w głównym wyniku najniższa stawka, obok na
 test('złe dane: komunikat przy właściwej ofercie, bez starych liczb; stawka poniżej minimum od razu pod odpowiedzią', async ({ page }) => {
   await page.goto(ADRES);
   await page.locator('#b-kwota').fill('czterdzieści');
-  await expect(w(page, 'blad-b')).toContainText(/36,50\salbo\s35–38,\salbo\sdo\s38/);
+  await expect(w(page, 'blad-kwoty-b')).toContainText(/36,50\salbo\s35–38,\salbo\sdo\s38/);
   await expect(page.locator('#b-kwota')).toHaveAttribute('aria-invalid', 'true');
-  await expect(w(page, 'blad-a')).toBeHidden();
+  await expect(w(page, 'blad-kwoty-a')).toBeHidden();
   await expect(w(page, 'glowne')).toHaveText('—');
   await expect(w(page, 'szczegoly')).toBeHidden();
   await page.locator('#b-kwota').fill('31,90');
@@ -116,6 +119,16 @@ test('złe dane: komunikat przy właściwej ofercie, bez starych liczb; stawka p
   await page.locator('[data-wiecej="a"] summary').click();
   await page.locator('#a-tydzien').fill('48');
   await expect(w(page, 'blad-a')).toContainText(/od\s1\sdo\s40\sgodzin/);
+});
+
+test('„27 zł na rękę” w polu kwoty: strona sama ustawia, co to za kwota, i pyta o brutto', async ({ page }) => {
+  await page.goto(ADRES);
+  await page.locator('#b-kwota').fill('27 zł na rękę');
+  await expect(page.locator('#b-za')).toHaveValue('hn');
+  await expect(w(page, 'pytania-b')).toContainText(/Jaka\skwota\sbrutto\sbędzie\sw\sumowie\?/);
+  // Ręczny wybór zostaje, a niezgodny z kwotą dostaje podpowiedź tuż pod polem.
+  await page.locator('#b-za').selectOption('mn');
+  await expect(w(page, 'blad-kwoty-b')).toHaveText(/To\swygląda\sna\sstawkę\sza\sgodzinę/);
 });
 
 test('telefon: różnica jest stale na dole ekranu i prowadzi do wyniku', async ({ page }) => {
