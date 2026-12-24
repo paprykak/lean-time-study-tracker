@@ -158,6 +158,11 @@ export const HASLA: Record<string, string[]> = {
   'zmiany-w-prawie-pracy-2027': ['zmiany w prawie pracy', 'nowe prawo pracy', 'nowe przepisy', 'zmiany dla pracowników', 'zmiany w L4', 'co się zmienia od stycznia', 'renta wdowia'],
   // Pakiet „odsetki” (2026-12-24): sprawa niezapłaconej pensji; „spóźniona wypłata” zostaje przy terminie wypłaty, a „zaległa wypłata” przy przedawnieniu.
   'odsetki-za-spozniona-wyplate': ['odsetki', 'wezwanie do zapłaty wynagrodzenia', 'pracodawca nie płaci', 'nie dostałem wypłaty', 'nie dostałam wypłaty', 'nie dostałem pensji', 'nie dostałam pensji', 'brak wypłaty', 'niewypłacone wynagrodzenie', 'opóźnienie w wypłacie wynagrodzenia', 'odejście z winy pracodawcy', 'rozwiązanie umowy z winy pracodawcy', 'fundusz gwarantowanych świadczeń pracowniczych', 'FGŚP', 'upadłość pracodawcy'],
+  // Pakiet „luki2” (2026-12-24): podpowiedzi Google „komornik …”, „ile komornik zabiera …”, „kwota wolna od zajęcia komorniczego”,
+  // „porzucenie pracy …”, „nieobecność nieusprawiedliwiona …”, „spóźnienie do pracy …”, „rzucić pracę z dnia na dzień”
+  // (raporty/luki2/). Hasła o zleceniu, zasiłku i świadectwie wygrywają tylko razem ze słowem „komornik” albo „porzucenie”.
+  'potracenia-z-wyplaty': ['komornik', 'zajęcie komornicze', 'zajęcie wynagrodzenia', 'potrącenia z wypłaty', 'potrącenia z wypłaty pracownika', 'kwota wolna od zajęcia komorniczego', 'kwota wolna od potrąceń', 'komornik wynagrodzenie minimalne', 'komornik umowa zlecenie', 'komornik umowa zlecenie jedyny dochód', 'komornik zasiłek chorobowy', 'komornik zabiera z renty', 'komornik emerytura', 'alimenty z wypłaty', 'potrącenie alimentów'],
+  'nieobecnosc-nieusprawiedliwiona': ['porzucenie pracy', 'porzucenie pracy świadectwo pracy', 'odszkodowanie za porzucenie pracy', 'nieusprawiedliwiona nieobecność', 'NN w pracy', 'nie przyjść do pracy', 'nieprzyjście do pracy', 'rzucić pracę', 'odejście z pracy', 'spóźnienie do pracy', 'spóźnienie do pracy 15 minut', 'spóźnienie do pracy z powodu', 'zaspałem do pracy', 'zaspałam do pracy', 'spóźniłem się do pracy', 'spóźniłam się do pracy'],
 };
 
 /**

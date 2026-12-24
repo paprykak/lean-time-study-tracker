@@ -985,6 +985,22 @@ export const NARZEDZIA: Narzedzie[] = [
     sprawdzono: '2026-12-24',
   },
   {
+    slug: 'potracenia-z-wyplaty',
+    nazwa: 'Komornik i potrącenia z wypłaty',
+    krotko: 'Ile komornik może zabrać z pensji, zlecenia i zasiłku, kwota wolna w 2026 i 2027 r., alimenty, pół etatu.',
+    kategoria: 'wynagrodzenie',
+    przepisy: ['kodeksPracy', 'kpc', 'egzekucjaAdministracyjna', 'emerytury', 'kwotyWolneZus2026', 'minimalneWynagrodzenie', 'placa2026', 'placa2027', 'prawoBankowe'],
+    sprawdzono: '2026-12-24',
+  },
+  {
+    slug: 'nieobecnosc-nieusprawiedliwiona',
+    nazwa: 'Nieusprawiedliwiona nieobecność i porzucenie pracy',
+    krotko: 'Co grozi za nieobecność, spóźnienie i odejście z dnia na dzień: pensja, kara, dyscyplinarka, odszkodowanie.',
+    kategoria: 'umowa',
+    przepisy: ['kodeksPracy', 'wynagrodzenieRozp', 'urlopowe', 'usprawiedliwianieNieobecnosci', 'rynekPracy', 'swiadectwoPracy', 'kodeksCywilny', 'minimalneWynagrodzenie'],
+    sprawdzono: '2026-12-24',
+  },
+  {
     slug: 'przerwy-w-pracy',
     nazwa: 'Przerwy w pracy',
     krotko: 'Ile przerw przy zmianie 8 i 12 godzin, które są płatne, przy monitorze, na karmienie, dla młodocianych.',

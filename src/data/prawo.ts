@@ -1013,6 +1013,27 @@ export const AKTY = {
     adres: eli(2026, 186),
     sprawdzono: '2026-12-24',
   },
+  egzekucjaAdministracyjna: {
+    nazwa: 'Ustawa o postępowaniu egzekucyjnym w administracji',
+    publikator: 'Dz.U. 2026 poz. 1311',
+    uwaga: 'tekst jednolity; art. 9: wynagrodzenie podlega egzekucji w zakresie z Kodeksu pracy, tak samo świadczenia powtarzające się',
+    adres: eli(2026, 1311),
+    sprawdzono: '2026-12-24',
+  },
+  prawoBankowe: {
+    nazwa: 'Prawo bankowe',
+    publikator: 'Dz.U. 2026 poz. 38',
+    uwaga: 'tekst jednolity; art. 54 ust. 1: na koncie osoby fizycznej wolne od zajęcia jest w każdym miesiącu 75% płacy minimalnej',
+    adres: eli(2026, 38),
+    sprawdzono: '2026-12-24',
+  },
+  kwotyWolneZus2026: {
+    nazwa: 'Komunikat Prezesa ZUS w sprawie kwot emerytur i rent wolnych od egzekucji i potrąceń (od 1 marca 2026 r.)',
+    publikator: 'M.P. 2026 poz. 220',
+    uwaga: 'pkt 4: 849,42 zł przy alimentach, 1401,57 zł przy innych egzekwowanych długach; nowe kwoty co roku od 1 marca',
+    adres: 'https://eli.gov.pl/eli/MP/2026/220/ogl',
+    sprawdzono: '2026-12-24',
+  },
 } as const satisfies Record<string, Akt>;
 
 export type KluczAktu = keyof typeof AKTY;
