@@ -901,6 +901,20 @@ export const AKTY = {
     adres: eli(2026, 854),
     sprawdzono: '2026-11-15',
   },
+  sluzbaBhp: {
+    nazwa: 'Rozporządzenie Rady Ministrów w sprawie służby bezpieczeństwa i higieny pracy',
+    publikator: 'Dz.U. 1997 nr 109 poz. 704',
+    uwaga: 'zmiany: Dz.U. 2004 nr 246 poz. 2468 i Dz.U. 2005 nr 117 poz. 986 (bez tekstu jednolitego); § 1 (liczebność i podległość), § 2 (zadania), § 3–3a (uprawnienia), § 4 (kwalifikacje)',
+    adres: eli(1997, 704),
+    sprawdzono: '2026-12-24',
+  },
+  spolecznaInspekcja: {
+    nazwa: 'Ustawa o społecznej inspekcji pracy',
+    publikator: 'Dz.U. 2015 poz. 567',
+    uwaga: 'tekst jednolity; art. 4, 6, 9 i 11: uprawnienia, wybór, uwagi i zalecenia społecznego inspektora pracy; wyrok Trybunału Konstytucyjnego Dz.U. 2018 poz. 830 tych przepisów nie uchylił',
+    adres: eli(2015, 567),
+    sprawdzono: '2026-12-24',
+  },
 } as const satisfies Record<string, Akt>;
 
 export type KluczAktu = keyof typeof AKTY;

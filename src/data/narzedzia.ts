@@ -953,6 +953,14 @@ export const NARZEDZIA: Narzedzie[] = [
     sprawdzono: '2026-11-15',
   },
   {
+    slug: 'sluzba-i-komisja-bhp',
+    nazwa: 'Służba BHP i komisja BHP',
+    krotko: 'Od ilu pracowników firma musi mieć służbę BHP i komisję BHP, kto to robi w małej firmie i do kogo iść.',
+    kategoria: 'bhp',
+    przepisy: ['kodeksPracy', 'sluzbaBhp', 'szkoleniaBhp', 'wypadkowaStopy', 'pracaTymczasowa', 'spolecznaInspekcja'],
+    sprawdzono: '2026-12-24',
+  },
+  {
     slug: 'przerwy-w-pracy',
     nazwa: 'Przerwy w pracy',
     krotko: 'Ile przerw przy zmianie 8 i 12 godzin, które są płatne, przy monitorze, na karmienie, dla młodocianych.',

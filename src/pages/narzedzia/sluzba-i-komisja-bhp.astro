@@ -1,0 +1,277 @@
+---
+// Służba BHP i komisja BHP: progi 100 i 250 pracowników, wymiar, kto wykonuje zadania (art. 237¹¹–237¹³ᵃ Kp, rozporządzenie
+// RM z 2 września 1997 r. w sprawie służby BHP). Logika i teksty wyniku: src/lib/narzedzia/sluzba-bhp.ts.
+import StronaNarzedzia from '../../components/narzedzia/StronaNarzedzia.astro';
+import { GRUPY, opisSluzby, type Grupa } from '../../lib/narzedzia/sluzba-bhp';
+
+const LICZBA_START = '120';
+const start = opisSluzby(Number(LICZBA_START), 'nie-wiem', 'magazyn');
+const grupy = Object.keys(GRUPY) as Grupa[];
+
+const faq = [
+  {
+    pytanie: 'Od ilu pracowników firma musi mieć służbę BHP?',
+    odpowiedz: 'Od 101. Pracodawca, który zatrudnia więcej niż 100 pracowników, tworzy służbę BHP, a do 100 pracowników powierza jej zadania pracownikowi zatrudnionemu przy innej pracy (art. 237¹¹ § 1 Kodeksu pracy). Powyżej 600 pracowników w służbie musi być co najmniej 1 osoba na pełny etat na każdych 600 pracowników (§ 1 ust. 4 rozporządzenia o służbie BHP). Przy mniejszej liczbie pracowników utworzenie służby może nakazać inspektor pracy, jeśli uzasadniają to stwierdzone zagrożenia zawodowe (art. 237¹¹ § 4).',
+  },
+  {
+    pytanie: 'Od ilu pracowników musi być komisja BHP i jak często się zbiera?',
+    odpowiedz: 'Od 251: komisję BHP powołuje pracodawca, który zatrudnia więcej niż 250 pracowników (art. 237¹² § 1 Kodeksu pracy). Posiedzenia odbywają się w godzinach pracy, nie rzadziej niż raz na kwartał, a za czas posiedzenia pracownik zachowuje prawo do wynagrodzenia (art. 237¹³ § 2). W komisji jest tyle samo przedstawicieli pracodawcy i pracowników. Przewodniczy pracodawca albo osoba przez niego upoważniona, a wiceprzewodniczącym jest społeczny inspektor pracy albo przedstawiciel pracowników (art. 237¹² § 2).',
+  },
+  {
+    pytanie: 'Czy osoby z agencji i na zleceniu liczą się do 100 pracowników?',
+    odpowiedz: 'Kodeks pracy nie mówi tego wprost przy służbie i komisji BHP. Liczy pracowników zatrudnionych przez pracodawcę, a pracownikiem jest osoba na umowie o pracę, powołaniu, wyborze, mianowaniu lub spółdzielczej umowie o pracę (art. 2). Zlecenie nim nie jest, a pracownika tymczasowego zatrudnia agencja (art. 2 pkt 2 ustawy o zatrudnianiu pracowników tymczasowych). Według tego brzmienia obu grup się nie dolicza. Firma i tak musi zapewnić im bezpieczne warunki pracy (art. 304 § 1 Kodeksu pracy, art. 14 ust. 2 pkt 1 ustawy o pracownikach tymczasowych).',
+  },
+  {
+    pytanie: 'Czy pracodawca może sam wykonywać zadania służby BHP?',
+    odpowiedz: 'Tak, jeśli ukończył szkolenie do zadań służby BHP i zatrudnia do 10 pracowników albo do 50, gdy jego grupa działalności ma kategorię ryzyka nie wyższą niż trzecia (art. 237¹¹ § 1 Kodeksu pracy). Magazynowanie ma kategorię 4, więc przy nim granicą jest 10 pracowników. Szkolenie to kurs lub seminarium przed podjęciem tych zadań (§ 13 rozporządzenia o szkoleniach BHP), według programu ramowego co najmniej 64 godziny.',
+  },
+  {
+    pytanie: 'Co może behapowiec, gdy zobaczy zagrożenie?',
+    odpowiedz: 'Służba BHP może niezwłocznie wstrzymać maszynę lub inne urządzenie, gdy bezpośrednio zagraża życiu lub zdrowiu, i odsunąć od pracy osobę, która swoim zachowaniem lub sposobem pracy stwarza takie zagrożenie albo wykonuje pracę jej wzbronioną (§ 3 pkt 5–7 rozporządzenia o służbie BHP). O wstrzymanie pracy w całym zakładzie lub jego części służba BHP wnioskuje do pracodawcy (§ 3 pkt 8). Te same uprawnienia ma pracownik i specjalista spoza zakładu, którym powierzono zadania służby (§ 3a).',
+  },
+  {
+    pytanie: 'Do kogo zgłosić zagrożenie, gdy w firmie nie ma behapowca?',
+    odpowiedz: 'Zagrożenie życia lub zdrowia zgłasza się niezwłocznie przełożonemu (art. 211 pkt 6 Kodeksu pracy). Za stan BHP odpowiada pracodawca, także wtedy, gdy zadania służby BHP powierzył firmie z zewnątrz (art. 207 § 1). Pracownicy lub ich przedstawiciele mogą składać pracodawcy wnioski o usunięcie zagrożeń, a na ich umotywowany wniosek w sprawie zagrożenia zdrowia i życia inspektorzy Państwowej Inspekcji Pracy przeprowadzają kontrolę (art. 237¹¹ᵃ § 2 i 4). Nie mogą z tego powodu ponosić niekorzystnych konsekwencji (§ 6).',
+  },
+];
+---
+<StronaNarzedzia
+  slug="sluzba-i-komisja-bhp"
+  tytul="Służba BHP i komisja BHP: od ilu pracowników"
+  opis="Czy firma musi mieć służbę BHP (ponad 100 pracowników) i komisję BHP (ponad 250), kto robi to w małej firmie, na jaki etat i co może behapowiec."
+  h1="Służba BHP i komisja BHP: kiedy są obowiązkowe"
+  lead="Wpisz, ilu pracowników zatrudnia firma, a sprawdzimy, czy musi mieć służbę BHP i komisję BHP, kto może wykonywać te zadania, na jaki wymiar i do kogo iść z zagrożeniem."
+  faq={faq}
+>
+  <form class="kalkulator" data-sluzba novalidate aria-labelledby="kalkulator-tytul">
+    <div class="kalkulator-pola">
+      <h2 id="kalkulator-tytul" class="tytul-m">Twoja firma</h2>
+      <div class="mt-4">
+        <label for="s-liczba" class="etykieta-pola">Liczba pracowników</label>
+        <input id="s-liczba" name="liczba" class="pole mt-1 max-w-40" type="text" inputmode="numeric" autocomplete="off" value={LICZBA_START} aria-describedby="s-liczba-opis s-blad" />
+        <p id="s-liczba-opis" class="meta mt-1">Osoby na umowie o pracę u tego pracodawcy, we wszystkich oddziałach; liczba osób, nie etatów. Agencję i zlecenia opisujemy niżej.</p>
+      </div>
+      <div data-tylko-mala hidden>
+        <div class="mt-4">
+          <label for="s-dzialalnosc" class="etykieta-pola">Działalność firmy (kategoria ryzyka)</label>
+          <select id="s-dzialalnosc" name="dzialalnosc" class="pole mt-1" aria-describedby="s-dzialalnosc-opis">
+            {grupy.map((g) => <option value={g} selected={g === 'magazyn'}>{GRUPY[g].nazwa} ({GRUPY[g].kategoria})</option>)}
+            <option value="inna-do-3">Inna, najwyżej 3</option>
+            <option value="inna-od-4">Inna, 4 lub więcej</option>
+            <option value="nie-wiem">Nie wiem</option>
+          </select>
+          <p id="s-dzialalnosc-opis" class="meta mt-1">Kategoria z przepisów o składce wypadkowej, według głównej działalności w rejestrze REGON.</p>
+        </div>
+        <div class="mt-4">
+          <label for="s-szkolenie" class="etykieta-pola">Szkolenie pracodawcy</label>
+          <select id="s-szkolenie" name="szkolenie" class="pole mt-1" aria-describedby="s-szkolenie-opis">
+            <option value="nie-wiem" selected>Nie wiem</option>
+            <option value="tak">Ma ukończone</option>
+            <option value="nie">Nie ma</option>
+          </select>
+          <p id="s-szkolenie-opis" class="meta mt-1">Szkolenie do zadań służby BHP, a nie zwykłe szkolenie okresowe pracodawcy.</p>
+        </div>
+      </div>
+      <p id="s-blad" class="blad-pola mt-3" data-blad="dane" role="alert" hidden></p>
+    </div>
+
+    <div class="kalkulator-wynik" aria-labelledby="wynik-tytul">
+      <h2 id="wynik-tytul" class="etykieta">Służba i komisja BHP</h2>
+      <div aria-live="polite" aria-atomic="true">
+        <p class="wynik-data" data-w="werdykt">{start.werdykt}</p>
+        <p class="meta" data-w="opis">{start.opis}</p>
+        <p class="sr-only" data-w="glos">Komisja BHP: {start.komisja}</p>
+      </div>
+      <dl class="wynik-lista">
+        <div><dt>Komisja BHP</dt><dd><span data-w="komisja">{start.komisja}</span><span class="meta block" data-w="komisja-opis">{start.komisjaOpis}</span></dd></div>
+        <div><dt>Kto wykonuje zadania służby</dt><dd data-w="kto">{start.kto}</dd></div>
+        <div><dt>Wymiar</dt><dd data-w="wymiar">{start.wymiar}</dd></div>
+        <div><dt>Kwalifikacje</dt><dd data-w="kwalifikacje">{start.kwalifikacje}</dd></div>
+        <div><dt>Komu podlega</dt><dd data-w="podleglosc">{start.podleglosc}</dd></div>
+        <div><dt>Do kogo z zagrożeniem</dt><dd data-w="zagrozenie">{start.zagrozenie}</dd></div>
+      </dl>
+      <p class="wynik-uwaga" data-w="uwaga">{start.uwagi.join(' ')}</p>
+      <noscript><p class="wynik-uwaga">Narzędzie działa w przeglądarce i potrzebuje JavaScriptu. Wynik dla 120 pracowników jest powyżej, a wszystkie progi w tabeli poniżej.</p></noscript>
+    </div>
+  </form>
+
+  <Fragment slot="wyjasnienie">
+    <h2 id="progi">Progi: służba BHP i komisja BHP</h2>
+    <div class="tabela">
+      <table>
+        <caption class="sr-only">Obowiązki pracodawcy według liczby pracowników</caption>
+        <thead><tr><th scope="col">Pracownicy</th><th scope="col">Zadania służby BHP</th><th scope="col">Komisja BHP</th></tr></thead>
+        <tbody>
+          <tr><th scope="row">do 10</th><td>pracownik zatrudniony przy innej pracy albo pracodawca po szkoleniu</td><td>nieobowiązkowa</td></tr>
+          <tr><th scope="row">11–50</th><td>pracownik zatrudniony przy innej pracy; pracodawca po szkoleniu tylko przy kategorii ryzyka najwyżej 3</td><td>nieobowiązkowa</td></tr>
+          <tr><th scope="row">51–100</th><td>pracownik zatrudniony przy innej pracy</td><td>nieobowiązkowa</td></tr>
+          <tr><th scope="row">101–250</th><td>służba BHP, co najmniej 1 osoba, także na część etatu</td><td>nieobowiązkowa</td></tr>
+          <tr><th scope="row">251–600</th><td>służba BHP, co najmniej 1 osoba, także na część etatu</td><td>obowiązkowa</td></tr>
+          <tr><th scope="row">ponad 600</th><td>służba BHP, co najmniej 1 osoba na pełny etat na każdych 600 pracowników</td><td>obowiązkowa</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p>
+      Do 100 pracowników pracodawca może powierzyć te zadania specjaliście spoza zakładu, ale tylko gdy brakuje mu
+      kompetentnych pracowników (art. 237¹¹ § 2 Kodeksu pracy). Sam § 2 nie podaje progu liczby pracowników. Sąd Okręgowy
+      w Częstochowie w wyroku z 16 lutego 2018 r. (VII Ka 1053/17) uznał, że pracodawca zatrudniający powyżej 100 osób,
+      nawet bez kompetentnych pracowników, „nie ma wyboru pomiędzy utworzeniem służby bhp w zakładzie a powierzeniem
+      wykonywania zadań służby bhp specjalistom spoza zakładu pracy”. Za nieprzestrzeganie przepisów BHP osobie
+      odpowiedzialnej za stan BHP grozi grzywna od 2000 zł do 60 000 zł (art. 283 § 1).
+    </p>
+
+    <h2 id="kogo-liczyc">Kogo liczyć do 100 i 250 pracowników</h2>
+    <ul>
+      <li><strong>Umowa o pracę:</strong> tak, także na część etatu. Przepisy o służbie i komisji BHP mówią o pracownikach i nie każą przeliczać ich na etaty.</li>
+      <li><strong>Powołanie, wybór, mianowanie, spółdzielcza umowa o pracę:</strong> tak, to też pracownicy (art. 2 Kodeksu pracy).</li>
+      <li><strong>Zlecenie, dzieło, własna działalność:</strong> według art. 2 to nie pracownicy, więc próg ich nie obejmuje. Służba BHP kontroluje jednak także warunki ich pracy w zakładzie (§ 2 ust. 1 pkt 1 rozporządzenia o służbie BHP).</li>
+      <li><strong>Praca tymczasowa:</strong> pracownika tymczasowego zatrudnia agencja, a nie firma, w której pracuje (art. 2 pkt 2 i art. 7 ust. 1 ustawy o zatrudnianiu pracowników tymczasowych). Próg liczy pracowników, których pracodawca „zatrudnia”, więc według brzmienia przepisu firma ich nie dolicza. Ustawa nie rozstrzyga tego wprost.</li>
+      <li><strong>Kilka hal albo oddziałów:</strong> przepis liczy pracowników pracodawcy, a nie jednego budynku. Pracodawcę wskazuje Twoja umowa o pracę.</li>
+    </ul>
+    <p>
+      Przepisy nie mówią, na jaki dzień liczyć pracowników, czy brać średnią ani co zrobić, gdy liczba wzrośnie tylko na
+      sezon. Nie wyłączają osób na długich zwolnieniach i urlopach rodzicielskich czy wychowawczych: nadal są
+      pracownikami.
+    </p>
+
+    <h2 id="kategoria">Kategoria ryzyka działalności</h2>
+    <p>
+      Liczy się tylko przy 11–50 pracownikach: decyduje, czy pracodawca po szkoleniu może sam wykonywać zadania służby
+      BHP. Kategoria „nie wyższa niż trzecia” na to pozwala (art. 237¹¹ § 1 pkt 2 Kodeksu pracy). Chodzi o kategorię grupy
+      działalności, a nie o kategorię, którą ZUS ustala dla pojedynczej firmy.
+    </p>
+    <div class="tabela">
+      <table>
+        <caption class="sr-only">Kategorie ryzyka wybranych grup działalności</caption>
+        <thead><tr><th scope="col">Grupa działalności</th><th scope="col">Kod PKD</th><th scope="col">Kategoria</th></tr></thead>
+        <tbody>
+          {grupy.map((g) => <tr><th scope="row">{GRUPY[g].pelna}</th><td>{GRUPY[g].kod}</td><td>{GRUPY[g].kategoria}</td></tr>)}
+        </tbody>
+      </table>
+    </div>
+    <p>
+      Pełny wykaz 64 grup jest w załączniku nr 2 do rozporządzenia o różnicowaniu składki wypadkowej (Dz.U. 2025 poz.
+      1874). Kody pochodzą z klasyfikacji PKD z 2007 r.: załącznik stosuje ją do 30 grudnia 2026 r. Kategorie zmieniają
+      się razem z rozporządzeniem, więc przed decyzją sprawdź aktualny wykaz.
+    </p>
+
+    <h2 id="kto-moze">Kto może pracować w służbie BHP</h2>
+    <div class="tabela">
+      <table>
+        <caption class="sr-only">Wymagane kwalifikacje według stanowiska w służbie BHP</caption>
+        <thead><tr><th scope="col">Stanowisko</th><th scope="col">Wykształcenie</th><th scope="col">Staż w służbie BHP</th></tr></thead>
+        <tbody>
+          <tr><th scope="row">inspektor</th><td>zawód technika BHP</td><td>bez wymagań</td></tr>
+          <tr><th scope="row">starszy inspektor</th><td>zawód technika BHP</td><td>3 lata</td></tr>
+          <tr><th scope="row">starszy inspektor</th><td>studia z BHP</td><td>bez wymagań</td></tr>
+          <tr><th scope="row">specjalista</th><td>studia z BHP</td><td>1 rok</td></tr>
+          <tr><th scope="row">starszy specjalista</th><td>studia z BHP</td><td>3 lata</td></tr>
+          <tr><th scope="row">główny specjalista</th><td>studia z BHP</td><td>5 lat</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p>
+      Studia z BHP to studia wyższe o kierunku lub specjalności w zakresie BHP albo studia podyplomowe w tym zakresie (§ 4
+      ust. 2 rozporządzenia o służbie BHP). Pracownik, który wykonuje zadania służby obok innej pracy, musi spełniać
+      wymagania z tej tabeli dla któregoś ze stanowisk (§ 4 ust. 5). Wszyscy kończą też szkolenie dla pracowników służby
+      BHP (art. 237¹¹ § 2 Kodeksu pracy), a szkolenie okresowe powtarzają nie rzadziej niż raz na 5 lat (§ 15 ust. 2
+      rozporządzenia o szkoleniach). Termin policzy <a href="/narzedzia/szkolenie-okresowe-bhp">termin szkolenia okresowego BHP</a>.
+    </p>
+
+    <h2 id="uprawnienia">Co może służba BHP</h2>
+    <ul>
+      <li><strong>Sama i od razu:</strong> wstrzymać maszynę lub inne urządzenie, które bezpośrednio zagraża życiu lub zdrowiu, odsunąć od pracy osobę zatrudnioną przy pracy wzbronionej i osobę, która swoim zachowaniem lub sposobem pracy stwarza bezpośrednie zagrożenie dla siebie lub innych (§ 3 pkt 5–7 rozporządzenia o służbie BHP).</li>
+      <li><strong>Kontrolować:</strong> stan BHP i przestrzeganie przepisów w zakładzie i w każdym innym miejscu pracy (§ 3 pkt 1).</li>
+      <li><strong>Zalecić:</strong> osobom kierującym pracownikami usunięcie zagrożeń i uchybień (§ 3 pkt 2).</li>
+      <li><strong>Wnioskować do pracodawcy:</strong> o wstrzymanie pracy w zakładzie lub jego części przy bezpośrednim zagrożeniu, o nagrody i o kary porządkowe (§ 3 pkt 3, 4 i 8).</li>
+      <li><strong>Bez szkody dla siebie:</strong> pracownik służby i osoba, która wykonuje jej zadania obok innej pracy, nie mogą ponosić niekorzystnych następstw z tego powodu (art. 237¹¹ § 3 Kodeksu pracy).</li>
+    </ul>
+    <p>
+      Pracownikowi służby BHP nie wolno dokładać innych zadań niż te z rozporządzenia. Wyjątkiem jest osoba zatrudniona przy
+      innej pracy, której powierzono zadania służby (§ 2 ust. 2). Co najmniej raz w roku służba przedstawia pracodawcy
+      analizę stanu BHP z propozycjami poprawy (§ 2 ust. 1 pkt 3).
+    </p>
+
+    <h2 id="komisja">Komisja BHP i konsultacje</h2>
+    <ul>
+      <li><strong>Skład:</strong> po równo przedstawiciele pracodawcy, w tym służba BHP i lekarz medycyny pracy, oraz przedstawiciele pracowników, w tym społeczny inspektor pracy (art. 237¹² § 1). Ile osób ma liczyć komisja, przepis nie mówi.</li>
+      <li><strong>Zadania:</strong> przegląd warunków pracy, okresowa ocena stanu BHP, opinie o środkach zapobiegania wypadkom i chorobom zawodowym oraz wnioski o poprawę warunków pracy (art. 237¹³ § 1). Komisja doradza i opiniuje, a decyduje pracodawca.</li>
+      <li><strong>Wybór przedstawicieli:</strong> wybierają ich zakładowe organizacje związkowe, a gdy ich nie ma, pracownicy w trybie przyjętym w zakładzie (art. 237¹³ᵃ).</li>
+      <li><strong>Konsultacje w każdej firmie:</strong> pracodawca konsultuje z pracownikami lub ich przedstawicielami działania związane z BHP, między innymi zmiany organizacji i wyposażenia stanowisk, ocenę ryzyka, utworzenie służby BHP lub powierzenie jej zadań, przydział odzieży i środków ochrony oraz szkolenia (art. 237¹¹ᵃ § 1). Odbywają się w godzinach pracy, z prawem do wynagrodzenia (§ 3). Gdy jest komisja, mogą być prowadzone w jej ramach (§ 5).</li>
+    </ul>
+
+    <h2 id="zagrozenie">Do kogo iść z zagrożeniem</h2>
+    <ol>
+      <li><strong>Przełożony:</strong> zagrożenie życia lub zdrowia zgłasza się niezwłocznie, a osoby w pobliżu trzeba ostrzec (art. 211 pkt 6 Kodeksu pracy). Gdy warunki pracy naruszają przepisy BHP i bezpośrednio zagrażają Twojemu zdrowiu lub życiu albo gdy praca grozi takim niebezpieczeństwem innym, masz prawo powstrzymać się od pracy i zachowujesz wynagrodzenie; przełożonego zawiadamiasz niezwłocznie (art. 210 § 1 i 3). Prawo to nie dotyczy osób, których obowiązkiem jest ratowanie życia lub mienia (§ 5).</li>
+      <li><strong>Służba BHP</strong> albo osoba, która wykonuje jej zadania: może od razu wstrzymać maszynę.</li>
+      <li><strong>Społeczny inspektor pracy,</strong> jeśli działa w firmie: wybierają go pracownicy, a wybory przeprowadza związek zawodowy (art. 6 ustawy o społecznej inspekcji pracy). Zakładowy społeczny inspektor może na piśmie zalecić usunięcie uchybień, a przy bezpośrednim zagrożeniu i braku reakcji wstrzymanie urządzenia lub robót (art. 11).</li>
+      <li><strong>Państwowa Inspekcja Pracy:</strong> kiedy pomoże, a kiedy potrzebny jest sąd, opisuje strona <a href="/narzedzia/sad-pracy-czy-pip">sąd pracy czy PIP</a>.</li>
+    </ol>
+
+    <h2 id="jak-liczymy">Jak liczymy</h2>
+    <p>
+      Służba BHP: więcej niż 100 pracowników, czyli od 101. Komisja BHP: więcej niż 250, czyli od 251. Przy dokładnie 100
+      Kodeks pracy służby nie wymaga, a § 1 ust. 3 rozporządzenia mówi o pracodawcy zatrudniającym „od 100 do 600
+      pracowników”; przyjmujemy próg z Kodeksu. Od 101 do 600 pracowników wystarczy osoba na część etatu, ale najmniejszego
+      wymiaru przepis nie podaje. Powyżej 600 podajemy minimum według pełnych sześćsetek i liczbę ostrożną, z rozpoczętą
+      sześćsetką: dla 1000 pracowników 1 i 2 osoby.
+    </p>
+    <p>
+      Warunki szkodliwe i uciążliwe nie zmieniają żadnego z tych progów. Pracodawca bierze je pod uwagę, gdy ustala liczbę
+      osób w służbie (§ 1 ust. 2 rozporządzenia), a inspektor pracy, gdy nakazuje utworzyć lub powiększyć służbę (art. 237¹¹
+      § 4). Przepisy nie mówią, kto w spółce jest „pracodawcą”, który może sam wykonywać zadania służby. Nie mówią też
+      wprost, czy szkolenia z § 13 nie potrzebuje do art. 237¹¹ § 1 pracodawca, który ma kwalifikacje do służby BHP; ze
+      szkolenia zwalnia go § 13 ust. 2 rozporządzenia o szkoleniach.
+    </p>
+    <p>
+      Komu podlega pracownik, który wykonuje zadania służby obok innej pracy: § 1 ust. 5 rozporządzenia odsyła do „pracownika,
+      o którym mowa w § 4 ust. 7”. Od 1 lipca 2005 r. § 4 ma tylko 5 ustępów i odesłania nie poprawiono. Dawny ust. 7 mówił
+      o pracowniku, któremu pracodawca powierza zadania służby BHP, więc przyjmujemy, że on też podlega bezpośrednio
+      pracodawcy.
+    </p>
+  </Fragment>
+</StronaNarzedzia>
+
+<script>
+  import { KOMUNIKATY_LICZBY, PROG_SAM_RYZYKO, opisSluzby, wczytajLiczbe, type Dzialalnosc, type Szkolenie } from '../../lib/narzedzia/sluzba-bhp';
+  import { typografia } from '../../lib/typografia.mjs';
+  import { liczPoPowrocie, pokazBlad } from '../../lib/narzedzia/formularz';
+
+  const form = document.querySelector<HTMLFormElement>('[data-sluzba]');
+  if (form) {
+    const w = (k: string) => form.querySelector<HTMLElement>(`[data-w="${k}"]`)!;
+    const el = (n: string) => form.elements.namedItem(n) as HTMLInputElement;
+    // Zapis tylko przy zmianie: czytnik ekranu nie powtarza regionu aria-live, gdy tekst jest ten sam.
+    const pisz = (k: string, tekst: string) => {
+      const t = typografia(tekst);
+      if (w(k).textContent !== t) w(k).textContent = t;
+    };
+    const przelicz = () => {
+      const r = wczytajLiczbe(el('liczba').value);
+      pokazBlad(form.querySelector<HTMLElement>('[data-blad="dane"]')!, 'blad' in r ? KOMUNIKATY_LICZBY[r.blad] : null, [el('liczba')]);
+      if (!('liczba' in r)) {
+        for (const k of ['werdykt', 'komisja', 'kto', 'wymiar', 'kwalifikacje', 'podleglosc', 'zagrozenie']) pisz(k, '—');
+        for (const k of ['opis', 'glos', 'komisja-opis', 'uwaga']) pisz(k, '');
+        return;
+      }
+      form.querySelector<HTMLElement>('[data-tylko-mala]')!.hidden = r.liczba > PROG_SAM_RYZYKO;
+      const o = opisSluzby(r.liczba, el('szkolenie').value as Szkolenie, el('dzialalnosc').value as Dzialalnosc);
+      pisz('werdykt', o.werdykt);
+      pisz('opis', o.opis);
+      pisz('glos', `Komisja BHP: ${o.komisja}`);
+      pisz('komisja', o.komisja);
+      pisz('komisja-opis', o.komisjaOpis);
+      pisz('kto', o.kto);
+      pisz('wymiar', o.wymiar);
+      pisz('kwalifikacje', o.kwalifikacje);
+      pisz('podleglosc', o.podleglosc);
+      pisz('zagrozenie', o.zagrozenie);
+      pisz('uwaga', o.uwagi.join(' '));
+    };
+    form.addEventListener('input', przelicz);
+    form.addEventListener('change', przelicz);
+    form.addEventListener('submit', (e) => e.preventDefault());
+    liczPoPowrocie(przelicz);
+    przelicz();
+  }
+</script>
