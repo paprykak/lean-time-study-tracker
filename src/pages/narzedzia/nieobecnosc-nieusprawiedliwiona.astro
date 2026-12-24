@@ -50,11 +50,12 @@ const faq = [
       <h2 id="kalkulator-tytul" class="tytul-m">Co się stało</h2>
       <div class="mt-4">
         <label for="nn-sytuacja" class="etykieta-pola">Sytuacja</label>
-        <select id="nn-sytuacja" name="sytuacja" class="pole mt-1">
+        <select id="nn-sytuacja" name="sytuacja" class="pole mt-1" aria-describedby="nn-sytuacja-opis">
           <option value="nieobecnosc" selected>Nieobecność w pracy</option>
           <option value="spoznienie">Spóźnienie</option>
-          <option value="odejscie">Odejście od razu</option>
+          <option value="odejscie">Odejście pismem od razu</option>
         </select>
+        <p id="nn-sytuacja-opis" class="meta mt-1">Nie przychodzisz i nie ma pisma? To nieobecność.</p>
       </div>
       <div class="mt-4 grid grid-cols-1 min-[380px]:grid-cols-2 items-end gap-3">
         <div>
@@ -108,7 +109,7 @@ const faq = [
           <option value="1m" selected>1 miesiąc</option>
           <option value="3m">3 miesiące</option>
         </select>
-        <p id="nn-okres-opis" class="meta mt-1">Przy stażu do 6 miesięcy 2 tygodnie, od 6 miesięcy miesiąc, od 3 lat 3 miesiące.</p>
+        <p id="nn-okres-opis" class="meta mt-1">Przy stażu do 6 miesięcy 2 tygodnie, od 6 miesięcy miesiąc, od 3 lat 3 miesiące. Na okresie próbnym bywa krótszy (3 dni robocze albo tydzień), wtedy odszkodowanie też jest niższe.</p>
       </div>
       <p id="nn-blad" class="blad-pola mt-3" data-blad="dane" role="alert" hidden></p>
     </div>
@@ -146,7 +147,7 @@ const faq = [
     <h2 id="jak-liczymy">Jak liczymy</h2>
     <ol>
       <li><strong>Pensja:</strong> stałą stawkę miesięczną dzielimy przez godziny do przepracowania w miesiącu i mnożymy przez godziny nieobecności (§ 12 ust. 1 rozporządzenia, Dz.U. 2017 poz. 927). Przy stawce godzinowej po prostu nie ma zapłaty za opuszczone godziny.</li>
-      <li><strong>Kara pieniężna:</strong> najmniejsza z trzech kwot: jednodniowe wynagrodzenie razy dni, 1/10 kwoty do wypłaty (art. 108 § 3) i to, co przekracza 90% płacy minimalnej na rękę (art. 87¹). Kodeks nie definiuje jednodniowego wynagrodzenia; przyjmujemy stawkę za godzinę razy godziny zmiany. Kwotę na rękę liczymy z PIT-2 i kosztami 250 zł, bez innych potrąceń.</li>
+      <li><strong>Kara pieniężna:</strong> najmniejsza z trzech kwot: jednodniowe wynagrodzenie razy dni, 1/10 kwoty do wypłaty (art. 108 § 3) i to, co przekracza 90% płacy minimalnej na rękę (art. 87¹). Jednodniowe wynagrodzenie liczy się jak ekwiwalent za urlop (§ 2 ust. 1 pkt 10 rozporządzenia, Dz.U. 2017 poz. 927): stałą pensję dzielimy przez współczynnik urlopowy, obniżony przy części etatu. Kwotę na rękę liczymy z PIT-2 i kosztami 250 zł, bez innych potrąceń.</li>
       <li><strong>Zwolnienie dyscyplinarne:</strong> miesiąc od dnia, w którym pracodawca dowiedział się o powodzie (art. 52 § 2). Przyjmujemy ostatni dzień nieobecności. Tak liczył Sąd Rejonowy dla Wrocławia-Śródmieścia (X P 167/16): termin „rozpoczął bieg od dnia 1 lutego 2016 r., tj. od ostatniego dnia nieusprawiedliwionej nieobecności powódki w pracy”.</li>
       <li><strong>Upomnienie, nagana i kara pieniężna:</strong> 2 tygodnie od wiadomości i najpóźniej 3 miesiące od naruszenia, po wysłuchaniu pracownika (art. 109). Sprzeciw i jego terminy policzysz w narzędziu <a href="/narzedzia/kara-porzadkowa">kara porządkowa</a>.</li>
       <li><strong>Odejście:</strong> odszkodowanie równe wynagrodzeniu za okres wypowiedzenia, przy 2 tygodniach połowa miesięcznego (art. 61² Kodeksu pracy i § 2 ust. 2 rozporządzenia). Przy umowie na czas określony nie więcej niż za czas do jej końca.</li>
@@ -166,14 +167,14 @@ const faq = [
       <li>Nieusprawiedliwiona nieobecność nie chroni przed wypowiedzeniem. Art. 41 Kodeksu pracy chroni tylko w czasie urlopu i nieobecności usprawiedliwionej.</li>
       <li>W świadectwie pracy jest tryb i podstawa prawna rozwiązania umowy, więc zwolnienie z art. 52 będzie widoczne. Terminy sprostowania są w narzędziu <a href="/narzedzia/swiadectwo-pracy">świadectwo pracy</a>.</li>
       <li>Po zwolnieniu z własnej winy bez wypowiedzenia zasiłek dla bezrobotnych nie przysługuje (art. 219 ust. 1 pkt 2 ustawy o rynku pracy i służbach zatrudnienia). Inne sytuacje pokaże <a href="/narzedzia/zasilek-dla-bezrobotnych">kalkulator zasiłku</a>.</li>
-      <li>Nieobecność trwająca co najmniej miesiąc zmniejsza urlop po powrocie do pracy, chyba że urlop był już wykorzystany (art. 155² Kodeksu pracy).</li>
+      <li>Nieobecność trwająca co najmniej miesiąc może zmniejszyć urlop po powrocie do pracy, chyba że był już wykorzystany (art. 155² Kodeksu pracy). Niepełny miesiąc pracy liczy się jak pełny (art. 155²ᵃ § 2), więc urlop ubywa za miesiące kalendarzowe całkiem bez pracy.</li>
     </ul>
 
     <h2 id="odejscie">Jak odejść bez ryzyka</h2>
     <ul>
-      <li><strong>Porozumienie stron:</strong> umowa kończy się w dniu, na który zgodzicie się oboje, także dziś. Zasiłek dla bezrobotnych dostaniesz wtedy zwykle dopiero po 90 dniach.</li>
-      <li><strong>Wypowiedzenie:</strong> pracodawca nie musi się zgadzać, ale pracujesz do końca okresu. Datę pokaże <a href="/narzedzia/okres-wypowiedzenia">okres wypowiedzenia</a>.</li>
-      <li><strong>Bez wypowiedzenia:</strong> tylko z powodów z art. 55 Kodeksu pracy, na piśmie, w ciągu miesiąca od wiadomości o powodzie. Gdy powód był uzasadniony, to Tobie należy się odszkodowanie; policzysz je w narzędziu <a href="/narzedzia/odszkodowanie-za-zwolnienie">odszkodowanie za zwolnienie</a>.</li>
+      <li><strong>Porozumienie stron:</strong> umowa kończy się w dniu, na który zgodzą się obie strony, także dziś. Zasiłek dla bezrobotnych dostaniesz wtedy zwykle dopiero po 90 dniach od rejestracji.</li>
+      <li><strong>Wypowiedzenie:</strong> pracodawca nie musi się zgadzać, ale pracujesz do końca okresu. Datę pokaże <a href="/narzedzia/okres-wypowiedzenia">okres wypowiedzenia</a>. Po własnym wypowiedzeniu zasiłek dla bezrobotnych zwykle nie przysługuje (art. 219 ust. 1 pkt 1 ustawy o rynku pracy i służbach zatrudnienia).</li>
+      <li><strong>Bez wypowiedzenia:</strong> tylko z powodów z art. 55 Kodeksu pracy, na piśmie, w ciągu miesiąca od wiadomości o powodzie. Gdy powodem było ciężkie naruszenie obowiązków przez pracodawcę, to Tobie należy się odszkodowanie; policzysz je w narzędziu <a href="/narzedzia/odszkodowanie-za-zwolnienie">odszkodowanie za zwolnienie</a>.</li>
       <li><strong>Umowa zlecenie:</strong> ma inne zasady, tego narzędzia do niej nie używaj.</li>
     </ul>
     <p>Gdy pracodawca żąda pieniędzy za straty, musi udowodnić szkodę i winę. Limity opisuje <a href="/narzedzia/odpowiedzialnosc-materialna">odpowiedzialność materialna</a>.</p>
@@ -225,7 +226,8 @@ const faq = [
         zmiana: [el('zmiana')],
         minuty: [el('minuty')],
         godziny: [el('godziny')],
-        zaDuzo: [el('dni'), el('zmiana')],
+        zaDuzo: sytuacja === 'spoznienie' ? [el('minuty'), el('godziny')] : [el('dni'), el('zmiana'), el('godziny')],
+        przyszlosc: [poleDo],
       };
       pokazBlad(form.querySelector<HTMLElement>('[data-blad="dane"]')!, blad && KOMUNIKATY[blad], blad ? pola[blad] : []);
       const o = blad ? null : opisNieobecnosci(d, dzis);

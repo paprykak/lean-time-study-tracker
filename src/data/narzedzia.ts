@@ -965,7 +965,7 @@ export const NARZEDZIA: Narzedzie[] = [
     nazwa: 'Nieusprawiedliwiona nieobecność i porzucenie pracy',
     krotko: 'Co grozi za nieobecność, spóźnienie i odejście z dnia na dzień: pensja, kara, dyscyplinarka, odszkodowanie.',
     kategoria: 'umowa',
-    przepisy: ['kodeksPracy', 'wynagrodzenieRozp', 'usprawiedliwianieNieobecnosci', 'rynekPracy', 'swiadectwoPracy', 'kodeksCywilny', 'minimalneWynagrodzenie'],
+    przepisy: ['kodeksPracy', 'wynagrodzenieRozp', 'urlopowe', 'usprawiedliwianieNieobecnosci', 'rynekPracy', 'swiadectwoPracy', 'kodeksCywilny', 'minimalneWynagrodzenie'],
     sprawdzono: '2026-12-24',
   },
   {

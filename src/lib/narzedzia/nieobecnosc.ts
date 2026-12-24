@@ -14,7 +14,8 @@
 //
 // Interpretacje (opisane na stronie):
 // 1. Pracodawca wie o nieobecności w jej ostatnim dniu; od tego dnia liczymy miesiąc (art. 112 KC) i 2 tygodnie.
-// 2. Jednodniowe wynagrodzenie (Kodeks go nie definiuje) = stawka za godzinę × godziny zmiany, brutto.
+// 2. Jednodniowe wynagrodzenie liczy się jak ekwiwalent za urlop (§ 2 ust. 1 pkt 10 rozp. Dz.U. 2017 poz. 927): pensja przez
+//    współczynnik (przy części etatu obniżony, § 18 pkt 1 i § 19 rozporządzenia urlopowego). Bierzemy samą stałą pensję, brutto.
 // 3. Kwota do wypłaty przy karze = pensja po odjęciu nieobecności, na rękę, z PIT-2 i kosztami 250 zł, bez innych potrąceń.
 // 4. Godziny do przepracowania = wymiar z kalendarza × etat, gdy nikt nie wpisze godzin z grafiku.
 // 5. Miesiąc nieobecności dla urlopu liczymy od daty do daty (art. 112 KC); gdy nieobecność trwa, do dzisiaj.
@@ -22,6 +23,7 @@
 import { PLACA_MINIMALNA } from '../../data/prawo';
 import { nazwaMiesiaca, wymiarMiesiaca } from './czas-pracy';
 import { doGrosza } from './dodatek-nocny';
+import { wspolczynnik } from './ekwiwalent';
 import { godz, liczba, zl } from './format';
 import { MIESIACE, type OkresWypowiedzenia } from './odszkodowanie-zwolnienie';
 import { TYPOWE, kwotaWolna, nettoPensji } from './potracenia';
@@ -60,26 +62,31 @@ const godzinyMiesiaca = (d: DaneNieobecnosci) => {
 /** Dzień, do którego liczymy: ostatni dzień nieobecności albo dzisiaj, gdy trwa. */
 const koniec = (d: DaneNieobecnosci, dzis: string) => d.do || (dzis > d.od ? dzis : d.od);
 
-export type BladNieobecnosci = 'data' | 'zakres' | 'pensja' | 'dni' | 'zmiana' | 'minuty' | 'godziny' | 'zaDuzo';
+export type BladNieobecnosci = 'data' | 'zakres' | 'pensja' | 'dni' | 'zmiana' | 'minuty' | 'godziny' | 'zaDuzo' | 'przyszlosc';
 export const KOMUNIKATY: Record<BladNieobecnosci, string> = {
   data: 'Wpisz poprawną datę od 2000 do 2100 roku.',
   zakres: 'Ostatni dzień nieobecności nie może być przed pierwszym.',
-  pensja: 'Wpisz pensję brutto większą od zera, na przykład 6000.',
+  przyszlosc: 'Nieobecność, która dopiero się zacznie, nie może trwać nadal. Wpisz ostatni dzień.',
+  pensja: 'Wpisz pensję brutto jako liczbę większą od zera i mniejszą niż 1 000 000, na przykład 6000.',
   dni: 'Wpisz liczbę opuszczonych dni pracy: co najmniej 1 i nie więcej niż dni w podanym okresie.',
   zmiana: 'Wpisz godziny zmiany od 1 do 24.',
   minuty: 'Wpisz minuty spóźnienia od 1 do 720.',
   godziny: 'Wpisz godziny do przepracowania w miesiącu od 1 do 744 albo zostaw pole puste.',
-  zaDuzo: 'Godziny nieobecności są większe niż godziny do przepracowania w miesiącu. Popraw dni, zmianę albo godziny z grafiku.',
+  zaDuzo: 'Godziny nieobecności są większe niż godziny do przepracowania w miesiącu. Popraw je albo godziny w miesiącu.',
 };
 
 const dataOk = (x: string) => poprawnaData(x) && x >= '2000-01-01' && x <= '2100-12-31';
 export function bladNieobecnosci(d: DaneNieobecnosci, dzis: string): BladNieobecnosci | null {
   if (!dataOk(d.od) || (d.sytuacja === 'nieobecnosc' && d.do !== '' && !dataOk(d.do))) return 'data';
   if (d.sytuacja === 'nieobecnosc' && d.do !== '' && d.do < d.od) return 'zakres';
+  if (d.sytuacja === 'nieobecnosc' && d.do === '' && d.od > dzis) return 'przyszlosc';
   if (!(d.pensja > 0 && d.pensja < 1_000_000)) return 'pensja';
   if (d.sytuacja === 'odejscie') return null;
   if (d.godzinyMiesiaca !== null && !(d.godzinyMiesiaca >= 1 && d.godzinyMiesiaca <= 744)) return 'godziny';
-  if (d.sytuacja === 'spoznienie') return d.minuty >= 1 && d.minuty <= 720 ? null : 'minuty';
+  if (d.sytuacja === 'spoznienie') {
+    if (!(d.minuty >= 1 && d.minuty <= 720)) return 'minuty';
+    return d.minuty / 60 > godzinyMiesiaca(d) ? 'zaDuzo' : null;
+  }
   if (!Number.isInteger(d.dni) || d.dni < 1 || d.dni > dniMiedzy(d.od, koniec(d, dzis)) + 1) return 'dni';
   if (!(d.zmiana >= 1 && d.zmiana <= 24)) return 'zmiana';
   if (jedenMiesiac(d, dzis) && d.dni * d.zmiana > godzinyMiesiaca(d)) return 'zaDuzo';
@@ -96,15 +103,13 @@ export function najwyzszaKara(d: DaneNieobecnosci) {
   const G = godzinyMiesiaca(d);
   const obnizka = obnizkaPensji(d.pensja, G, d.dni * d.zmiana);
   const zostajeBrutto = doGrosza(d.pensja - obnizka);
-  const jednodniowe = doGrosza((d.pensja / G) * d.zmiana);
   const [rok] = rokIMiesiac(d.od);
+  const jednodniowe = doGrosza(d.pensja / (wspolczynnik(rok) * d.etat));
   const doWyplaty = zostajeBrutto > 0 ? Math.max(0, nettoPensji(zostajeBrutto, TYPOWE)) : 0;
-  const lata = Object.keys(PLACA_MINIMALNA).map(Number);
-  // Poza latami z rejestru: najbliższy znany rok (lista dat w formularzu jest szersza niż dane o płacy minimalnej).
-  const rokPlacy = Math.min(Math.max(rok, Math.min(...lata)), Math.max(...lata));
-  const wolna = kwotaWolna(rokPlacy, d.etat, 0.9);
+  // Poza latami z rejestru nie znamy płacy minimalnej ani podatku, więc kwoty kary nie podajemy (null).
+  const wolna = rok in PLACA_MINIMALNA ? kwotaWolna(rok, d.etat, 0.9) : null;
   const dziesiata = Math.floor(doWyplaty * 10 + 1e-6) / 100;
-  return { obnizka, jednodniowe, doWyplaty, wolna, kara: Math.max(0, doGrosza(Math.min(d.dni * jednodniowe, dziesiata, doWyplaty - wolna))) };
+  return { obnizka, jednodniowe, doWyplaty, wolna, kara: wolna === null ? null : Math.max(0, doGrosza(Math.min(d.dni * jednodniowe, dziesiata, doWyplaty - wolna))) };
 }
 
 export interface OpisNieobecnosci {
@@ -115,6 +120,8 @@ export interface OpisNieobecnosci {
   uwaga: string;
 }
 export const LICZBA_WIERSZY = 5;
+const WIEDZA = 'jeśli pracodawca wiedział w ostatnim dniu nieobecności';
+const terminDo = (data: string, dzis: string, warunek: string, przed = 'do') => `${data < dzis ? 'termin minął' : przed} ${dataPoPolsku(data)}, ${warunek}`;
 
 export function opisNieobecnosci(d: DaneNieobecnosci, dzis: string): OpisNieobecnosci {
   const [rok, miesiac] = rokIMiesiac(d.od);
@@ -130,9 +137,9 @@ export function opisNieobecnosci(d: DaneNieobecnosci, dzis: string): OpisNieobec
         ['Porozumienie stron', 'każda data, na którą zgodzi się pracodawca'],
         ['Potrącenie z pensji', 'tylko za Twoją zgodą na piśmie albo na podstawie tytułu wykonawczego'],
         ['Roszczenie przedawnia się', `rok od dnia, gdy pracodawca dowie się o szkodzie, najpóźniej po 3 latach, czyli po ${dataPoPolsku(dodajLata(d.od, 3))}`],
-        ['Zasiłek dla bezrobotnych', 'nie przysługuje, gdy zwolnią Cię z Twojej winy'],
+        ['Zasiłek dla bezrobotnych', 'zwykle nie przysługuje, gdy umowę kończysz Ty bez uzasadnionego powodu'],
       ],
-      uwaga: 'Samo nieprzychodzenie do pracy nie kończy umowy. Do jej rozwiązania to nieusprawiedliwiona nieobecność.',
+      uwaga: 'Ta kwota dotyczy odejścia pismem. Samo nieprzychodzenie do pracy nie kończy umowy: to nieusprawiedliwiona nieobecność, a jej skutki pokaże pierwsza opcja na liście.',
     };
   }
   const G = godzinyMiesiaca(d);
@@ -141,10 +148,10 @@ export function opisNieobecnosci(d: DaneNieobecnosci, dzis: string): OpisNieobec
     return {
       etykieta: 'Pensja niższa najwyżej o',
       glowna: zl(obnizka),
-      podpis: `${liczba(d.minuty)} min z ${godz(G)} do przepracowania w ${wMiesiacu}, kwota brutto.`,
+      podpis: `Tyle pensji brutto przepada: ${liczba(d.minuty)} min z ${godz(G)} do przepracowania w ${wMiesiacu}`,
       wiersze: [
         ['Kara pieniężna', 'nie za samo spóźnienie (art. 108 § 2 go nie wymienia)'],
-        ['Upomnienie albo nagana', `do ${dataPoPolsku(dodajDni(d.od, 14))}, jeśli pracodawca wie od razu`],
+        ['Upomnienie albo nagana', terminDo(dodajDni(d.od, 14), dzis, 'jeśli pracodawca wiedział od razu')],
         ['Zwolnienie z pracy', 'spóźnienia, zwłaszcza powtarzane, mogą być powodem wypowiedzenia'],
         ['Zawiadomienie pracodawcy', 'od razu, najlepiej przed rozpoczęciem zmiany'],
         ['Odpracowanie', 'tylko gdy zgodzi się pracodawca'],
@@ -158,19 +165,19 @@ export function opisNieobecnosci(d: DaneNieobecnosci, dzis: string): OpisNieobec
   const k = wJednym ? najwyzszaKara(d) : null;
   const minalMiesiac = koniecOkresu(d.od, 1) <= ostatni;
   const zwolnienieDo = dodajMiesiace(ostatni, 1);
-  const kara = !k ? 'najwyżej jednodniowe wynagrodzenie za dzień, razem 1/10 wypłaty' : k.kara > 0 ? `najwyżej ${zl(k.kara)}` : 'nie da się potrącić: musi zostać 90% płacy minimalnej na rękę';
+  const kara = !k || k.kara === null ? 'najwyżej jednodniowe wynagrodzenie za dzień, razem 1/10 wypłaty' : k.kara > 0 ? `najwyżej ${zl(k.kara)}` : 'nie da się potrącić: musi zostać 90% płacy minimalnej na rękę';
   return {
     etykieta: 'Pensja niższa o',
     glowna: k ? zl(k.obnizka) : 'policz miesiące osobno',
     podpis: k
-      ? `${godz(d.dni * d.zmiana)} z ${godz(G)} do przepracowania w ${wMiesiacu}, kwota brutto.`
-      : 'Nieobecność obejmuje więcej niż jeden miesiąc, a pensję obniża się w każdym miesiącu według jego godzin. Wpisz po kolei daty z jednego miesiąca.',
+      ? `Tyle pensji brutto przepada: ${godz(d.dni * d.zmiana)} z ${godz(G)} do przepracowania w ${wMiesiacu}`
+      : 'Nieobecność obejmuje więcej niż jeden miesiąc, a pensję obniża się w każdym miesiącu według jego godzin. Wpisz po kolei daty z jednego miesiąca i odczytaj tylko pensję i karę. Terminy i urlop bierz z tego wyniku.',
     wiersze: [
       ['Kara pieniężna', kara],
-      ['Zwolnienie dyscyplinarne', trwa ? 'możliwe przez cały czas nieobecności i miesiąc po niej' : zwolnienieDo < dzis ? `termin minął ${dataPoPolsku(zwolnienieDo)}` : `możliwe do ${dataPoPolsku(zwolnienieDo)}`],
-      ['Kara porządkowa', trwa ? '2 tygodnie od wiadomości, termin nie biegnie do Twojego powrotu' : `do ${dataPoPolsku(dodajDni(ostatni, 14))}`],
-      ['Zawiadomienie pracodawcy', `od razu, najpóźniej ${dataPoPolsku(dodajDni(d.od, 1))}`],
-      ['Urlop', minalMiesiac ? 'mniejszy: nieobecność trwa co najmniej miesiąc' : 'bez zmian: nieobecność krótsza niż miesiąc'],
+      ['Zwolnienie dyscyplinarne', trwa ? 'możliwe przez cały czas nieobecności i miesiąc po niej' : terminDo(zwolnienieDo, dzis, WIEDZA, 'możliwe do')],
+      ['Termin na ukaranie', trwa ? '2 tygodnie od wiadomości, bez czasu do Twojego powrotu, najpóźniej 3 miesiące od naruszenia' : terminDo(dodajDni(ostatni, 14), dzis, WIEDZA)],
+      ['Zawiadomienie pracodawcy', dodajDni(d.od, 1) < dzis ? `od razu, termin minął ${dataPoPolsku(dodajDni(d.od, 1))}` : `od razu, najpóźniej ${dataPoPolsku(dodajDni(d.od, 1))}`],
+      ['Urlop', minalMiesiac ? 'może być mniejszy: nieobecność trwa co najmniej miesiąc' : 'bez zmian: nieobecność krótsza niż miesiąc'],
     ],
     uwaga: 'Jeżeli masz L4 albo inny powód z przepisów, nieobecność można usprawiedliwić. Zawiadom pracodawcę i przekaż dowód, zanim odpowiesz na zarzuty.',
   };

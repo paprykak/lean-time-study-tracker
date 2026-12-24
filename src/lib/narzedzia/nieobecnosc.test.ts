@@ -11,14 +11,18 @@ const opis = (z: Partial<DaneNieobecnosci>, dzis = DZIS) => {
 
 describe('obniżka pensji i kara pieniężna', () => {
   it.each<[string, Partial<DaneNieobecnosci>, number, number]>([
-    ['6000 zł, 1 dzień w grudniu (160 h)', {}, 300, 300],
+    ['6000 zł, 1 dzień w grudniu: kara jak dzień ekwiwalentu', {}, 300, 286.85],
     ['5 dni: kara tylko do 90% płacy minimalnej na rękę', { do: '2026-12-16', dni: 5 }, 1500, 152.31],
     ['płaca minimalna, 1 dzień', { pensja: 4806 }, 240.3, 196.89],
     ['płaca minimalna, 3 dni: bez kary', { pensja: 4806, do: '2026-12-14', dni: 3 }, 720.9, 0],
     ['styczeń 2027, 2 × 12 h: granica 1/10', { od: '2027-01-11', do: '2027-01-12', dni: 2, zmiana: 12 }, 947.37, 377.45],
-    ['pół etatu', { od: '2027-01-11', do: '2027-01-11', pensja: 3000, etat: 0.5, zmiana: 4 }, 157.89, 157.89],
-    ['godziny z grafiku', { zmiana: 12, godzinyMiesiaca: 180 }, 400, 400],
+    ['pół etatu', { od: '2027-01-11', do: '2027-01-11', pensja: 3000, etat: 0.5, zmiana: 4 }, 157.89, 223.17],
+    ['godziny z grafiku', { zmiana: 12, godzinyMiesiaca: 180 }, 400, 286.85],
   ])('%s', (_, z, obnizka, kara) => expect(najwyzszaKara({ ...D, ...z })).toMatchObject({ obnizka, kara }));
+  it('rok bez danych o płacy minimalnej: zasada zamiast kwoty', () => {
+    expect(najwyzszaKara({ ...D, od: '2010-03-01', do: '2010-03-01' }).kara).toBeNull();
+    expect(opis({ od: '2010-03-01', do: '2010-03-01' }).w['Kara pieniężna']).toContain('1/10 wypłaty');
+  });
   it('spóźnienie i cały miesiąc', () => {
     expect(obnizkaPensji(6000, 160, 0.25)).toBe(9.38);
     expect(obnizkaPensji(5000, 152, 100 / 60)).toBe(54.82);
@@ -31,24 +35,24 @@ describe('opis', () => {
   it('jeden dzień: terminy pracodawcy i zawiadomienie', () => {
     const { w, glowna, podpis } = opis({});
     expect(glowna).toMatch(/^300,00\szł$/);
-    expect(podpis).toBe('8 h z 160 h do przepracowania w grudniu 2026 r., kwota brutto.');
-    expect(w['Zwolnienie dyscyplinarne']).toMatch(/możliwe do 10 stycznia 2027 r\.$/);
-    expect(w['Kara porządkowa']).toMatch(/do 24 grudnia 2026 r\.$/);
-    expect(w['Zawiadomienie pracodawcy']).toMatch(/11 grudnia 2026 r\.$/);
+    expect(podpis).toBe('Tyle pensji brutto przepada: 8 h z 160 h do przepracowania w grudniu 2026 r.');
+    expect(w['Zwolnienie dyscyplinarne']).toBe('możliwe do 10 stycznia 2027 r., jeśli pracodawca wiedział w ostatnim dniu nieobecności');
+    expect(w['Termin na ukaranie']).toMatch(/^do 24 grudnia 2026 r\., jeśli/);
+    expect(w['Zawiadomienie pracodawcy']).toBe('od razu, termin minął 11 grudnia 2026 r.');
     expect(w['Urlop']).toMatch(/^bez zmian/);
   });
   it('koniec miesiąca i termin, który minął', () => {
-    expect(opis({ od: '2027-01-31', do: '2027-01-31' }).w['Zwolnienie dyscyplinarne']).toMatch(/28 lutego 2027 r\.$/);
-    expect(opis({ od: '2026-11-02', do: '2026-11-02' }).w['Zwolnienie dyscyplinarne']).toMatch(/^termin minął 2 grudnia 2026 r\.$/);
+    expect(opis({ od: '2027-01-31', do: '2027-01-31' }).w['Zwolnienie dyscyplinarne']).toMatch(/^możliwe do 28 lutego 2027 r\./);
+    expect(opis({ od: '2026-11-02', do: '2026-11-02' }).w['Zwolnienie dyscyplinarne']).toMatch(/^termin minął 2 grudnia 2026 r\., jeśli/);
     expect(opis({ od: '2026-11-24', do: '2026-11-24' }).w['Zwolnienie dyscyplinarne']).toMatch(/^możliwe do 24 grudnia/);
   });
   it('nieobecność trwa, dwa miesiące, urlop po miesiącu', () => {
     const t = opis({ do: '' });
     expect(t.w['Zwolnienie dyscyplinarne']).toContain('przez cały czas nieobecności');
-    expect(t.w['Kara porządkowa']).toContain('nie biegnie');
+    expect(t.w['Termin na ukaranie']).toContain('3 miesiące od naruszenia');
     const dwa = opis({ od: '2026-11-20', do: '2026-12-19', dni: 20 });
     expect(dwa.glowna).toBe('policz miesiące osobno');
-    expect(dwa.w['Urlop']).toMatch(/^mniejszy/);
+    expect(dwa.w['Urlop']).toMatch(/^może być mniejszy/);
     expect(opis({ od: '2026-11-20', do: '2026-12-18', dni: 20 }).w['Urlop']).toMatch(/^bez zmian/);
   });
   it('spóźnienie', () => {
@@ -89,6 +93,8 @@ describe('błędne dane', () => {
     [{ do: '', dni: 15 }, null],
     [{ do: '', dni: 16 }, 'dni'],
     [{ zmiana: 25 }, 'zmiana'],
+    [{ od: '2027-06-01', do: '' }, 'przyszlosc'],
+    [{ sytuacja: 'spoznienie', minuty: 720, godzinyMiesiaca: 4 }, 'zaDuzo'],
     [{ godzinyMiesiaca: 0 }, 'godziny'],
     [{ godzinyMiesiaca: 6 }, 'zaDuzo'],
     [{ sytuacja: 'spoznienie', minuty: 0 }, 'minuty'],

@@ -107,10 +107,15 @@ describe('dane i opis', () => {
     expect(t({ alimenty: Infinity }).uwaga).toContain('Na inne długi nic nie zostaje');
     expect(t({ alimenty: Infinity }).alimenty).toMatch(/^do 2652,25\szł$/);
     expect(t({ rodzaj: 'zlecenie', chronione: false }).wolna).toBe('nie ma');
-    expect(t({ rodzaj: 'zasilek', brutto: 4000, alimenty: 100 }).wolna).toMatch(/^1401,57\szł, 849,42\szł przy alimentach$/);
+    expect(t({ rodzaj: 'zasilek', brutto: 4000, alimenty: 100 }).wolna).toMatch(/^1401,57\szł przy innych długach, 849,42\szł przy alimentach$/);
     expect(t({ alimenty: 100, inne: null }).wolna).toBe('przy alimentach nie ma');
-    expect(t({ zaliczka: 100 }).wolna).toMatch(/^3605,85\szł, 2704,39\szł przy zaliczce$/);
+    expect(t({ zaliczka: 100 }).wolna).toMatch(/^3605,85\szł przy innych długach, 2704,39\szł przy zaliczce$/);
     expect(t({}).uwaga).toBe('');
+    expect(t({ alimenty: Infinity }).inne).toBe('nic');
+    expect(t({ brutto: 2403 }).uwaga).toContain('Sprawdź etat i rok');
+    expect(t({ brutto: 2403, etat: 0.5 }).uwaga).toBe('');
+    expect(t({ rodzaj: 'zlecenie' }).uwaga).toContain('działa tylko wtedy');
+    expect(t({ rodzaj: 'zasilek', brutto: 4000 }).uwaga).toContain('od 1 marca 2026 r. i zmienią się 1 marca 2027 r. Jeśli');
     expect(nettoPensji(6000, TYPOWE)).toBe(4420.43);
   });
 });

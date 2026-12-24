@@ -12,8 +12,8 @@
 // przed podatkiem i składką zdrowotną), art. 141 ust. 1, 1a i 1b (kwoty wolne waloryzowane 1 marca, M.P. 2026 poz. 220).
 //
 // Interpretacje (opisane na stronie):
-// 1. Składka zdrowotna. Art. 87 § 1 i 87¹ jej nie wymieniają. Odliczamy ją i od pensji, i od płacy minimalnej, jak SR
-//    Szczecin-Centrum w sprawie IX P 290/20 (SAOS 453528). Przy pensji co najmniej minimalnej dla danego etatu potrącenie nigdy nie
+// 1. Składka zdrowotna. Art. 87 § 1 i 87¹ jej nie wymieniają. Od pensji odliczamy ją jak SR Szczecin-Centrum w sprawie
+//    IX P 290/20 (SAOS 453528), a od płacy minimalnej z tej samej zasady (sąd o kwocie wolnej tego nie mówi). Przy pensji co najmniej minimalnej dla danego etatu potrącenie nigdy nie
 //    jest wtedy wyższe niż przy dosłownym odczytaniu (test w potracenia.test.ts).
 // 2. Kwotę wolną liczymy z tymi samymi ustawieniami, które ma pensja (PIT-2, koszty, ulga do 26 lat, PPK).
 // 3. Przy alimentach razem z innymi długami kwota wolna musi zostać po obu potrąceniach.
@@ -23,6 +23,7 @@
 import { PLACA_MINIMALNA } from '../../data/prawo';
 import { zl } from './format';
 import { netto } from './netto';
+import { dataPoPolsku, dodajMiesiace } from './terminy';
 
 export const UDZIAL = { alimenty: 0.6, inne: 0.5 } as const;
 export const CZESC_WOLNA = { inne: 1, zaliczka: 0.75, kara: 0.9, zgodaInni: 0.8 } as const;
@@ -30,6 +31,9 @@ export const UDZIAL_ZUS = { alimenty: 0.6, inne: 0.25 } as const;
 /** Kwoty wolne przy emeryturach, rentach i zasiłkach z ubezpieczenia chorobowego; nowa pozycja co roku od 1 marca. */
 export const KWOTY_WOLNE_ZUS = [{ od: '2026-03-01', alimenty: 849.42, inne: 1401.57, akt: 'kwotyWolneZus2026' }] as const;
 export const ZUS = KWOTY_WOLNE_ZUS[KWOTY_WOLNE_ZUS.length - 1];
+
+/** Dzień następnej waloryzacji (art. 141 ust. 1a). */
+export const ZUS_NASTEPNE = dodajMiesiace(ZUS.od, 12);
 
 export type Rodzaj = 'etat' | 'zlecenie' | 'zasilek';
 /** Dług: null = nie ma; Infinity = bez podanej kwoty (liczymy najwyższe dopuszczalne potrącenie); liczba = ile zostało do ściągnięcia. */
@@ -80,9 +84,9 @@ export const kwotaWolna = (rok: number, etat = 1, czesc = 1, u: Ustawienia = TYP
 
 export type BladPotracen = 'kwota' | 'naReke' | 'etat' | 'dlug' | 'brakDlugu';
 export const KOMUNIKATY: Record<BladPotracen, string> = {
-  kwota: 'Wpisz kwotę brutto większą od zera, na przykład 6000.',
-  naReke: 'Wpisz kwotę na rękę większą od zera i nie wyższą niż brutto.',
-  etat: 'Wpisz wymiar etatu od 0,01 do 1, na przykład 0,5 przy pół etatu.',
+  kwota: 'Wpisz kwotę brutto jako liczbę większą od zera i mniejszą niż 1 000 000, na przykład 6000.',
+  naReke: 'Wpisz kwotę na rękę jako liczbę większą od zera; nie może być wyższa niż brutto.',
+  etat: 'Wpisz wymiar etatu od 0,01 do 1, na przykład 0,5 albo 1/2.',
   dlug: 'Wpisz kwotę długu większą od zera albo zostaw pole puste.',
   brakDlugu: 'Zaznacz co najmniej jeden dług.',
 };
@@ -147,22 +151,25 @@ export function opisPotracen(d: DanePotracen): OpisPotracen {
   const pelnaOchrona = d.rodzaj !== 'zlecenie' || d.chronione;
   const jakieDlugi = [d.alimenty !== null && 'alimenty', d.inne !== null && 'inne długi', d.rodzaj === 'etat' && d.zaliczka !== null && 'zaliczka od pracodawcy'].filter(Boolean).join(', ');
   const uwagi: string[] = [];
-  if (!pelnaOchrona) uwagi.push('Bez ochrony z art. 833 § 2¹ KPC komornik może zająć całą kwotę ze zlecenia. Jeżeli zlecenie się powtarza i z niego żyjesz albo to Twój jedyny dochód, poinformuj o tym komornika na piśmie i zaznacz pole w kalkulatorze.');
+  if (!pelnaOchrona) uwagi.push('Bez ochrony z art. 833 § 2¹ KPC komornik może zająć całą kwotę ze zlecenia. Jeżeli wypłaty się powtarzają i służą Twojemu utrzymaniu albo są jedynym dochodem, poinformuj o tym komornika na piśmie i zaznacz pole w kalkulatorze.');
   else if (p.razem === 0) uwagi.push(d.rodzaj === 'zasilek' ? 'Świadczenie na rękę nie przekracza kwoty wolnej, więc nie wolno z niego nic potrącić.' : 'Kwota na rękę nie przekracza kwoty wolnej, więc nie wolno z niej nic potrącić.');
   else {
     if (d.inne !== null && p.inne === 0) uwagi.push('Na inne długi nic nie zostaje: granice i kwota wolna są już wyczerpane.');
     if (d.zaliczka !== null && d.rodzaj === 'etat' && p.zaliczka === 0) uwagi.push('Zaliczki w tym miesiącu nie da się już potrącić.');
   }
+  if (d.rodzaj === 'zlecenie' && pelnaOchrona) uwagi.push('Ta ochrona działa tylko wtedy, gdy wypłaty się powtarzają i służą Twojemu utrzymaniu albo są jedynym dochodem. Zleceniodawca może o tym nie wiedzieć, więc napisz do komornika.');
+  if (d.rodzaj === 'etat' && d.brutto < PLACA_MINIMALNA[d.rok].miesiecznie * d.etat) uwagi.push('To mniej niż płaca minimalna dla tego etatu. Sprawdź etat i rok.');
   if (d.alimenty !== null && d.rodzaj !== 'zasilek' && pelnaOchrona) uwagi.push('Przy alimentach nie ma kwoty wolnej: potrącić wolno do 3/5 kwoty na rękę, także z płacy minimalnej.');
-  if (d.rodzaj === 'zasilek') uwagi.push('Kwoty wolne obowiązują od 1 marca 2026 r. i zmieniają się co roku 1 marca.');
-  const kwota = (dlug: Dlug, x: number) => (dlug === null ? 'nie zaznaczono' : `do ${zl(x)}`);
+  if (d.rodzaj === 'zasilek') uwagi.push(`Kwoty wolne obowiązują od ${dataPoPolsku(ZUS.od)} i zmienią się ${dataPoPolsku(ZUS_NASTEPNE)} Jeśli ZUS sam odzyskuje składki albo nadpłacone świadczenia, granice są inne.`);
+  const kwota = (dlug: Dlug, x: number) => (dlug === null ? 'nie zaznaczono' : x > 0 ? `do ${zl(x)}` : 'nic');
   // Kwota wolna, która dotyczy zaznaczonych długów (przy samych alimentach z pensji nie ma żadnej).
   const przyZaliczce = d.rodzaj === 'etat' && d.zaliczka !== null ? zl(kwotaWolna(d.rok, d.etat, CZESC_WOLNA.zaliczka, d)) : null;
+  const przyInnych = d.alimenty !== null || przyZaliczce ? ' przy innych długach' : '';
   const wolna = !pelnaOchrona
     ? 'nie ma'
     : d.rodzaj === 'zasilek'
-      ? [d.inne !== null && zl(ZUS.inne), d.alimenty !== null && `${zl(ZUS.alimenty)} przy alimentach`].filter(Boolean).join(', ')
-      : [d.inne !== null && zl(p.wolna), przyZaliczce && `${przyZaliczce} przy zaliczce`].filter(Boolean).join(', ') || 'przy alimentach nie ma';
+      ? [d.inne !== null && zl(ZUS.inne) + przyInnych, d.alimenty !== null && `${zl(ZUS.alimenty)} przy alimentach`].filter(Boolean).join(', ')
+      : [d.inne !== null && zl(p.wolna) + przyInnych, przyZaliczce && `${przyZaliczce} przy zaliczce`].filter(Boolean).join(', ') || 'przy alimentach nie ma';
   return {
     glowna: zl(p.razem),
     podpis: `Najwyżej tyle wolno potrącić w miesiącu (${jakieDlugi}).`,

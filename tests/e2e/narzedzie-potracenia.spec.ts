@@ -35,7 +35,7 @@ test('alimenty 500 zł i inne długi przy 10 000 zł; pół etatu', async ({ pag
   await expect(page.locator(w('inne'))).toHaveText(/^do\s3041,54\szł$/);
   await page.getByLabel('Alimenty z tytułu wykonawczego', { exact: true }).uncheck();
   await page.getByLabel('Brutto w miesiącu (zł)').fill('3000');
-  await page.getByLabel('Etat (1 = cały)').fill('0,5');
+  await page.getByLabel('Etat (1 = cały)').fill('1/2');
   await expect(page.locator(w('glowna'))).toHaveText(/^552,79\szł$/);
 });
 
@@ -48,8 +48,8 @@ test('zlecenie: z ochroną i bez; zasiłek', async ({ page }) => {
   await expect(page.locator(w('glowna'))).toHaveText(/^4000,00\szł$/);
   await expect(page.locator(w('uwaga'))).toContainText('komornik może zająć całą kwotę');
   await page.getByLabel('Skąd pieniądze').selectOption('zasilek');
-  await page.getByLabel('Brutto w miesiącu (zł)').fill('4000');
-  await page.getByLabel('Na rękę (zł)', { exact: true }).fill('3520');
+  await page.getByLabel('Świadczenie brutto (zł)').fill('4000');
+  await page.getByLabel('Świadczenie na rękę (zł)').fill('3520');
   await expect(page.locator(w('glowna'))).toHaveText(/^1000,00\szł$/);
   await expect(page.locator(w('zostaje'))).toHaveText(/^2520,00\szł$/);
 });
@@ -64,5 +64,5 @@ test('błędne dane: kwota, etat, brak długu', async ({ page }) => {
   await expect(page.locator('[data-blad="dane"]')).toContainText('Wpisz wymiar etatu');
   await page.getByLabel('Etat (1 = cały)').fill('1');
   await page.getByRole('checkbox', { name: 'Inne długi: kredyt' }).uncheck();
-  await expect(page.locator('[data-blad="dane"]')).toHaveText(/Zaznacz\sco\snajmniej\sjeden\sdług\./);
+  await expect(page.locator('[data-blad="dlugi"]')).toHaveText(/Zaznacz\sco\snajmniej\sjeden\sdług\./);
 });

@@ -17,7 +17,7 @@ const POLE_NIEOBECNOSCI = [
   'porzucenie pracy konsekwencje', 'porzucenie pracy przez pracownika', 'porzucenie pracy a świadectwo pracy', 'porzucenie pracy a zasiłek dla bezrobotnych',
   'ile wynosi odszkodowanie za porzucenie pracy', 'nieobecność nieusprawiedliwiona w pracy', 'co grozi za nieprzyjście do pracy', 'nie przyjść do pracy',
   'czy mozna nie przyjsc do pracy', 'jak rzucic prace z dnia na dzien', 'odejście z pracy z dnia na dzień', 'spóźnienie do pracy 15 minut', 'spóźnienie do pracy',
-  'nieusprawiedliwiona nieobecność w pracy kara pieniężna',
+  'nieusprawiedliwiona nieobecność w pracy kara pieniężna', 'spóźniłem się do pracy', 'spozniłam sie do pracy',
 ];
 const SASIEDZI: [string, string][] = [
   ['potrącenie z wypłaty za szkodę', 'odpowiedzialnosc-materialna'],

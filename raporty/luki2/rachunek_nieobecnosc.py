@@ -11,7 +11,7 @@ def godz(r,m):
 def mies(d,k=1):
     y,m=divmod(d.month-1+k,12); y+=d.year; m+=1; return date(y,m,min(d.day,calendar.monthrange(y,m)[1]))
 def abs_(p,r,m,dni,zm,e='1',G=None):
-    p=D(p); g=D(G) if G else godz(r,m)*D(e); ob=q(p/g*dni*zm); j=q(p/g*zm); n=netto(p-ob)
+    p=D(p); g=D(G) if G else godz(r,m)*D(e); ob=q(p/g*dni*zm); dni_roku=sum(godz(r,x) for x in range(1,13))/8; j=q(p/(D(dni_roku)/12*D(e))); n=netto(p-ob)
     return dict(G=str(g),obnizka=str(ob),jedn=str(j),netto=str(n),wolna=str(q(netto(MIN[r])*D('.9')*D(e),C)),kara=str(max(D(0),min(dni*j,q(n/10,F),n-q(netto(MIN[r])*D('.9')*D(e),C)))))
 print('6000 XII.2026 1 dzień 8h',abs_(6000,2026,12,1,8)); print('6000 XII.2026 5 dni',abs_(6000,2026,12,5,8)); print('4806 XII.2026 1 dzień',abs_(4806,2026,12,1,8)); print('4806 XII.2026 3 dni',abs_(4806,2026,12,3,8))
 print('6000 I.2027 2×12h',abs_(6000,2027,1,2,12)); print('3000 pół etatu I.2027 1×4',abs_(3000,2027,1,1,4,'.5')); print('6000 grafik 180 h 1×12',abs_(6000,2026,12,1,12,G='180'))

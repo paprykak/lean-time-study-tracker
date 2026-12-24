@@ -10,9 +10,9 @@ test.beforeEach(async ({ page }) => {
 });
 const w = (k: string) => `[data-w="${k}"]`;
 
-test('jeden dzień w grudniu przy 6000 zł: 300 zł, kara do 300 zł, terminy', async ({ page }) => {
+test('jeden dzień w grudniu przy 6000 zł: 300 zł, kara do 286,85 zł, terminy', async ({ page }) => {
   await expect(page.locator(w('glowna'))).toHaveText(/^300,00\szł$/);
-  await expect(page.locator(w('d0'))).toHaveText(/^najwyżej\s300,00\szł$/);
+  await expect(page.locator(w('d0'))).toHaveText(/^najwyżej\s286,85\szł$/);
   await expect(page.locator(w('d1'))).toContainText(/10\sstycznia\s2027/);
   await expect(page.locator(w('d3'))).toContainText(/11\sgrudnia\s2026/);
 });
@@ -24,7 +24,7 @@ test('5 dni: kara 152,31 zł; dwa miesiące: osobno', async ({ page }) => {
   await expect(page.locator(w('d0'))).toHaveText(/^najwyżej\s152,31\szł$/);
   await page.getByLabel('Pierwszy dzień').fill('2026-11-16');
   await expect(page.locator(w('glowna'))).toHaveText('policz miesiące osobno');
-  await expect(page.locator(w('d4'))).toContainText(/^mniejszy/);
+  await expect(page.locator(w('d4'))).toContainText(/^może\sbyć\smniejszy/);
 });
 
 test('spóźnienie 15 minut: 9,38 zł, bez kary pieniężnej', async ({ page }) => {
