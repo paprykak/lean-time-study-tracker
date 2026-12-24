@@ -38,7 +38,13 @@ Orzeczenia przeczytane w API SAOS: SO w Częstochowie VII Ka 1053/17 (16.02.2018
 
 ## Wyniki testów
 
-Pełny check w toku.
+`BEZ_WEBKIT=1 npm run check`: EXIT 0.
+
+- Testy jednostkowe: 2773 zaliczone, 0 nieudanych.
+- E2E i axe (komputer, Android): 2508 zaliczonych, 0 nieudanych, 358 pominiętych.
+- Kontrola SEO: 0 błędów w buildzie testowym (151 stron) i produkcyjnym (140 stron). Lighthouse i budżet rozmiaru zaliczone.
+
+Pierwszy pełny check miał 1 błąd spoza pakietu: na `/narzedzia/posilki-profilaktyczne` podpowiedź „nie znam” nie mieściła się w polu przy 320 px. Ten sam test nie przechodził też na commicie wyjściowym 8dcd227. Poprawka to jedna linia układu (poniżej 360 px pola stoją jedno pod drugim); treści i obliczeń nie zmienia.
 
 Zrzuty 320, 412 i 1280 px: `zrzuty/`. Obie strony nie przewijają się w bok.
 
