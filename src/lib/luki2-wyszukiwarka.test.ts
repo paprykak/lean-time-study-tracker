@@ -14,7 +14,7 @@ const KOMORNIK = [
   'komornik pół etatu', 'ile procent alimentów z wypłaty', 'potrącenia z wypłaty', 'ile komornik zabiera z renty', 'komornik na l4',
 ];
 const POLE_NIEOBECNOSCI = [
-  'porzucenie pracy konsekwencje', 'porzucenie pracy przez pracownika', 'porzucenie pracy a świadectwo pracy', 'porzucenie pracy a zasiłek dla bezrobotnych',
+  'porzucenie pracy konsekwencje', 'porzucenie pracy przez pracownika', 'porzucenie pracy a świadectwo pracy',
   'ile wynosi odszkodowanie za porzucenie pracy', 'nieobecność nieusprawiedliwiona w pracy', 'co grozi za nieprzyjście do pracy', 'nie przyjść do pracy',
   'czy mozna nie przyjsc do pracy', 'jak rzucic prace z dnia na dzien', 'odejście z pracy z dnia na dzień', 'spóźnienie do pracy 15 minut', 'spóźnienie do pracy',
   'nieusprawiedliwiona nieobecność w pracy kara pieniężna', 'spóźniłem się do pracy', 'spozniłam sie do pracy',
@@ -31,6 +31,7 @@ const SASIEDZI: [string, string][] = [
   ['wypłata do 10 dnia miesiąca', 'termin-wyplaty-wynagrodzenia'],
   ['niedobór w kasie', 'odpowiedzialnosc-materialna'],
   ['świadectwo pracy', 'swiadectwo-pracy'],
+  ['porzucenie pracy a zasiłek dla bezrobotnych', 'zasilek-dla-bezrobotnych'],
   ['zasiłek dla bezrobotnych', 'zasilek-dla-bezrobotnych'],
   ['odszkodowanie za zwolnienie', 'odszkodowanie-za-zwolnienie'],
   ['umowa na czas nieobecności pracownika', 'umowa-na-zastepstwo'],

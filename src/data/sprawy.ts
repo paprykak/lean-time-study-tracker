@@ -154,7 +154,7 @@ export const HASLA: Record<string, string[]> = {
   // „porzucenie pracy …”, „nieobecność nieusprawiedliwiona …”, „spóźnienie do pracy …”, „rzucić pracę z dnia na dzień”
   // (raporty/luki2/). Hasła o zleceniu, zasiłku i świadectwie wygrywają tylko razem ze słowem „komornik” albo „porzucenie”.
   'potracenia-z-wyplaty': ['komornik', 'zajęcie komornicze', 'zajęcie wynagrodzenia', 'potrącenia z wypłaty', 'potrącenia z wypłaty pracownika', 'kwota wolna od zajęcia komorniczego', 'kwota wolna od potrąceń', 'komornik wynagrodzenie minimalne', 'komornik umowa zlecenie', 'komornik umowa zlecenie jedyny dochód', 'komornik zasiłek chorobowy', 'komornik zabiera z renty', 'komornik emerytura', 'alimenty z wypłaty', 'potrącenie alimentów'],
-  'nieobecnosc-nieusprawiedliwiona': ['porzucenie pracy', 'porzucenie pracy świadectwo pracy', 'odszkodowanie za porzucenie pracy', 'porzucenie pracy zasiłek dla bezrobotnych', 'nieusprawiedliwiona nieobecność', 'NN w pracy', 'nie przyjść do pracy', 'nieprzyjście do pracy', 'rzucić pracę', 'odejście z pracy', 'spóźnienie do pracy', 'spóźnienie do pracy 15 minut', 'spóźnienie do pracy z powodu', 'zaspałem do pracy', 'zaspałam do pracy', 'spóźniłem się do pracy', 'spóźniłam się do pracy'],
+  'nieobecnosc-nieusprawiedliwiona': ['porzucenie pracy', 'porzucenie pracy świadectwo pracy', 'odszkodowanie za porzucenie pracy', 'nieusprawiedliwiona nieobecność', 'NN w pracy', 'nie przyjść do pracy', 'nieprzyjście do pracy', 'rzucić pracę', 'odejście z pracy', 'spóźnienie do pracy', 'spóźnienie do pracy 15 minut', 'spóźnienie do pracy z powodu', 'zaspałem do pracy', 'zaspałam do pracy', 'spóźniłem się do pracy', 'spóźniłam się do pracy'],
 };
 
 /**
