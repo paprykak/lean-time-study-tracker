@@ -11,7 +11,7 @@ test.beforeEach(async ({ page }) => {
 test('drabina 2,5 m: praca na wysokości, szelki, szkolenie co rok', async ({ page }) => {
   await expect(page.locator('[data-w="glowny"]')).toHaveText(/^To\spraca\sna\swysokości$/);
   await expect(page.locator('[data-w="wiersze"]')).toContainText(/Szelki\sz\slinką\si\shełm/);
-  await expect(page.locator('[data-w="wiersze"]')).toContainText(/Nie\srzadziej\sniż\sraz\sw\sroku/);
+  await expect(page.locator('[data-w="wiersze"]')).toContainText(/Co\snajmniej\sraz\sw\sroku/);
   await expect(page.getByLabel('Co chroni przed upadkiem?')).toBeHidden();
 });
 
