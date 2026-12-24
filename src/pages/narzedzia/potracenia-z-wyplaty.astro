@@ -1,0 +1,291 @@
+---
+// Komornik i potrącenia z wypłaty: art. 87–91 Kodeksu pracy, art. 833 KPC, art. 139–141 ustawy o emeryturach i rentach z FUS.
+// Logika, interpretacje i teksty wyniku: src/lib/narzedzia/potracenia.ts (testy obok).
+import StronaNarzedzia from '../../components/narzedzia/StronaNarzedzia.astro';
+import { LATA, PLACA_MINIMALNA } from '../../data/prawo';
+import { liczba, zl } from '../../lib/narzedzia/format';
+import { CZESC_WOLNA, TYPOWE, ZUS, kwotaWolna, nettoPensji, opisPotracen, type DanePotracen } from '../../lib/narzedzia/potracenia';
+import { dzisWPolsce } from '../../lib/narzedzia/terminy';
+
+const rokDzis = Number(dzisWPolsce().slice(0, 4));
+const rok = LATA.includes(rokDzis) ? rokDzis : LATA[LATA.length - 1];
+const PRZYKLAD: DanePotracen = { ...TYPOWE, rodzaj: 'etat', rok, brutto: 6000, naReke: 3500, etat: 1, chronione: true, alimenty: null, inne: Infinity, zaliczka: null };
+const o = opisPotracen(PRZYKLAD);
+const TABELA_LAT = LATA.slice(-2);
+const ETATY = [
+  { nazwa: 'cały etat', etat: 1 },
+  { nazwa: '3/4 etatu', etat: 0.75 },
+  { nazwa: '1/2 etatu', etat: 0.5 },
+  { nazwa: '1/4 etatu', etat: 0.25 },
+];
+const RODZAJE = [
+  { nazwa: 'Alimenty', granica: '3/5', wolna: () => 'nie ma' },
+  { nazwa: 'Inne długi z tytułu wykonawczego', granica: '1/2', wolna: (r: number) => zl(kwotaWolna(r)) },
+  { nazwa: 'Zaliczka od pracodawcy', granica: '1/2', wolna: (r: number) => zl(kwotaWolna(r, 1, CZESC_WOLNA.zaliczka)) },
+  { nazwa: 'Kara pieniężna z art. 108', granica: '1/10 kwoty do wypłaty', wolna: (r: number) => zl(kwotaWolna(r, 1, CZESC_WOLNA.kara)) },
+  { nazwa: 'Należność pracodawcy za Twoją zgodą', granica: 'według zgody', wolna: (r: number) => zl(kwotaWolna(r)) },
+  { nazwa: 'Inne potrącenie za Twoją zgodą', granica: 'według zgody', wolna: (r: number) => zl(kwotaWolna(r, 1, CZESC_WOLNA.zgodaInni)) },
+];
+const obieKwoty = TABELA_LAT.map((r) => `${zl(kwotaWolna(r))} w ${r} r.`).join(' i ');
+const polowki = TABELA_LAT.map((r) => `${zl(kwotaWolna(r, 0.5))} w ${r} r.`).join(' i ');
+const naKoncie = TABELA_LAT.map((r) => `${zl(PLACA_MINIMALNA[r].miesiecznie * 0.75)} w ${r} r.`).join(' i ');
+
+const faq = [
+  {
+    pytanie: 'Ile komornik może zabrać z najniższej krajowej?',
+    odpowiedz: `Przy całym etacie i długach innych niż alimenty nic: płaca minimalna na rękę jest wolna od potrąceń (art. 87¹ § 1 pkt 1 Kodeksu pracy), czyli ${obieKwoty} przy złożonym PIT-2 i bez PPK. Przy alimentach kwoty wolnej nie ma i potrącić wolno do 3/5 wynagrodzenia.`,
+  },
+  {
+    pytanie: 'Ile komornik może zabrać z pół etatu?',
+    odpowiedz: `Kwota wolna maleje razem z etatem (art. 87¹ § 2 Kodeksu pracy). Na pół etatu to ${polowki}. Od pensji na rękę wolno potrącić tylko to, co jest ponad tę kwotę, i najwyżej połowę.`,
+  },
+  {
+    pytanie: 'Czy komornik może zająć wypłatę z umowy zlecenia?',
+    odpowiedz: 'Tak, nawet całą. Granice z Kodeksu pracy działają przy zleceniu tylko wtedy, gdy wypłaty się powtarzają, a ich celem jest zapewnienie utrzymania albo są jedynym źródłem dochodu (art. 833 § 2¹ KPC). Jeżeli tak jest, napisz to do komornika i dołącz umowę oraz wyciąg z konta.',
+  },
+  {
+    pytanie: 'Ile komornik może zabrać z L4?',
+    odpowiedz: `Wynagrodzenie chorobowe od pracodawcy (zwykle pierwsze 33 dni w roku) podlega granicom jak pensja. Z zasiłku chorobowego wolno zabrać do 25% kwoty brutto, a przy alimentach do 60%. Musi zostać co najmniej ${zl(ZUS.inne)}, przy alimentach ${zl(ZUS.alimenty)} (art. 140 i 141 ustawy o emeryturach i rentach z FUS, kwoty od 1 marca 2026 r.).`,
+  },
+  {
+    pytanie: 'Czy komornik może zabrać premię, nadgodziny i ekwiwalent za urlop?',
+    odpowiedz: 'Tak. Zajęcie obejmuje wynagrodzenie razem z nagrodami i premiami (art. 881 § 2 KPC). Składniki za dłuższe okresy dolicza się do pensji z miesiąca wypłaty i granice liczy od sumy (art. 87 § 8 Kodeksu pracy), więc w miesiącu z premią potrącenie zwykle rośnie.',
+  },
+  {
+    pytanie: 'Czy pracodawca może potrącić coś z wypłaty bez mojej zgody?',
+    odpowiedz: 'Tylko należności z art. 87 § 1 i 7 Kodeksu pracy: długi z tytułów wykonawczych, zaliczki, kary pieniężne z art. 108 i kwoty wypłacone wcześniej za nieobecność, za którą wynagrodzenie nie przysługuje. Wszystko inne, na przykład szkoda, odzież albo pożyczka, wymaga Twojej zgody na piśmie (art. 91 § 1).',
+  },
+];
+const PODATKI = [
+  { name: 'pit2', tekst: 'Złożony PIT-2 (zaliczka mniejsza o 300 zł)', tak: true },
+  { name: 'dojazd', tekst: 'Dojazd z innej miejscowości (koszty 300 zł)', tak: false },
+  { name: 'mlody', tekst: 'Mniej niż 26 lat (ulga w podatku)', tak: false },
+  { name: 'ppk', tekst: 'PPK: 2% Twojej wpłaty i 1,5% pracodawcy', tak: false },
+];
+const DLUGI = [
+  { name: 'alimenty', tekst: 'Alimenty z tytułu wykonawczego', tak: false },
+  { name: 'inne', tekst: 'Inne długi: kredyt, rachunki, podatki, ZUS, grzywny', tak: true },
+  { name: 'zaliczka', tekst: 'Zaliczka pieniężna od pracodawcy', tak: false },
+];
+---
+<StronaNarzedzia
+  slug="potracenia-z-wyplaty"
+  tytul="Ile komornik może zabrać z pensji? Kalkulator"
+  opis="Policz, ile komornik może zabrać z wypłaty, zlecenia i zasiłku chorobowego w 2026 i 2027 r.: kwota wolna, pół etatu, alimenty, zaliczka od pracodawcy."
+  h1="Ile komornik może zabrać z wypłaty"
+  lead="Przepisy mówią, ile najwyżej wolno potrącić i ile musi zostać. Wpisz pensję i zaznacz długi, a policzymy granicę dla etatu, zlecenia i zasiłku."
+  faq={faq}
+>
+  <form class="kalkulator" data-potracenia novalidate aria-labelledby="kalkulator-tytul">
+    <div class="kalkulator-pola">
+      <h2 id="kalkulator-tytul" class="tytul-m">Dochód i długi</h2>
+      <div class="mt-4 grid grid-cols-1 min-[380px]:grid-cols-2 items-end gap-3">
+        <div>
+          <label for="pw-rodzaj" class="etykieta-pola">Skąd pieniądze</label>
+          <select id="pw-rodzaj" name="rodzaj" class="pole mt-1">
+            <option value="etat" selected>Umowa o pracę</option>
+            <option value="zlecenie">Zlecenie</option>
+            <option value="zasilek">Zasiłek (L4)</option>
+          </select>
+        </div>
+        <div data-dla="etat zlecenie">
+          <label for="pw-rok" class="etykieta-pola">Rok wypłaty</label>
+          <select id="pw-rok" name="rok" class="pole mt-1" data-rok-biezacy>
+            {LATA.map((r) => <option value={String(r)} selected={r === rok}>{r}</option>)}
+          </select>
+        </div>
+      </div>
+      <p class="meta mt-1" data-dla="zasilek" hidden>Zasiłek chorobowy, macierzyński, opiekuńczy albo świadczenie rehabilitacyjne. Wynagrodzenie chorobowe od pracodawcy ma granice jak pensja.</p>
+      <div class="mt-4 grid grid-cols-1 min-[380px]:grid-cols-2 items-end gap-3">
+        <div data-dla="etat zasilek">
+          <label for="pw-brutto" class="etykieta-pola">Brutto w miesiącu (zł)</label>
+          <input id="pw-brutto" name="brutto" class="pole mt-1" type="text" inputmode="decimal" autocomplete="off" value={String(PRZYKLAD.brutto)} aria-describedby="pw-blad" />
+        </div>
+        <div data-dla="etat">
+          <label for="pw-etat" class="etykieta-pola">Etat (1 = cały)</label>
+          <input id="pw-etat" name="etat" class="pole mt-1" type="text" inputmode="decimal" autocomplete="off" value="1" aria-describedby="pw-blad" />
+        </div>
+        <div data-dla="zlecenie zasilek" hidden>
+          <label for="pw-na-reke" class="etykieta-pola">Na rękę (zł)</label>
+          <input id="pw-na-reke" name="naReke" class="pole mt-1" type="text" inputmode="decimal" autocomplete="off" value={String(PRZYKLAD.naReke)} aria-describedby="pw-blad" />
+        </div>
+      </div>
+      <label class="mt-4 flex items-start gap-3 text-[0.9375rem]" data-dla="zlecenie" hidden>
+        <input type="checkbox" name="chronione" checked class="mt-1 size-[1.125rem] flex-none accent-[var(--color-akcent-tekst)]" />
+        <span>Wypłaty się powtarzają i z nich żyję albo to mój jedyny dochód</span>
+      </label>
+      <fieldset class="mt-4">
+        <legend class="etykieta-pola">Co jest potrącane</legend>
+        {DLUGI.map((p, i) => (
+          <div class={i ? 'mt-3' : 'mt-2'} data-dla={p.name === 'zaliczka' ? 'etat' : 'etat zlecenie zasilek'}>
+            <label class="flex items-start gap-3 text-[0.9375rem]">
+              <input type="checkbox" name={p.name} checked={p.tak} class="mt-1 size-[1.125rem] flex-none accent-[var(--color-akcent-tekst)]" />
+              <span>{p.tekst}</span>
+            </label>
+            <div class="mt-2 ml-7" data-kwota={p.name} hidden={!p.tak}>
+              <label for={`pw-k-${p.name}`} class="meta">Ile do potrącenia (zł)<span class="sr-only">: {p.tekst}</span></label>
+              <input id={`pw-k-${p.name}`} name={`k-${p.name}`} class="pole mt-1 max-w-40" type="text" inputmode="decimal" autocomplete="off" aria-describedby="pw-kwota-opis pw-blad" />
+            </div>
+          </div>
+        ))}
+        <p id="pw-kwota-opis" class="meta mt-2">Puste pole: liczymy najwyższe dopuszczalne potrącenie.</p>
+      </fieldset>
+      <fieldset class="mt-4" data-dla="etat">
+        <legend class="etykieta-pola">Podatek i PPK</legend>
+        {PODATKI.map((p, i) => (
+          <label class={`${i ? 'mt-3' : 'mt-2'} flex items-start gap-3 text-[0.9375rem]`}>
+            <input type="checkbox" name={p.name} checked={p.tak} class="mt-1 size-[1.125rem] flex-none accent-[var(--color-akcent-tekst)]" />
+            <span>{p.tekst}</span>
+          </label>
+        ))}
+      </fieldset>
+      <p id="pw-blad" class="blad-pola mt-3" data-blad="dane" role="alert" hidden></p>
+    </div>
+
+    <div class="kalkulator-wynik" aria-labelledby="wynik-tytul">
+      <h2 id="wynik-tytul" class="etykieta">Najwyższe potrącenie</h2>
+      <div aria-live="polite" aria-atomic="true">
+        <p class="wynik-kwota" data-w="glowna">{o.glowna}</p>
+        <p class="meta" data-w="podpis">{o.podpis}</p>
+      </div>
+      <dl class="wynik-lista">
+        <div><dt>Zostaje na rękę</dt><dd data-w="zostaje">{o.zostaje}</dd></div>
+        <div><dt>Na rękę przed potrąceniem</dt><dd data-w="podstawa">{o.podstawa}</dd></div>
+        <div><dt>Kwota wolna</dt><dd data-w="wolna">{o.wolna}</dd></div>
+        <div><dt>Alimenty</dt><dd data-w="alimenty">{o.alimenty}</dd></div>
+        <div><dt>Inne długi</dt><dd data-w="inne">{o.inne}</dd></div>
+        <div><dt>Zaliczka</dt><dd data-w="zaliczka">{o.zaliczka}</dd></div>
+      </dl>
+      <p class="wynik-uwaga" data-w="uwaga" hidden={!o.uwaga}>{o.uwaga}</p>
+      <noscript><p class="wynik-uwaga">Kalkulator działa w przeglądarce i potrzebuje JavaScriptu. Wynik powyżej dotyczy 6000 zł brutto na cały etat i długów innych niż alimenty, a tabele są poniżej.</p></noscript>
+    </div>
+  </form>
+
+  <Fragment slot="wyjasnienie">
+    <h2 id="kwota-wolna">Kwota wolna od komornika w {TABELA_LAT.join(' i ')} r.</h2>
+    <p>Kwoty dotyczą długów innych niż alimenty, przy złożonym PIT-2, podstawowych kosztach 250 zł i bez PPK.</p>
+    <div class="tabela">
+      <table>
+        <caption class="sr-only">Kwota wolna od potrąceń według wymiaru etatu</caption>
+        <thead><tr><th scope="col">Wymiar</th>{TABELA_LAT.map((r) => <th scope="col">{r} r.</th>)}</tr></thead>
+        <tbody>
+          {ETATY.map((e) => <tr><th scope="row">{e.nazwa}</th>{TABELA_LAT.map((r) => <td>{zl(kwotaWolna(r, e.etat))}</td>)}</tr>)}
+        </tbody>
+      </table>
+    </div>
+    <p>Bez PIT-2 kwota wolna na cały etat wynosi {TABELA_LAT.map((r, i) => <>{i > 0 && ' i '}{zl(kwotaWolna(r, 1, 1, { ...TYPOWE, pit2: false }))} w {r} r.</>)} Niższa jest wtedy także pensja na rękę.</p>
+
+    <h2 id="granice">Granice potrąceń z umowy o pracę</h2>
+    <div class="tabela">
+      <table>
+        <caption class="sr-only">Granica potrącenia i kwota wolna według rodzaju długu, cały etat</caption>
+        <thead><tr><th scope="col">Co jest potrącane</th><th scope="col">Najwyżej</th>{TABELA_LAT.map((r) => <th scope="col">Wolne w {r} r.</th>)}</tr></thead>
+        <tbody>
+          {RODZAJE.map((x) => <tr><th scope="row">{x.nazwa}</th><td>{x.granica}</td>{TABELA_LAT.map((r) => <td>{x.wolna(r)}</td>)}</tr>)}
+        </tbody>
+      </table>
+    </div>
+    <ul>
+      <li>Kolejność: alimenty, inne długi z tytułów wykonawczych, zaliczki, kary pieniężne (art. 87 § 1 i 2 Kodeksu pracy).</li>
+      <li>Inne długi i zaliczki razem najwyżej 1/2 wynagrodzenia, a razem z alimentami najwyżej 3/5 (art. 87 § 4). Kary pieniężne mają osobną granicę.</li>
+      <li>Komornik i urząd skarbowy mają te same granice (art. 9 § 1 ustawy o postępowaniu egzekucyjnym w administracji). Dwa zajęcia nie podwajają limitu.</li>
+      <li>Nagroda z zakładowego funduszu nagród, trzynastka w budżetówce i udział w zysku mogą iść na alimenty w całości (art. 87 § 5).</li>
+    </ul>
+
+    <h2 id="jak-liczymy">Jak liczymy</h2>
+    <ol>
+      <li><strong>Pensja na rękę:</strong> brutto minus składki, zaliczka na podatek i wpłata do PPK, jak w <a href="/narzedzia/brutto-netto">kalkulatorze brutto-netto</a>. Przykład: {zl(6000)} brutto to {zl(nettoPensji(6000, TYPOWE))} na rękę.</li>
+      <li><strong>Kwota wolna:</strong> płaca minimalna na rękę z tymi samymi ustawieniami podatku i PPK, razy wymiar etatu (art. 87¹).</li>
+      <li><strong>Alimenty:</strong> do 3/5 pensji na rękę, bez kwoty wolnej.</li>
+      <li><strong>Inne długi:</strong> do 1/2 pensji na rękę, ale po alimentach i tym potrąceniu musi zostać kwota wolna.</li>
+      <li><strong>Zaliczka od pracodawcy:</strong> to, co mieści się jeszcze w granicach, byle zostało {liczba(CZESC_WOLNA.zaliczka * 100)}% kwoty wolnej.</li>
+    </ol>
+    <h3>Składka zdrowotna</h3>
+    <p>Kodeks pracy każe odliczyć składki na ubezpieczenia społeczne, podatek i PPK, a o składce zdrowotnej nie mówi. Odliczamy ją i od pensji, i od płacy minimalnej, tak jak Sąd Rejonowy Szczecin-Centrum w Szczecinie w sprawie IX P 290/20: „Przepisy nie wymieniają składki zdrowotnej, jednak zważywszy na jej charakter i ona podlega wcześniejszemu odliczeniu”. Sąd uznał to za korzystniejsze dla pracownika.</p>
+    <h3>Rok, premia i niepełny miesiąc</h3>
+    <ul>
+      <li>Bierzemy płacę minimalną z roku, w którym dostajesz wypłatę. Kodeks nie mówi tego wprost, więc przy pensji za grudzień wypłaconej w styczniu pracodawca może liczyć inaczej.</li>
+      <li>Kwotę wolną zmniejsza niepełny etat, a nie choroba czy praca przez część miesiąca (art. 87¹ § 2 mówi tylko o wymiarze czasu pracy).</li>
+      <li>Do pensji doliczasz premie i inne składniki wypłacone w tym samym miesiącu (art. 87 § 8).</li>
+    </ul>
+
+    <h2 id="zlecenie">Zlecenie</h2>
+    <p>Zlecenie nie ma własnej kwoty wolnej. Jeżeli wypłaty się powtarzają, a ich celem jest utrzymanie albo są jedynym źródłem dochodu, stosuje się odpowiednio art. 87 i 87¹ Kodeksu pracy (art. 833 § 2¹ KPC). Przyjmujemy wtedy kwotę wolną jak na cały etat, bo przepis nie mówi o etacie przy zleceniu. Zleceniodawca nie zawsze zna Twoją sytuację, dlatego o ochronie pisz do komornika. Przy egzekucji podatków i innych należności publicznych przepis chroni tylko świadczenia, których celem jest utrzymanie (art. 9 § 2 ustawy o postępowaniu egzekucyjnym w administracji).</p>
+
+    <h2 id="zasilek">Zasiłek chorobowy i inne zasiłki z ZUS</h2>
+    <ul>
+      <li>Granice: 60% przy alimentach, 25% przy innych długach, razem najwyżej 60%. Liczy się je od kwoty brutto (art. 140 ust. 1, 6 i 7 ustawy o emeryturach i rentach z FUS, art. 833 § 5 KPC).</li>
+      <li>Na rękę musi zostać {zl(ZUS.alimenty)} przy alimentach i {zl(ZUS.inne)} przy innych długach (art. 141 ust. 1). To kwoty od 1 marca 2026 r.; nowe zaczną obowiązywać 1 marca 2027 r.</li>
+      <li>Gdy w jednym miesiącu dostajesz pensję i zasiłek, policz je osobno, bo mają inne przepisy.</li>
+      <li>Komornik nie może zająć świadczenia wychowawczego (800+), świadczeń rodzinnych ani świadczeń z pomocy społecznej (art. 833 § 6 KPC).</li>
+    </ul>
+
+    <h2 id="konto">Pieniądze na koncie</h2>
+    <p>Zajęcie konta ma osobny limit. Bank zostawia w każdym miesiącu 75% płacy minimalnej brutto: {naKoncie} (art. 54 ust. 1 Prawa bankowego). Ta ochrona działa niezależnie od kwoty wolnej w pracy.</p>
+
+    <h2 id="za-duzo">Gdy potrącono za dużo</h2>
+    <ul>
+      <li>Poproś pracodawcę o pisemne rozliczenie: pensja na rękę, kwota wolna, rodzaj długu.</li>
+      <li>Przy pomyłce pracodawcy możesz żądać dopłaty. Termin sprawdzisz w narzędziu <a href="/narzedzia/przedawnienie-wynagrodzenia">przedawnienie wynagrodzenia</a>.</li>
+      <li>Przy szkodzie w mieniu firmy zobacz <a href="/narzedzia/odpowiedzialnosc-materialna">odpowiedzialność materialną</a>, a przy karze z regulaminu <a href="/narzedzia/kara-porzadkowa">kary porządkowe</a>.</li>
+      <li>Po zmianie pracy zajęcie trwa nadal: wzmianka o nim trafia do świadectwa pracy, a nowy pracodawca zawiadamia komornika (art. 884 KPC).</li>
+    </ul>
+  </Fragment>
+</StronaNarzedzia>
+<script>
+  import { wpisanaLiczba } from '../../lib/narzedzia/format';
+  import { liczPoPowrocie, pokazBlad } from '../../lib/narzedzia/formularz';
+  import { KOMUNIKATY, bladPotracen, opisPotracen, type BladPotracen, type DanePotracen, type OpisPotracen, type Rodzaj } from '../../lib/narzedzia/potracenia';
+  import { typografia } from '../../lib/typografia.mjs';
+
+  const form = document.querySelector<HTMLFormElement>('[data-potracenia]');
+  if (form) {
+    const w = (k: string) => form.querySelector<HTMLElement>(`[data-w="${k}"]`)!;
+    const el = (n: string) => form.elements.namedItem(n) as HTMLInputElement;
+    const pisz = (k: string, tekst: string) => {
+      const t = typografia(tekst);
+      if (w(k).textContent !== t) w(k).textContent = t;
+    };
+    const POLA: (keyof OpisPotracen)[] = ['glowna', 'podpis', 'zostaje', 'podstawa', 'wolna', 'alimenty', 'inne', 'zaliczka', 'uwaga'];
+    const DLUGI = ['alimenty', 'inne', 'zaliczka'] as const;
+    // Pusta kwota: bez limitu długu (Infinity); zła: NaN, czyli błąd „dlug”.
+    const dlug = (n: string) => (!el(n).checked ? null : el(`k-${n}`).value.trim() ? wpisanaLiczba(el(`k-${n}`).value) : Infinity);
+    const przelicz = () => {
+      const rodzaj = el('rodzaj').value as Rodzaj;
+      form.querySelectorAll<HTMLElement>('[data-dla]').forEach((e) => (e.hidden = !e.dataset.dla!.split(' ').includes(rodzaj)));
+      for (const n of DLUGI) form.querySelector<HTMLElement>(`[data-kwota="${n}"]`)!.hidden = !el(n).checked;
+      const d: DanePotracen = {
+        rodzaj,
+        rok: Number(el('rok').value),
+        brutto: wpisanaLiczba(el('brutto').value),
+        naReke: wpisanaLiczba(el('naReke').value),
+        etat: wpisanaLiczba(el('etat').value),
+        chronione: el('chronione').checked,
+        pit2: el('pit2').checked,
+        dojazd: el('dojazd').checked,
+        mlody: el('mlody').checked,
+        ppk: el('ppk').checked,
+        alimenty: dlug('alimenty'),
+        inne: dlug('inne'),
+        zaliczka: rodzaj === 'etat' ? dlug('zaliczka') : null,
+      };
+      const blad = bladPotracen(d);
+      const pola: Record<BladPotracen, HTMLInputElement[]> = {
+        kwota: [el('brutto')],
+        naReke: [el('naReke')],
+        etat: [el('etat')],
+        dlug: DLUGI.filter((n) => d[n] !== null && !(d[n]! > 0)).map((n) => el(`k-${n}`)),
+        brakDlugu: [],
+      };
+      pokazBlad(form.querySelector<HTMLElement>('[data-blad="dane"]')!, blad && KOMUNIKATY[blad], blad ? pola[blad] : []);
+      const o = blad ? null : opisPotracen(d);
+      for (const k of POLA) pisz(k, o ? o[k] : k === 'podpis' || k === 'uwaga' ? '' : '—');
+      w('uwaga').hidden = !o?.uwaga;
+    };
+    form.addEventListener('input', przelicz);
+    form.addEventListener('change', przelicz);
+    form.addEventListener('submit', (e) => e.preventDefault());
+    liczPoPowrocie(przelicz);
+    przelicz();
+  }
+</script>

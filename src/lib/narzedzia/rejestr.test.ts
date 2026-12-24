@@ -8,6 +8,7 @@ import { KATEGORIE, NARZEDZIA, W_PRZYGOTOWANIU } from '../../data/narzedzia';
 import { ROKI_KOSZTU } from './koszt-pracodawcy';
 import { PRZECIETNE_KWARTALNE } from './mlodociany';
 import { KWOTY_ODSZKODOWAN } from './odszkodowanie-wypadek';
+import { KWOTY_WOLNE_ZUS } from './potracenia';
 import { WSKAZNIKI } from './swiadczenie-rehabilitacyjne';
 import { LATA_ODPISU } from './swiadczenie-urlopowe';
 import { dodajMiesiace } from './terminy';
@@ -78,6 +79,10 @@ describe('kwoty ogłaszane okresowo są aktualne', () => {
   it('zasiłek dla bezrobotnych (od 1 czerwca)', () => {
     const od = dodajMiesiace(ostatni(KWOTY_ZASILKU).od, 12);
     expect(przeterminowane(od), `dopisz obwieszczenie MRPiPS o zasiłku od ${od} do KWOTY_ZASILKU`).toBe(false);
+  });
+  it('kwoty zasiłków wolne od egzekucji (ZUS, od 1 marca)', () => {
+    const od = dodajMiesiace(ostatni(KWOTY_WOLNE_ZUS).od, 12);
+    expect(przeterminowane(od), `dopisz komunikat Prezesa ZUS o kwotach wolnych od ${od} do KWOTY_WOLNE_ZUS (potracenia.ts) i zmień daty w tekstach`).toBe(false);
   });
   it('przeciętne wynagrodzenie roczne (GUS, luty; opłata UDT)', () => {
     const od = dodajMiesiace(PRZECIETNE_WYNAGRODZENIE.ogloszono, 12);
