@@ -53,7 +53,7 @@ const faq = [
       </fieldset>
       <div class="mt-4" data-tylko-stawka>
         <label for="p-stawka" class="etykieta-pola" data-w="etykieta-stawki">Pensja zasadnicza (zł brutto)</label>
-        <input id="p-stawka" name="stawka" class="pole mt-1 max-w-48" type="text" inputmode="decimal" autocomplete="off" value="6000" aria-describedby="p-blad" />
+        <input id="p-stawka" name="stawka" class="pole mt-1 max-w-48" type="text" inputmode="decimal" value="6000" aria-describedby="p-blad" />
       </div>
       <div class="mt-4" data-tylko-etat>
         <label for="p-etat" class="etykieta-pola">Wymiar etatu</label>
@@ -68,23 +68,23 @@ const faq = [
       <div data-tylko-60 hidden><div class="mt-4 grid gap-4">
         <div>
           <label for="p-stale" class="etykieta-pola">Stałe składniki miesięcznie (zł)</label>
-          <input id="p-stale" name="stale" class="pole mt-1 max-w-48" type="text" inputmode="decimal" autocomplete="off" value="5000" aria-describedby="p-blad" />
+          <input id="p-stale" name="stale" class="pole mt-1 max-w-48" type="text" inputmode="decimal" value="5000" aria-describedby="p-blad" />
         </div>
         <div class="grid grid-cols-2 gap-4">
           <div>
             <label for="p-zmienne" class="etykieta-pola">Zmienne z 3 miesięcy, razem (zł)</label>
-            <input id="p-zmienne" name="zmienne" class="pole mt-1" type="text" inputmode="decimal" autocomplete="off" value="0" aria-describedby="p-blad" />
+            <input id="p-zmienne" name="zmienne" class="pole mt-1" type="text" inputmode="decimal" value="0" aria-describedby="p-blad" />
           </div>
           <div>
             <label for="p-zgodz" class="etykieta-pola">Przepracowane godziny w tych miesiącach</label>
-            <input id="p-zgodz" name="zgodz" class="pole mt-1" type="text" inputmode="decimal" autocomplete="off" value="480" aria-describedby="p-blad" />
+            <input id="p-zgodz" name="zgodz" class="pole mt-1" type="text" inputmode="decimal" value="480" aria-describedby="p-blad" />
           </div>
         </div>
       </div></div>
       <div class="mt-4 grid gap-4 sm:grid-cols-3">
         <div>
           <label for="p-godziny" class="etykieta-pola">Godziny przestoju</label>
-          <input id="p-godziny" name="godziny" class="pole mt-1" type="text" inputmode="decimal" autocomplete="off" value="16" aria-describedby="p-blad" />
+          <input id="p-godziny" name="godziny" class="pole mt-1" type="text" inputmode="decimal" value="16" aria-describedby="p-blad" />
         </div>
         <div>
           <label for="p-miesiac" class="etykieta-pola">Miesiąc</label>
@@ -149,7 +149,7 @@ const faq = [
   import { godz, wpisanaLiczba, zl } from '../../lib/narzedzia/format';
   import { typografia } from '../../lib/typografia.mjs';
   import { ustawDzisiejszeWartosci } from '../../lib/narzedzia/dzis-w-formularzu';
-  import { liczPoPowrocie, pokazBlad } from '../../lib/narzedzia/formularz';
+  import { liczPoPowrocie, pokazBlad, pokazSzczegoly } from '../../lib/narzedzia/formularz';
 
   const form = document.querySelector<HTMLFormElement>('[data-przestoj]');
   if (form) {
@@ -178,6 +178,7 @@ const faq = [
         : rodzaj !== 'bez-stawki' && !(stawka > 0) ? ['stawka']
         : ['stale', 'zmienne', 'zgodz'].filter((n) => !(liczba(n) >= 0));
       pokazBlad(b, blad, zle.map((n) => form.elements.namedItem(n) as HTMLInputElement));
+      pokazSzczegoly(form, !blad);
       if (blad) {
         w('kwota').textContent = '—';
         return;

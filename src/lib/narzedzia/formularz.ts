@@ -13,6 +13,10 @@
 // - pole z błędem ma aria-invalid="true" (czytnik mówi „nieprawidłowe”, styl .pole[aria-invalid] rysuje czerwoną ramkę),
 //   a po poprawie atrybut znika;
 // - tekst przechodzi przez typografia() (twarde spacje).
+//
+// Wynik przy błędnych danych (audyt jakości 6, D-n4): główna wartość to „—”, a szczegóły pod nią znikają razem z nią, żeby
+// nikt nie czytał kwot z poprzednich danych. Zaraz po pokazBlad: pokazSzczegoly(form, !blad). Pilnuje tego
+// tests/e2e/stary-wynik.spec.ts na wszystkich narzędziach z rejestru.
 import { typografia } from '../typografia.mjs';
 
 /** Przerwa w pisaniu (ms), po której pojawia się nowy komunikat błędu. */
@@ -78,6 +82,23 @@ export function pokazBlad(komunikat: HTMLElement, tekst: string | null | undefin
     // Widoczny komunikat czeka na nową treść: pola, których nowy błąd już nie dotyczy, tracą aria-invalid od razu.
     if (!komunikat.hidden) oznacz(komunikat, [...(oznaczone.get(komunikat) ?? [])].filter((p) => cele.includes(p)));
     czekajace.set(komunikat, setTimeout(zastosuj, OPOZNIENIE_BLEDU));
+  }
+}
+
+/**
+ * Chowa szczegóły wyniku, gdy w polach są błędne dane, i pokazuje je z powrotem po poprawie. Style (narzedzia.css, atrybut
+ * data-bez-wyniku) zostawiają opisy wierszy, w miejscu wartości pokazują „—”, a resztę ukrywają przez visibility: miejsce
+ * zostaje zajęte, więc nic nie skacze, a czytnik ekranu nie widzi ukrytego tekstu i niczego nie ogłasza.
+ *
+ * Główną wartość („—”) i nagłówek zależny od danych ustawia samo narzędzie. Znikają same: wiersze .wynik-lista, status,
+ * opis pod kwotą i elementy z data-w leżące wprost w panelu (uwagi, listy).
+ * @param form formularz z panelem .kalkulator-wynik
+ * @param policzone czy wynik jest policzony z tego, co stoi teraz w polach
+ */
+export function pokazSzczegoly(form: Element, policzone: boolean) {
+  for (const panel of form.querySelectorAll('.kalkulator-wynik')) {
+    if (policzone) panel.removeAttribute('data-bez-wyniku');
+    else panel.setAttribute('data-bez-wyniku', '');
   }
 }
 

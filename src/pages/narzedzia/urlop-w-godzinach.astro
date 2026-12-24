@@ -56,11 +56,11 @@ const faq = [
         <div class="mt-2 grid grid-cols-2 items-end gap-3">
           <div>
             <label for="ug-dni" class="etykieta-pola">Dni</label>
-            <input id="ug-dni" name="dni" class="pole mt-1" type="text" inputmode="numeric" autocomplete="off" value="26" aria-describedby="ug-blad" />
+            <input id="ug-dni" name="dni" class="pole mt-1" type="text" inputmode="numeric" value="26" aria-describedby="ug-blad" />
           </div>
           <div>
             <label for="ug-godziny" class="etykieta-pola">Dodatkowe godziny</label>
-            <input id="ug-godziny" name="godziny" class="pole mt-1" type="text" inputmode="decimal" autocomplete="off" value="0" aria-describedby="ug-godziny-opis ug-blad" />
+            <input id="ug-godziny" name="godziny" class="pole mt-1" type="text" inputmode="decimal" value="0" aria-describedby="ug-godziny-opis ug-blad" />
           </div>
         </div>
         <p id="ug-godziny-opis" class="meta mt-1">Mniej niż jeden dzień urlopu, np. 4,5 h resztki z poprzedniego rozliczenia.</p>
@@ -81,11 +81,11 @@ const faq = [
             <div class="mt-1 grid grid-cols-2 items-end gap-3">
               <div>
                 <label for={`ug-dl${i + 1}`} class="meta">Długość zmiany (h)</label>
-                <input id={`ug-dl${i + 1}`} name={`dlugosc${i + 1}`} class="pole mt-1" type="text" inputmode="decimal" autocomplete="off" value={i === 0 ? '12' : ''} aria-describedby="ug-plan-opis ug-blad" />
+                <input id={`ug-dl${i + 1}`} name={`dlugosc${i + 1}`} class="pole mt-1" type="text" inputmode="decimal" value={i === 0 ? '12' : ''} aria-describedby="ug-plan-opis ug-blad" />
               </div>
               <div>
                 <label for={`ug-ile${i + 1}`} class="meta">Liczba zmian</label>
-                <input id={`ug-ile${i + 1}`} name={`liczba${i + 1}`} class="pole mt-1" type="text" inputmode="numeric" autocomplete="off" value={i === 0 ? '4' : ''} aria-describedby="ug-plan-opis ug-blad" />
+                <input id={`ug-ile${i + 1}`} name={`liczba${i + 1}`} class="pole mt-1" type="text" inputmode="numeric" value={i === 0 ? '4' : ''} aria-describedby="ug-plan-opis ug-blad" />
               </div>
             </div>
           </fieldset>
@@ -93,7 +93,7 @@ const faq = [
       </fieldset>
       <div class="mt-4">
         <label for="ug-zadanie" class="etykieta-pola">Urlop na żądanie wykorzystany w tym roku (dni)</label>
-        <input id="ug-zadanie" name="zadanie" class="pole mt-1 max-w-32" type="text" inputmode="numeric" autocomplete="off" value="0" aria-describedby="ug-zadanie-opis ug-blad" />
+        <input id="ug-zadanie" name="zadanie" class="pole mt-1 max-w-32" type="text" inputmode="numeric" value="0" aria-describedby="ug-zadanie-opis ug-blad" />
         <p id="ug-zadanie-opis" class="meta mt-1">Od 0 do {NA_ZADANIE}, łącznie u kolejnych pracodawców w tym roku. Zmiany na żądanie, które są już w planie, wpisz tu jako wykorzystane: z puli urlopu liczymy je raz, w planie.</p>
       </div>
       <p id="ug-blad" class="blad-pola mt-3" data-blad="dane" role="alert" hidden></p>

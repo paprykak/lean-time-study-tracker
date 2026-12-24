@@ -64,27 +64,27 @@ const faq = [
       <p class="meta mt-1">Dopuszczalne obciążenie przepisz z tabliczki na regale.</p>
       <div class="mt-4">
         <label for="s-limit-poziomu" class="etykieta-pola">Na poziom z tabliczki (kg)</label>
-        <input id="s-limit-poziomu" name="limitPoziomu" class="pole mt-1" type="text" inputmode="decimal" autocomplete="off" value={D.limitPoziomu} aria-describedby="s-blad" />
+        <input id="s-limit-poziomu" name="limitPoziomu" class="pole mt-1" type="text" inputmode="decimal" value={D.limitPoziomu} aria-describedby="s-blad" />
       </div>
       <div class="mt-4 grid grid-cols-2 items-end gap-3">
         <div>
           <label for="s-ladunki" class="etykieta-pola">Palety na poziomie</label>
-          <input id="s-ladunki" name="ladunki" class="pole mt-1" type="text" inputmode="numeric" autocomplete="off" value={D.ladunki} aria-describedby="s-blad" />
+          <input id="s-ladunki" name="ladunki" class="pole mt-1" type="text" inputmode="numeric" value={D.ladunki} aria-describedby="s-blad" />
         </div>
         <div>
           <label for="s-masa" class="etykieta-pola">Masa palety (kg)</label>
-          <input id="s-masa" name="masa" class="pole mt-1" type="text" inputmode="decimal" autocomplete="off" value={D.masa} aria-describedby="s-masa-opis s-blad" />
+          <input id="s-masa" name="masa" class="pole mt-1" type="text" inputmode="decimal" value={D.masa} aria-describedby="s-masa-opis s-blad" />
         </div>
       </div>
       <p id="s-masa-opis" class="meta mt-1">Najcięższej palety albo innego ładunku, razem z paletą.</p>
       <div class="mt-4 grid grid-cols-2 items-end gap-3">
         <div>
           <label for="s-limit-sekcji" class="etykieta-pola">Na sekcję (kg)</label>
-          <input id="s-limit-sekcji" name="limitSekcji" class="pole mt-1" type="text" inputmode="decimal" autocomplete="off" value={D.limitSekcji} aria-describedby="s-sekcja-opis s-blad" />
+          <input id="s-limit-sekcji" name="limitSekcji" class="pole mt-1" type="text" inputmode="decimal" value={D.limitSekcji} aria-describedby="s-sekcja-opis s-blad" />
         </div>
         <div>
           <label for="s-poziomy" class="etykieta-pola">Zajęte poziomy</label>
-          <input id="s-poziomy" name="poziomy" class="pole mt-1" type="text" inputmode="numeric" autocomplete="off" value={D.poziomy} aria-describedby="s-sekcja-opis s-blad" />
+          <input id="s-poziomy" name="poziomy" class="pole mt-1" type="text" inputmode="numeric" value={D.poziomy} aria-describedby="s-sekcja-opis s-blad" />
         </div>
       </div>
       <p id="s-sekcja-opis" class="meta mt-1">Sekcja to pole między dwiema ramami. Liczymy tak, jakby na każdym zajętym poziomie leżało to samo.</p>
@@ -96,17 +96,17 @@ const faq = [
       </label>
       <div class="mt-4">
         <label for="s-od-goracych" class="etykieta-pola">Od gorących urządzeń i kabli</label>
-        <input id="s-od-goracych" name="odGoracych" class="pole mt-1" type="text" inputmode="decimal" autocomplete="off" aria-describedby="s-gorace-opis s-blad" />
+        <input id="s-od-goracych" name="odGoracych" class="pole mt-1" type="text" inputmode="decimal" aria-describedby="s-gorace-opis s-blad" />
         <p id="s-gorace-opis" class="meta mt-1">Urządzenia i instalacje nagrzewające się powyżej 100°C, kable powyżej 1 kV, przewody uziemiające i piorunochronne, rozdzielnice, przewody i gniazda siłowe powyżej 400 V.</p>
       </div>
       <div class="mt-4 grid grid-cols-2 items-end gap-3">
         <div>
           <label for="s-dostep" class="etykieta-pola">Dostęp do gaśnicy</label>
-          <input id="s-dostep" name="dostepGasnicy" class="pole mt-1" type="text" inputmode="decimal" autocomplete="off" aria-describedby="s-blad" />
+          <input id="s-dostep" name="dostepGasnicy" class="pole mt-1" type="text" inputmode="decimal" aria-describedby="s-blad" />
         </div>
         <div>
           <label for="s-do-gasnicy" class="etykieta-pola">Odległość do gaśnicy</label>
-          <input id="s-do-gasnicy" name="doGasnicy" class="pole mt-1" type="text" inputmode="decimal" autocomplete="off" aria-describedby="s-gasnica-opis s-blad" />
+          <input id="s-do-gasnicy" name="doGasnicy" class="pole mt-1" type="text" inputmode="decimal" aria-describedby="s-gasnica-opis s-blad" />
         </div>
       </div>
       <p id="s-gasnica-opis" class="meta mt-1">Szerokość wolnego miejsca przed gaśnicą i droga dojścia do niej z najdalszego miejsca, w którym może być człowiek.</p>
@@ -118,7 +118,7 @@ const faq = [
       </div>
       <div class="mt-4" data-pole="odLinii" hidden>
         <label for="s-od-linii" class="etykieta-pola">Od linii w poziomie</label>
-        <input id="s-od-linii" name="odLinii" class="pole mt-1" type="text" inputmode="decimal" autocomplete="off" aria-describedby="s-linia-opis s-blad" />
+        <input id="s-od-linii" name="odLinii" class="pole mt-1" type="text" inputmode="decimal" aria-describedby="s-linia-opis s-blad" />
         <p id="s-linia-opis" class="meta mt-1">Od skrajnego przewodu, mierzone w poziomie; 0 m to składowanie pod linią.</p>
       </div>
       <p id="s-blad" class="blad-pola mt-3" data-blad="dane" role="alert" hidden></p>

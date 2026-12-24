@@ -37,21 +37,21 @@ const faq = [
       <div class="mt-4 grid grid-cols-2 items-end gap-3">
         <div>
           <label for="p-powierzchnia" class="etykieta-pola">Powierzchnia podłogi (m²)</label>
-          <input id="p-powierzchnia" name="powierzchnia" class="pole mt-1" type="text" inputmode="decimal" autocomplete="off" value={D.powierzchnia} aria-describedby="p-blad" />
+          <input id="p-powierzchnia" name="powierzchnia" class="pole mt-1" type="text" inputmode="decimal" value={D.powierzchnia} aria-describedby="p-blad" />
         </div>
         <div>
           <label for="p-wysokosc" class="etykieta-pola">Wysokość w świetle (m)</label>
-          <input id="p-wysokosc" name="wysokosc" class="pole mt-1" type="text" inputmode="decimal" autocomplete="off" value={D.wysokosc} aria-describedby="p-blad" />
+          <input id="p-wysokosc" name="wysokosc" class="pole mt-1" type="text" inputmode="decimal" value={D.wysokosc} aria-describedby="p-blad" />
         </div>
       </div>
       <div class="mt-4 grid grid-cols-2 items-end gap-3">
         <div>
           <label for="p-zajeta-p" class="etykieta-pola">Zajęte przez sprzęt (m²)</label>
-          <input id="p-zajeta-p" name="zajetaPowierzchnia" class="pole mt-1" type="text" inputmode="decimal" autocomplete="off" value={D.zajetaPowierzchnia} aria-describedby="p-zajete-opis p-blad" />
+          <input id="p-zajeta-p" name="zajetaPowierzchnia" class="pole mt-1" type="text" inputmode="decimal" value={D.zajetaPowierzchnia} aria-describedby="p-zajete-opis p-blad" />
         </div>
         <div>
           <label for="p-zajeta-o" class="etykieta-pola">Zajęte przez sprzęt (m³)</label>
-          <input id="p-zajeta-o" name="zajetaObjetosc" class="pole mt-1" type="text" inputmode="decimal" autocomplete="off" value={D.zajetaObjetosc} aria-describedby="p-zajete-opis p-blad" />
+          <input id="p-zajeta-o" name="zajetaObjetosc" class="pole mt-1" type="text" inputmode="decimal" value={D.zajetaObjetosc} aria-describedby="p-zajete-opis p-blad" />
         </div>
       </div>
       <p id="p-zajete-opis" class="meta mt-1">Maszyny, regały, stoły i inny sprzęt: podłoga pod nimi i ich objętość (na przykład regał 10 m² o wysokości 2 m to 20 m³).</p>
@@ -103,7 +103,7 @@ const faq = [
 <script>
   import { wpisanaLiczba } from '../../lib/narzedzia/format';
   import { pomieszczeniePracy } from '../../lib/narzedzia/pomieszczenie-pracy';
-  import { liczPoPowrocie, pokazBlad } from '../../lib/narzedzia/formularz';
+  import { liczPoPowrocie, pokazBlad, pokazSzczegoly } from '../../lib/narzedzia/formularz';
 
   const form = document.querySelector<HTMLFormElement>('[data-pomieszczenie]');
   if (form) {
@@ -125,9 +125,9 @@ const faq = [
       else if (!(zajetaObjetosc >= 0 && zajetaObjetosc <= powierzchnia * wysokosc)) (blad = 'Zajęta objętość nie może być większa niż całe pomieszczenie.'), (zlePole = 'zajetaObjetosc');
       pokazBlad(form.querySelector<HTMLElement>('[data-blad="dane"]')!, blad, zlePole ? el(zlePole) : []);
       const status = w('status');
+      pokazSzczegoly(form, !blad);
       if (blad) {
         w('osoby').textContent = '—';
-        status.hidden = true;
         return;
       }
       const r = pomieszczeniePracy({ powierzchnia, wysokosc, zajetaPowierzchnia, zajetaObjetosc, szkodliwe: el('szkodliwe').checked });

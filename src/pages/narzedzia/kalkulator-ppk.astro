@@ -44,7 +44,7 @@ const faq = [
       <h2 id="kalkulator-tytul" class="tytul-m">Pensja i wpłaty</h2>
       <div class="mt-4">
         <label for="k-brutto" class="etykieta-pola">Pensja brutto miesięcznie (zł)</label>
-        <input id="k-brutto" name="brutto" class="pole mt-1 max-w-48" type="text" inputmode="decimal" autocomplete="off" value={BRUTTO} aria-describedby="k-blad" />
+        <input id="k-brutto" name="brutto" class="pole mt-1 max-w-48" type="text" inputmode="decimal" value={BRUTTO} aria-describedby="k-blad" />
       </div>
       <div class="mt-4">
         <label for="k-pracownik" class="etykieta-pola">Twoja wpłata podstawowa</label>
@@ -128,7 +128,7 @@ const faq = [
   import { dzisWPolsce } from '../../lib/narzedzia/terminy';
   import { PLACA_MINIMALNA } from '../../data/prawo';
   import { typografia } from '../../lib/typografia.mjs';
-  import { liczPoPowrocie, pokazBlad } from '../../lib/narzedzia/formularz';
+  import { liczPoPowrocie, pokazBlad, pokazSzczegoly } from '../../lib/narzedzia/formularz';
 
   const form = document.querySelector<HTMLFormElement>('[data-ppk]');
   if (form) {
@@ -154,6 +154,7 @@ const faq = [
         zlePole = el('pracownik');
       }
       pokazBlad(form.querySelector<HTMLElement>('[data-blad="dane"]')!, blad, zlePole);
+      pokazSzczegoly(form, !blad);
       if (blad) {
         w('na-koncie').textContent = '—';
         return;

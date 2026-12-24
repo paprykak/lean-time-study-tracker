@@ -118,7 +118,7 @@ const faq = [
 
       <div class="mt-5">
         <label for="z-noclegi" class="etykieta-pola">Noclegi bez rachunku</label>
-        <input id="z-noclegi" name="noclegi" class="pole mt-1 max-w-24" type="text" inputmode="numeric" autocomplete="off" value="0" aria-describedby="z-noclegi-opis z-blad-noclegi" />
+        <input id="z-noclegi" name="noclegi" class="pole mt-1 max-w-24" type="text" inputmode="numeric" value="0" aria-describedby="z-noclegi-opis z-blad-noclegi" />
         <p id="z-noclegi-opis" class="meta mt-1">Ryczałt 25% limitu na nocleg za noc, gdy nocleg nie był zapewniony za darmo (§ 16 ust. 2).</p>
         <p id="z-blad-noclegi" class="blad-pola mt-1" data-blad="noclegi" role="alert" hidden></p>
       </div>
@@ -137,7 +137,7 @@ const faq = [
       </label>
       <div class="mt-4">
         <label for="z-kurs" class="etykieta-pola">Kurs <span data-waluta>{s.waluta}</span> w złotych (nieobowiązkowo)</label>
-        <input id="z-kurs" name="kurs" class="pole mt-1 max-w-32" type="text" inputmode="decimal" autocomplete="off" value="" aria-describedby="z-kurs-opis" />
+        <input id="z-kurs" name="kurs" class="pole mt-1 max-w-32" type="text" inputmode="decimal" value="" aria-describedby="z-kurs-opis" />
         <p id="z-kurs-opis" class="meta mt-1">Średni kurs NBP z dnia wypłaty zaliczki, gdy rozliczasz się w złotych (§ 20 ust. 2–3).</p>
       </div>
     </div>
@@ -227,7 +227,7 @@ const faq = [
   import { delegacjaZagraniczna, ileDietZagranicznych, stawki, wWalucie, type Dojazd } from '../../lib/narzedzia/delegacja-zagraniczna';
   import { dniMiedzy, poprawnaData } from '../../lib/narzedzia/terminy';
   import { ustawDzisiejszeWartosci } from '../../lib/narzedzia/dzis-w-formularzu';
-  import { liczPoPowrocie, pokazBlad } from '../../lib/narzedzia/formularz';
+  import { liczPoPowrocie, pokazBlad, pokazSzczegoly } from '../../lib/narzedzia/formularz';
   import { odmiana } from '../../lib/redakcja';
 
   const form = document.querySelector<HTMLFormElement>('[data-zagraniczna]');
@@ -269,9 +269,8 @@ const faq = [
     };
 
     const pusto = () => {
-      for (const k of ['razem', 'dieta', 'potracenie', 'noclegi', 'dojazd', 'komunikacja']) w(k).textContent = '—';
-      w('czas').textContent = '';
-      form.querySelector<HTMLElement>('[data-wiersz="pln"]')!.hidden = true;
+      pokazSzczegoly(form, false);
+      w('razem').textContent = '—';
     };
 
     const przelicz = () => {
@@ -329,6 +328,7 @@ const faq = [
         dojazd: el('dojazd').value as Dojazd,
         komunikacja: el('komunikacja').checked,
       });
+      pokazSzczegoly(form, true);
       w('razem').textContent = wWalucie(r.razem, s.waluta);
       w('czas').textContent = `Za granicą: ${czasPodrozy(r.czas)}`;
       w('dieta').textContent = `${wWalucie(r.dietaPrzedPotraceniem, s.waluta)} (${ileDietZagranicznych(r.liczbaDiet)} po ${wWalucie(s.dieta, s.waluta)})`;

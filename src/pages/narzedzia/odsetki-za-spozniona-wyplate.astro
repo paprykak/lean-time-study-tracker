@@ -316,7 +316,7 @@ const faq = [
 </style>
 
 <script>
-  import { liczPoPowrocie, pokazBlad } from '../../lib/narzedzia/formularz';
+  import { liczPoPowrocie, pokazBlad, pokazSzczegoly } from '../../lib/narzedzia/formularz';
   import { ustawDzisiejszeWartosci } from '../../lib/narzedzia/dzis-w-formularzu';
   import { BladDanych, NAJWIECEJ_POZYCJI, grupyTabeli, kwotaNaGrosze, policzOdsetki, tekstyWyniku, wezwanie, type Pozycja, type RodzajKwoty, type Wejscie, type Zaliczanie } from '../../lib/narzedzia/odsetki';
   import { dzisWPolsce } from '../../lib/narzedzia/terminy';
@@ -462,11 +462,9 @@ const faq = [
       w('skopiowano').textContent = '';
       form.querySelector<HTMLElement>('[data-blok="tabela"]')!.hidden = !wynik?.naliczone;
       pismo.hidden = !wynik || wynik.odsetki + wynik.zostalo === 0;
+      pokazSzczegoly(form, !!wynik);
       if (!wynik) {
-        for (const k of ['odsetki', 'zostalo', 'razem', 'dziennie']) w(k).textContent = '—';
-        w('opis').textContent = '';
-        for (const k of ['przesuniecia', 'przedawnienie', 'stopa', 'podstawa']) w(k).hidden = true;
-        form.querySelector<HTMLElement>('[data-wiersz="odsetkiZaplacone"]')!.hidden = true;
+        w('odsetki').textContent = '—';
         return;
       }
       const t = tekstyWyniku(wynik, dane, rodzaj, dzisWPolsce());

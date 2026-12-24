@@ -82,8 +82,11 @@ Twarde zasady treści (każda wzięła się z błędu, który już raz wyszedł)
 12. Formularz według wspólnego wzorca (`src/lib/narzedzia/formularz.ts`, wzór: `okres-zasilkowy`): komunikat błędu
     `<p id="…" class="blad-pola" role="alert" hidden>`, pola wskazują go w `aria-describedby`, a skrypt pokazuje go tylko
     przez `pokazBlad(komunikat, tekst, pola)` (aria-invalid na polach, ogłoszenie raz); `liczPoPowrocie(przelicz)` przed
-    pierwszym liczeniem. Listy lat z samego kalendarza mają `data-lata-kalendarza`. Pilnują tego testy
-    `tests/e2e/formularze.spec.ts` i `tests/e2e/uklad-320.spec.ts` (320 px: żadna opcja ani pole nie są ucięte).
+    pierwszym liczeniem. Zaraz po `pokazBlad` jest `pokazSzczegoly(form, !blad)`: przy błędnych danych szczegóły wyniku
+    znikają bez przesuwania strony, a narzędzie ustawia samo tylko główną wartość („—”) i nagłówek zależny od danych.
+    Pola nie mają `autocomplete="off"`, bo po „Wstecz” wracałyby do wartości domyślnych. Listy lat z samego kalendarza mają
+    `data-lata-kalendarza`. Pilnują tego testy `tests/e2e/formularze.spec.ts`, `tests/e2e/stary-wynik.spec.ts`
+    i `tests/e2e/uklad-320.spec.ts` (320 px: żadna opcja ani pole nie są ucięte).
 
 ## 5. Proces zespołu
 

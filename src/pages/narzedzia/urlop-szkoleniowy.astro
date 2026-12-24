@@ -72,7 +72,7 @@ const faq = [
           {EGZ.map(({ e, etykieta }) => (
             <div>
               <label for={`s-${e}`} class="meta">{etykieta}</label>
-              <input id={`s-${e}`} name={e} class="pole mt-1" type="text" inputmode="numeric" autocomplete="off" value={D.egzaminy[e] ?? 0} aria-describedby="s-egz-opis s-blad" />
+              <input id={`s-${e}`} name={e} class="pole mt-1" type="text" inputmode="numeric" value={D.egzaminy[e] ?? 0} aria-describedby="s-egz-opis s-blad" />
             </div>
           ))}
         </div>
@@ -92,7 +92,7 @@ const faq = [
         </div>
         <div class="mt-3" data-inna hidden>
           <label for="s-inna" class="meta">Godziny na zmianie</label>
-          <input id="s-inna" name="inna" class="pole mt-1 max-w-40" type="text" inputmode="decimal" autocomplete="off" value="7,5" aria-describedby="s-blad" />
+          <input id="s-inna" name="inna" class="pole mt-1 max-w-40" type="text" inputmode="decimal" value="7,5" aria-describedby="s-blad" />
         </div>
       </fieldset>
       <p id="s-blad" class="blad-pola mt-3" data-blad="dane" role="alert" hidden></p>
@@ -182,7 +182,7 @@ const faq = [
   import { wpisanaLiczba } from '../../lib/narzedzia/format';
   import { odmiana } from '../../lib/redakcja';
   import { typografia } from '../../lib/typografia.mjs';
-  import { liczPoPowrocie, pokazBlad } from '../../lib/narzedzia/formularz';
+  import { liczPoPowrocie, pokazBlad, pokazSzczegoly } from '../../lib/narzedzia/formularz';
 
   const form = document.querySelector<HTMLFormElement>('[data-szkoleniowy]');
   if (form) {
@@ -226,10 +226,9 @@ const faq = [
       }
       const b = form.querySelector<HTMLElement>('[data-blad="dane"]')!;
       pokazBlad(b, blad, zlePole);
+      pokazSzczegoly(form, !blad);
       if (blad) {
         w('dni').textContent = '—';
-        w('opis').textContent = '';
-        w('pozycje').textContent = '—';
         return;
       }
       const r = urlopSzkoleniowy({ zaZgoda, egzaminy, zmiana });

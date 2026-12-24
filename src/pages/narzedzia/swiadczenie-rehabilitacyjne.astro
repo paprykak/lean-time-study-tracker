@@ -43,7 +43,7 @@ const faq = [
       <h2 id="kalkulator-tytul" class="tytul-m">Pensja i świadczenie</h2>
       <div class="mt-4">
         <label for="r-brutto" class="etykieta-pola">Przeciętna pensja brutto z 12 miesięcy przed zwolnieniem (zł)</label>
-        <input id="r-brutto" name="brutto" class="pole mt-1 max-w-48" type="text" inputmode="decimal" autocomplete="off" value={BRUTTO} aria-describedby="r-blad" />
+        <input id="r-brutto" name="brutto" class="pole mt-1 max-w-48" type="text" inputmode="decimal" value={BRUTTO} aria-describedby="r-blad" />
       </div>
       <div class="mt-4">
         <label for="r-start" class="etykieta-pola">Początek świadczenia</label>
@@ -154,6 +154,7 @@ const faq = [
       if (blad || !r) {
         // Cały wynik znika przy błędzie, a nie tylko główna kwota (audyt jakości 6, D-3; wzór: audyt 4, B-1).
         for (const k of ['pierwsze', 'dalej', 'podstawa', 'wskaznik', 'razem', 'koniec']) w(k).textContent = '—';
+        pisz('naglowek', 'Miesięcznie brutto');
         pisz('dalej-opis', 'Po 3 miesiącach, miesięcznie');
         return;
       }

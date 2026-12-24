@@ -72,7 +72,7 @@ const faq = [
       </div>
       <div class="mt-4">
         <label for="n-stawka" class="etykieta-pola">Stawka za godzinę przy 8 godzinach (zł)</label>
-        <input id="n-stawka" name="stawka" class="pole mt-1 max-w-32" type="text" inputmode="decimal" autocomplete="off" aria-describedby="n-stawka-opis n-blad" />
+        <input id="n-stawka" name="stawka" class="pole mt-1 max-w-32" type="text" inputmode="decimal" aria-describedby="n-stawka-opis n-blad" />
         <p id="n-stawka-opis" class="meta mt-1">Nieobowiązkowe, gdy masz płacone od godziny.</p>
       </div>
       <div class="mt-4">
@@ -142,7 +142,7 @@ const faq = [
   import { typografia } from '../../lib/typografia.mjs';
   import { odmiana } from '../../lib/redakcja';
   import { ustawDzisiejszeWartosci } from '../../lib/narzedzia/dzis-w-formularzu';
-  import { liczPoPowrocie, pokazBlad } from '../../lib/narzedzia/formularz';
+  import { liczPoPowrocie, pokazBlad, pokazSzczegoly } from '../../lib/narzedzia/formularz';
 
   const form = document.querySelector<HTMLFormElement>('[data-niepelnosprawny]');
   if (form) {
@@ -162,7 +162,11 @@ const faq = [
       if (stawka !== null && !(stawka > 0 && stawka < 10000)) blad = 'Wpisz stawkę za godzinę, np. 31,40.';
       else if (zaliczenie && !poprawnaData(zaliczenie)) blad = 'Popraw dzień zaliczenia do stopnia.';
       pokazBlad(form.querySelector<HTMLElement>('[data-blad="dane"]')!, blad, el(stawka !== null && !(stawka > 0 && stawka < 10000) ? 'stawka' : 'zaliczenie'));
-      if (blad) return;
+      pokazSzczegoly(form, !blad);
+      if (blad) {
+        w('doba').textContent = '—';
+        return;
+      }
       const rok = Number(el('rok').value);
       const miesiac = Number(el('miesiac').value);
       const r = wymiarNiepelnosprawnego(rok, miesiac, stopien, zgoda);

@@ -178,6 +178,7 @@ const faq = [
       pokazBlad(b, blad, el('rejestracja'));
       const uwaga = w('uwaga');
       if (blad) {
+        w('naglowek').textContent = 'Zasiłek';
         w('kwota').textContent = '—';
         w('podpis').textContent = '';
         // Cały wynik znika przy błędzie, a nie tylko kwota (audyt jakości 6, D-3; wzór: audyt 4, B-1).

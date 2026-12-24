@@ -55,7 +55,7 @@ const faq = [
       </div>
       <div class="mt-4">
         <label for="o-pensja" class="etykieta-pola">Pensja brutto miesięcznie (zł)</label>
-        <input id="o-pensja" name="pensja" class="pole mt-1 max-w-48" type="text" inputmode="decimal" autocomplete="off" value={D.pensja} aria-describedby="o-pensja-opis o-blad" />
+        <input id="o-pensja" name="pensja" class="pole mt-1 max-w-48" type="text" inputmode="decimal" value={D.pensja} aria-describedby="o-pensja-opis o-blad" />
         <p id="o-pensja-opis" class="meta mt-1">Stała pensja plus średnia zmiennych składników, na przykład nadgodzin i premii, jak przy ekwiwalencie za urlop.</p>
       </div>
       <div class="mt-4 grid grid-cols-1 items-end gap-3 min-[400px]:grid-cols-2">
@@ -75,7 +75,7 @@ const faq = [
       </div>
       <div class="mt-4" data-pole="dni" hidden>
         <label for="o-dni" class="etykieta-pola" data-etykieta-dni>Dni pracy do końca umowy</label>
-        <input id="o-dni" name="dni" class="pole mt-1 max-w-24" type="text" inputmode="numeric" autocomplete="off" value="10" aria-describedby="o-dni-opis o-blad" />
+        <input id="o-dni" name="dni" class="pole mt-1 max-w-24" type="text" inputmode="numeric" value="10" aria-describedby="o-dni-opis o-blad" />
         <p id="o-dni-opis" class="meta mt-1">Dni, w które według grafiku byłaby praca, licząc od dnia po rozwiązaniu umowy.</p>
       </div>
       <p id="o-blad" class="blad-pola mt-3" data-blad="dane" role="alert" hidden></p>
@@ -151,7 +151,7 @@ const faq = [
   import { zl, wpisanaLiczba } from '../../lib/narzedzia/format';
   import { odszkodowanieZaZwolnienie, SYTUACJE, zaCzasBezPracy, type OkresWypowiedzenia, type Sytuacja } from '../../lib/narzedzia/odszkodowanie-zwolnienie';
   import { dzisWPolsce } from '../../lib/narzedzia/terminy';
-  import { liczPoPowrocie, pokazBlad } from '../../lib/narzedzia/formularz';
+  import { liczPoPowrocie, pokazBlad, pokazSzczegoly } from '../../lib/narzedzia/formularz';
 
   const form = document.querySelector<HTMLFormElement>('[data-odszkodowanie]');
   if (form) {
@@ -179,16 +179,16 @@ const faq = [
         : potrzebaDni && !(dni >= 0 && dni <= 400) ? ['Wpisz liczbę dni pracy, na przykład 10.', 'dni']
         : [null, ''];
       pokazBlad(form.querySelector<HTMLElement>('[data-blad="dane"]')!, blad, zle ? el(zle) : []);
+      w('pozew').textContent = typografia(s.pozew);
+      pokazSzczegoly(form, !blad);
       if (blad) {
         w('kwota').textContent = '—';
-        w('miara').textContent = '';
         return;
       }
       const r = odszkodowanieZaZwolnienie({ sytuacja, pensja, okres, okreslona, dniPracy: potrzebaDni ? dni : undefined, rok: ROK });
       w('kwota').textContent = typografia(r.od === r.do ? zl(r.od) : `od ${zl(r.od)} do ${zl(r.do)}`);
       w('miara').textContent = typografia(r.miara);
       w('podstawa').textContent = typografia(s.podstawa);
-      w('pozew').textContent = typografia(s.pozew);
       w('dzien').textContent = typografia(zl(r.zaDzien));
       wiersz('koniec').hidden = r.doKoncaUmowy === undefined;
       w('koniec').textContent = typografia(r.doKoncaUmowy === undefined ? '' : `${zl(r.doKoncaUmowy)} (za czas do końca umowy, najwyżej 3 miesiące)`);

@@ -112,7 +112,7 @@ const faq = [
         </div>
         <div>
           <label for="s-kwota" class="etykieta-pola">Kwota od pracodawcy (zł)</label>
-          <input id="s-kwota" name="kwota" class="pole mt-1" type="text" inputmode="decimal" autocomplete="off" placeholder="maksimum" aria-describedby="s-blad" />
+          <input id="s-kwota" name="kwota" class="pole mt-1" type="text" inputmode="decimal" placeholder="maksimum" aria-describedby="s-blad" />
         </div>
       </div>
       <p id="s-blad" class="blad-pola mt-3" data-blad="dane" role="alert" hidden></p>
@@ -223,6 +223,7 @@ const faq = [
       );
       if (blad) {
         for (const k of ['netto', 'urlop', 'termin']) w(k).textContent = '—';
+        w('netto-etykieta').textContent = 'Na rękę';
         w('uwaga').textContent = '';
         return;
       }

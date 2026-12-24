@@ -94,7 +94,7 @@ const faq = [
 
         <div class="mt-4" data-tryb="godziny">
           <label for="dn-godziny" class="etykieta-pola">Godziny nocne w miesiącu</label>
-          <input id="dn-godziny" name="godziny" class="pole mt-1 max-w-48" type="text" inputmode="decimal" autocomplete="off" value="8" aria-describedby="dn-godziny-blad" />
+          <input id="dn-godziny" name="godziny" class="pole mt-1 max-w-48" type="text" inputmode="decimal" value="8" aria-describedby="dn-godziny-blad" />
           <p id="dn-godziny-blad" class="blad-pola" data-blad="godziny" role="alert" hidden></p>
         </div>
 
@@ -118,7 +118,7 @@ const faq = [
           </div>
           <div>
             <label for="dn-zmiany" class="etykieta-pola">Takich zmian w miesiącu</label>
-            <input id="dn-zmiany" name="zmiany" class="pole mt-1" type="text" inputmode="numeric" autocomplete="off" value="5" aria-describedby="dn-zmiana-blad" />
+            <input id="dn-zmiany" name="zmiany" class="pole mt-1" type="text" inputmode="numeric" value="5" aria-describedby="dn-zmiana-blad" />
           </div>
           <p id="dn-zmiana-blad" class="blad-pola sm:col-span-2" data-blad="zmiana" role="alert" hidden></p>
         </div>
@@ -128,7 +128,7 @@ const faq = [
         <summary class="etykieta rozwin">Pracodawca płaci więcej niż 20%?</summary>
         <div class="mt-3">
           <label for="dn-procent" class="etykieta-pola">Dodatek w procentach stawki z płacy minimalnej</label>
-          <input id="dn-procent" name="procent" class="pole mt-1 max-w-32" type="text" inputmode="decimal" autocomplete="off" value={PROCENT_USTAWOWY} aria-describedby="dn-procent-blad" />
+          <input id="dn-procent" name="procent" class="pole mt-1 max-w-32" type="text" inputmode="decimal" value={PROCENT_USTAWOWY} aria-describedby="dn-procent-blad" />
           <p id="dn-procent-blad" class="blad-pola" data-blad="procent" role="alert" hidden></p>
         </div>
       </details>
@@ -251,7 +251,7 @@ const faq = [
   import { godz, liczba, wpisanaLiczba, zl } from '../../lib/narzedzia/format';
   import { odmiana } from '../../lib/redakcja';
   import { ustawDzisiejszeWartosci } from '../../lib/narzedzia/dzis-w-formularzu';
-  import { liczPoPowrocie, pokazBlad as pokaz } from '../../lib/narzedzia/formularz';
+  import { liczPoPowrocie, pokazBlad as pokaz, pokazSzczegoly } from '../../lib/narzedzia/formularz';
 
   const form = document.querySelector<HTMLFormElement>('[data-dodatek-nocny]');
   if (form) {
@@ -314,9 +314,9 @@ const faq = [
 
       wynik('okres').textContent = `${nazwaMiesiaca(miesiac)} ${rok}`;
       wynik('pracujacy-w-nocy').hidden = !(ok && tryb === 'grafik' && nocNaZmianie.min >= 180);
+      pokazSzczegoly(form, ok);
       if (!ok) {
         wynik('kwota').textContent = '—';
-        wynik('wynik').textContent = 'popraw dane powyżej';
         return;
       }
       const w = dodatekNocny({ rok, miesiac, godziny, procent });

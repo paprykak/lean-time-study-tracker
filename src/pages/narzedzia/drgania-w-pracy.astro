@@ -65,11 +65,11 @@ const faq = [
           <div class="mt-4 grid grid-cols-2 items-end gap-3">
             <div>
               <label for={`d-a-${i}`} class="etykieta-pola">Drgania {i + 1}: m/s²</label>
-              <input id={`d-a-${i}`} name={`a-${i}`} class="pole mt-1" type="text" inputmode="decimal" autocomplete="off" value={D[i]?.a ?? ''} aria-describedby="d-opis d-blad" />
+              <input id={`d-a-${i}`} name={`a-${i}`} class="pole mt-1" type="text" inputmode="decimal" value={D[i]?.a ?? ''} aria-describedby="d-opis d-blad" />
             </div>
             <div>
               <label for={`d-czas-${i}`} class="etykieta-pola">Drgania {i + 1}: godziny</label>
-              <input id={`d-czas-${i}`} name={`czas-${i}`} class="pole mt-1" type="text" inputmode="decimal" autocomplete="off" value={D[i]?.godziny ?? ''} aria-describedby="d-opis d-blad" />
+              <input id={`d-czas-${i}`} name={`czas-${i}`} class="pole mt-1" type="text" inputmode="decimal" value={D[i]?.godziny ?? ''} aria-describedby="d-opis d-blad" />
             </div>
           </div>
         ))
@@ -129,7 +129,7 @@ const faq = [
 
 <script>
   import { typografia } from '../../lib/typografia.mjs';
-  import { liczPoPowrocie, pokazBlad } from '../../lib/narzedzia/formularz';
+  import { liczPoPowrocie, pokazBlad, pokazSzczegoly } from '../../lib/narzedzia/formularz';
   import { wpisanaLiczba } from '../../lib/narzedzia/format';
   import { ocenaDrgan, PROG_DZIALANIA_DRGAN, type GrupaDrgan, type OkresDrgan, type RodzajDrgan } from '../../lib/narzedzia/drgania';
 
@@ -165,9 +165,9 @@ const faq = [
       }
       pokazBlad(form.querySelector<HTMLElement>('[data-blad="dane"]')!, blad, zle.map(el));
       const status = w('status');
+      pokazSzczegoly(form, !blad);
       if (blad) {
         w('a8').textContent = '—';
-        status.hidden = true;
         return;
       }
       const r = ocenaDrgan(okresy, rodzaj, grupa);

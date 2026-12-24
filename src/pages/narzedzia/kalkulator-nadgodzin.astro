@@ -64,7 +64,7 @@ const faq = [
       </fieldset>
       <div class="mt-4">
         <label for="n-kwota" class="etykieta-pola" data-w="etykieta-kwoty">Stawka za godzinę (zł brutto)</label>
-        <input id="n-kwota" name="kwota" class="pole mt-1 max-w-48" type="text" inputmode="decimal" autocomplete="off" value="35" aria-describedby="n-kwota-blad" />
+        <input id="n-kwota" name="kwota" class="pole mt-1 max-w-48" type="text" inputmode="decimal" value="35" aria-describedby="n-kwota-blad" />
         <p id="n-kwota-blad" class="blad-pola" data-blad="kwota" role="alert" hidden></p>
       </div>
       <fieldset class="mt-4" data-tylko-pensja hidden>
@@ -83,12 +83,12 @@ const faq = [
       <div class="mt-4 grid gap-4 sm:grid-cols-2">
         <div>
           <label for="n-100" class="etykieta-pola">Nadgodziny z dodatkiem 100%</label>
-          <input id="n-100" name="godziny100" class="pole mt-1" type="text" inputmode="decimal" autocomplete="off" value="0" aria-describedby="n-100-opis n-godziny-blad" />
+          <input id="n-100" name="godziny100" class="pole mt-1" type="text" inputmode="decimal" value="0" aria-describedby="n-100-opis n-godziny-blad" />
           <p id="n-100-opis" class="meta mt-1">W nocy, w wolną niedzielę albo święto, w dniu wolnym za niedzielę lub święto, ponad normę tygodniową.</p>
         </div>
         <div>
           <label for="n-50" class="etykieta-pola">Nadgodziny z dodatkiem 50%</label>
-          <input id="n-50" name="godziny50" class="pole mt-1" type="text" inputmode="decimal" autocomplete="off" value="8" aria-describedby="n-50-opis n-godziny-blad" />
+          <input id="n-50" name="godziny50" class="pole mt-1" type="text" inputmode="decimal" value="8" aria-describedby="n-50-opis n-godziny-blad" />
           <p id="n-50-opis" class="meta mt-1">W pozostałe dni, na przykład po zmianie w dzień roboczy.</p>
         </div>
         <p id="n-godziny-blad" class="blad-pola sm:col-span-2" data-blad="godziny" role="alert" hidden></p>
@@ -160,7 +160,7 @@ const faq = [
   import { nazwaMiesiaca } from '../../lib/narzedzia/czas-pracy';
   import { typografia } from '../../lib/typografia.mjs';
   import { ustawDzisiejszeWartosci } from '../../lib/narzedzia/dzis-w-formularzu';
-  import { liczPoPowrocie, pokazBlad } from '../../lib/narzedzia/formularz';
+  import { liczPoPowrocie, pokazBlad, pokazSzczegoly } from '../../lib/narzedzia/formularz';
 
   const form = document.querySelector<HTMLFormElement>('[data-nadgodziny]');
   if (form) {
@@ -181,6 +181,7 @@ const faq = [
       const zleGodziny = Number.isNaN(g100) || Number.isNaN(g50);
       blad('kwota', [pole('kwota')], zlaKwota ? 'Wpisz kwotę w złotych, na przykład 35 albo 6400.' : null);
       blad('godziny', [Number.isNaN(g100) && pole('godziny100'), Number.isNaN(g50) && pole('godziny50')].filter((p): p is HTMLInputElement => !!p), zleGodziny ? 'Wpisz liczbę godzin, na przykład 8 albo 2,5.' : null);
+      pokazSzczegoly(form, !zlaKwota && !zleGodziny);
       if (zlaKwota || zleGodziny) {
         w('razem').textContent = '—';
         return;

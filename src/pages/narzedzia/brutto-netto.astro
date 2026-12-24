@@ -48,7 +48,7 @@ const faq = [
       <h2 id="kalkulator-tytul" class="tytul-m">Twoja pensja</h2>
       <div class="mt-4">
         <label for="n-brutto" class="etykieta-pola">Wynagrodzenie brutto w miesiącu (zł)</label>
-        <input id="n-brutto" name="brutto" class="pole mt-1 max-w-48" type="text" inputmode="decimal" autocomplete="off" value="6000" aria-describedby="n-blad" />
+        <input id="n-brutto" name="brutto" class="pole mt-1 max-w-48" type="text" inputmode="decimal" value="6000" aria-describedby="n-blad" />
         <p id="n-blad" class="blad-pola" data-blad="brutto" role="alert" hidden></p>
       </div>
       <label class="mt-4 flex items-start gap-3 text-[0.9375rem]">
@@ -124,7 +124,7 @@ const faq = [
   import { liczba, wpisanaLiczba, zl } from '../../lib/narzedzia/format';
   import { nazwaMiesiaca } from '../../lib/narzedzia/czas-pracy';
   import { typografia } from '../../lib/typografia.mjs';
-  import { liczPoPowrocie, pokazBlad } from '../../lib/narzedzia/formularz';
+  import { liczPoPowrocie, pokazBlad, pokazSzczegoly } from '../../lib/narzedzia/formularz';
 
   // „w czerwcu”, „we wrześniu”
   const wMiesiacu = (m: number) => `${m === 9 ? 'we' : 'w'} ${nazwaMiesiaca(m, 'miejscownik')}`;
@@ -138,6 +138,7 @@ const faq = [
       const b = form.querySelector<HTMLElement>('[data-blad="brutto"]')!;
       const blad = !(brutto > 0 && brutto < 1_000_000) ? 'Wpisz wynagrodzenie brutto, na przykład 6000.' : null;
       pokazBlad(b, blad, el('brutto'));
+      pokazSzczegoly(form, !blad);
       if (blad) {
         w('netto').textContent = '—';
         return;

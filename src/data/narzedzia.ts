@@ -965,7 +965,7 @@ export const NARZEDZIA: Narzedzie[] = [
     nazwa: 'Zmiany w prawie pracy 2027',
     krotko: 'Co się zmienia od stycznia 2027 r. dla Ciebie: płaca minimalna, L4, ZUS, upał, PIT. Lista z datami.',
     kategoria: 'umowa',
-    przepisy: ['placa2027', 'zmianaKontroliZwolnien2026', 'zasilkowa', 'systemUbezpieczen', 'zmianaKpcZus2026', 'temperatura2026', 'zmianaPitInternet2026', 'ukladyZbiorowe', 'ewidencjaUkladow', 'pomocUkrainie', 'komunikatCukr2026', 'odstepstwaCysterny2026', 'kodeksPracy', 'pit', 'zwolnieniaGrupowe', 'minimalneWynagrodzenie', 'okolobudzetowa2027', 'limitSkladek2027', 'emerytury', 'rentaWdowia2024', 'ppk'],
+    przepisy: ['placa2027', 'zmianaKontroliZwolnien2026', 'zasilkowa', 'systemUbezpieczen', 'zmianaKpcZus2026', 'temperatura2026', 'zmianaPitInternet2026', 'ukladyZbiorowe', 'ewidencjaUkladow', 'pomocUkrainie', 'komunikatCukr2026', 'odstepstwaCysterny2026', 'kodeksPracy', 'pit', 'zwolnieniaGrupowe', 'minimalneWynagrodzenie', 'okolobudzetowa2027', 'limitSkladek2027', 'emerytury', 'rentaWdowia2024', 'ppk', 'wozkiBhp'],
     sprawdzono: '2026-12-24',
   },
   {

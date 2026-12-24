@@ -44,11 +44,11 @@ const faq = [
       <div class="mt-4 grid grid-cols-2 items-end gap-3">
         <div>
           <label for="c-monitor" class="etykieta-pola">Przy monitorze (godziny)</label>
-          <input id="c-monitor" name="monitor" class="pole mt-1" type="text" inputmode="decimal" autocomplete="off" value="6" aria-describedby="c-blad" />
+          <input id="c-monitor" name="monitor" class="pole mt-1" type="text" inputmode="decimal" value="6" aria-describedby="c-blad" />
         </div>
         <div>
           <label for="c-stanie" class="etykieta-pola">Na stojąco (godziny)</label>
-          <input id="c-stanie" name="stanie" class="pole mt-1" type="text" inputmode="decimal" autocomplete="off" value="1" aria-describedby="c-blad" />
+          <input id="c-stanie" name="stanie" class="pole mt-1" type="text" inputmode="decimal" value="1" aria-describedby="c-blad" />
         </div>
       </div>
       <label class="mt-4 flex items-start gap-3 text-[0.9375rem]">
@@ -104,7 +104,7 @@ const faq = [
 </StronaNarzedzia>
 
 <script>
-  import { liczPoPowrocie, pokazBlad } from '../../lib/narzedzia/formularz';
+  import { liczPoPowrocie, pokazBlad, pokazSzczegoly } from '../../lib/narzedzia/formularz';
   import { MONITOR, STANIE, pracaWCiazy } from '../../lib/narzedzia/praca-w-ciazy';
   import { wpisanaLiczba } from '../../lib/narzedzia/format';
   import { odmiana } from '../../lib/redakcja';
@@ -136,9 +136,9 @@ const faq = [
       const zla = (x: number) => !(x >= 0 && x <= 24);
       pokazBlad(form.querySelector<HTMLElement>('[data-blad="dane"]')!, blad, [zla(monitor) && el('monitor'), zla(stanie) && el('stanie')].filter((p): p is HTMLInputElement => !!p));
       const status = w('status');
+      pokazSzczegoly(form, !blad);
       if (blad) {
         w('wynik').textContent = '—';
-        status.hidden = true;
         return;
       }
       const r = pracaWCiazy({

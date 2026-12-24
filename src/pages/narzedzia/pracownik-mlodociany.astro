@@ -177,7 +177,7 @@ const faq = [
   import { typografia } from '../../lib/typografia.mjs';
   import { odmiana } from '../../lib/redakcja';
   import { ustawDzisiejszeWartosci } from '../../lib/narzedzia/dzis-w-formularzu';
-  import { liczPoPowrocie, pokazBlad } from '../../lib/narzedzia/formularz';
+  import { liczPoPowrocie, pokazBlad, pokazSzczegoly } from '../../lib/narzedzia/formularz';
 
   const form = document.querySelector<HTMLFormElement>('[data-mlodociany]');
   if (form) {
@@ -203,9 +203,9 @@ const faq = [
         zle = [poczatek < urodzenie ? el('poczatek') : null, naDzien < urodzenie ? el('naDzien') : null].filter((p) => p !== null);
       }
       pokazBlad(form.querySelector<HTMLElement>('[data-blad="dane"]')!, blad, zle);
+      pokazSzczegoly(form, !blad);
       if (blad) {
         w('doba').textContent = '—';
-        w('opis').textContent = '';
         return;
       }
       const r = mlodociany({

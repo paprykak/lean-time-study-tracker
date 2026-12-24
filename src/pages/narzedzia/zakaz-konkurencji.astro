@@ -39,16 +39,16 @@ const faq = [
       <h2 id="kalkulator-tytul" class="tytul-m">Pensja i zakaz</h2>
       <div class="mt-4">
         <label for="z-pensja" class="etykieta-pola">Przeciętna pensja brutto przed odejściem (zł)</label>
-        <input id="z-pensja" name="pensja" class="pole mt-1 max-w-48" type="text" inputmode="decimal" autocomplete="off" value={D.pensja} aria-describedby="z-blad" />
+        <input id="z-pensja" name="pensja" class="pole mt-1 max-w-48" type="text" inputmode="decimal" value={D.pensja} aria-describedby="z-blad" />
       </div>
       <div class="mt-4 grid grid-cols-2 items-end gap-3">
         <div>
           <label for="z-miesiace" class="etykieta-pola">Zakaz na ile miesięcy</label>
-          <input id="z-miesiace" name="miesiace" class="pole mt-1" type="text" inputmode="numeric" autocomplete="off" value={D.miesiace} aria-describedby="z-blad" />
+          <input id="z-miesiace" name="miesiace" class="pole mt-1" type="text" inputmode="numeric" value={D.miesiace} aria-describedby="z-blad" />
         </div>
         <div>
           <label for="z-procent" class="etykieta-pola">Procent z umowy</label>
-          <input id="z-procent" name="procent" class="pole mt-1" type="text" inputmode="decimal" autocomplete="off" value="25" aria-describedby="z-blad" />
+          <input id="z-procent" name="procent" class="pole mt-1" type="text" inputmode="decimal" value="25" aria-describedby="z-blad" />
         </div>
       </div>
       <p id="z-blad" class="blad-pola mt-3" data-blad="dane" role="alert" hidden></p>
@@ -88,7 +88,7 @@ const faq = [
 </StronaNarzedzia>
 
 <script>
-  import { liczPoPowrocie, pokazBlad } from '../../lib/narzedzia/formularz';
+  import { liczPoPowrocie, pokazBlad, pokazSzczegoly } from '../../lib/narzedzia/formularz';
   import { typografia } from '../../lib/typografia.mjs';
   import { wpisanaLiczba, zl } from '../../lib/narzedzia/format';
   import { MINIMUM_PROCENT, odszkodowanieZaZakaz } from '../../lib/narzedzia/zakaz-konkurencji';
@@ -108,9 +108,9 @@ const faq = [
       else if (!(procent > 0 && procent <= 100)) (blad = 'Procent: od 1 do 100.'), (pole = el('procent'));
       pokazBlad(form.querySelector<HTMLElement>('[data-blad="dane"]')!, blad, pole);
       const status = w('status');
+      pokazSzczegoly(form, !blad);
       if (blad) {
         w('razem').textContent = '—';
-        status.hidden = true;
         return;
       }
       const r = odszkodowanieZaZakaz({ pensja, miesiace, procent });

@@ -61,11 +61,11 @@ const faq = [
       </div>
       <div class="mt-4">
         <label for="k-brutto" class="etykieta-pola">Wynagrodzenie brutto w miesiącu (zł)</label>
-        <input id="k-brutto" name="brutto" class="pole mt-1 max-w-48" type="text" inputmode="decimal" autocomplete="off" value="6000" aria-describedby="k-blad" />
+        <input id="k-brutto" name="brutto" class="pole mt-1 max-w-48" type="text" inputmode="decimal" value="6000" aria-describedby="k-blad" />
       </div>
       <div class="mt-4">
         <label for="k-wypadkowa" class="etykieta-pola">Stopa składki wypadkowej (%)</label>
-        <input id="k-wypadkowa" name="wypadkowa" class="pole mt-1 max-w-32" type="text" inputmode="decimal" autocomplete="off" value={liczba(WYPADKOWA_DOMYSLNA)} aria-describedby="k-wyp-opis k-blad" />
+        <input id="k-wypadkowa" name="wypadkowa" class="pole mt-1 max-w-32" type="text" inputmode="decimal" value={liczba(WYPADKOWA_DOMYSLNA)} aria-describedby="k-wyp-opis k-blad" />
         <p id="k-wyp-opis" class="meta mt-1">{liczba(WYPADKOWA_DOMYSLNA)}% przy do 9 ubezpieczonych; większy płatnik ma stopę z zawiadomienia ZUS.</p>
       </div>
       <label class="mt-4 flex items-start gap-3 text-[0.9375rem]">
@@ -120,7 +120,7 @@ const faq = [
 </StronaNarzedzia>
 
 <script>
-  import { liczPoPowrocie, pokazBlad } from '../../lib/narzedzia/formularz';
+  import { liczPoPowrocie, pokazBlad, pokazSzczegoly } from '../../lib/narzedzia/formularz';
   import { kosztPracodawcy, type RokKosztu } from '../../lib/narzedzia/koszt-pracodawcy';
   import { wpisanaLiczba, zl } from '../../lib/narzedzia/format';
   import { ustawDzisiejszeWartosci } from '../../lib/narzedzia/dzis-w-formularzu';
@@ -142,6 +142,7 @@ const faq = [
         : !(wypadkowa >= 0.4 && wypadkowa <= 8.12) ? 'Stopa wypadkowa wynosi od 0,40% do 8,12%.'
         : null;
       pokazBlad(b, blad, !(brutto > 0 && brutto < 1_000_000) ? el('brutto') : el('wypadkowa'));
+      pokazSzczegoly(form, !blad);
       if (blad) {
         w('koszt').textContent = '—';
         return;

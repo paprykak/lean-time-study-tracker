@@ -118,7 +118,7 @@ const faq = [
   import { typografia } from '../../lib/typografia.mjs';
   import { ustawDzisiejszeWartosci } from '../../lib/narzedzia/dzis-w-formularzu';
   import { odmiana } from '../../lib/redakcja';
-  import { liczPoPowrocie, pokazBlad } from '../../lib/narzedzia/formularz';
+  import { liczPoPowrocie, pokazBlad, pokazSzczegoly } from '../../lib/narzedzia/formularz';
 
   const form = document.querySelector<HTMLFormElement>('[data-zasilkowy]');
   if (form) {
@@ -148,9 +148,9 @@ const faq = [
         zlePola = [el('od1'), el('do1')];
       }
       pokazBlad(form.querySelector<HTMLElement>('[data-blad="dane"]')!, blad, zlePola);
+      pokazSzczegoly(form, !blad);
       if (blad) {
         w('zostalo').textContent = '—';
-        w('opis').textContent = '';
         return;
       }
       const r = okresZasilkowy(lista, el('przyczyna').value as PrzyczynaZwolnienia);

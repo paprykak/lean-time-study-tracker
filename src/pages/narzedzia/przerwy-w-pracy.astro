@@ -52,7 +52,7 @@ const faq = [
       <h2 id="kalkulator-tytul" class="tytul-m">Twoja zmiana</h2>
       <div class="mt-4">
         <label for="pr-godziny" class="etykieta-pola">Dobowy wymiar czasu pracy (godziny)</label>
-        <input id="pr-godziny" name="godziny" class="pole mt-1 max-w-32" type="text" inputmode="decimal" autocomplete="off" value="12" aria-describedby="pr-blad" />
+        <input id="pr-godziny" name="godziny" class="pole mt-1 max-w-32" type="text" inputmode="decimal" value="12" aria-describedby="pr-blad" />
         <p id="pr-blad" class="blad-pola" data-blad="godziny" role="alert" hidden></p>
       </div>
       <div class="mt-4">
@@ -65,7 +65,7 @@ const faq = [
       </div>
       <div class="mt-4">
         <label for="pr-niew" class="etykieta-pola">Przerwa niewliczana z regulaminu (minuty, 0–60)</label>
-        <input id="pr-niew" name="niewliczana" class="pole mt-1 max-w-32" type="text" inputmode="numeric" autocomplete="off" value="0" aria-describedby="pr-niew-opis pr-blad" />
+        <input id="pr-niew" name="niewliczana" class="pole mt-1 max-w-32" type="text" inputmode="numeric" value="0" aria-describedby="pr-niew-opis pr-blad" />
         <p id="pr-niew-opis" class="meta mt-1">Tylko gdy pracodawca wprowadził ją w regulaminie, układzie albo umowie (art. 141).</p>
       </div>
       <label class="mt-4 flex items-start gap-3 text-[0.9375rem]">
@@ -78,7 +78,7 @@ const faq = [
       </label>
       <div class="mt-3" data-tylko-monitor hidden>
         <label for="pr-monitor-h" class="etykieta-pola">Godziny przy monitorze na zmianie</label>
-        <input id="pr-monitor-h" name="monitorGodzin" class="pole mt-1 max-w-32" type="text" inputmode="decimal" autocomplete="off" value="" aria-describedby="pr-monitor-opis pr-blad" />
+        <input id="pr-monitor-h" name="monitorGodzin" class="pole mt-1 max-w-32" type="text" inputmode="decimal" value="" aria-describedby="pr-monitor-opis pr-blad" />
         <p id="pr-monitor-opis" class="meta mt-1">Puste pole: cała zmiana. Przerwa należy się po każdej godzinie pracy przy monitorze.</p>
       </div>
       <label class="mt-3 flex items-start gap-3 text-[0.9375rem]">
@@ -147,7 +147,7 @@ const faq = [
   import { godzinyIMinuty } from '../../lib/narzedzia/czas-pracy';
   import { wpisanaLiczba } from '../../lib/narzedzia/format';
   import { typografia } from '../../lib/typografia.mjs';
-  import { liczPoPowrocie, pokazBlad } from '../../lib/narzedzia/formularz';
+  import { liczPoPowrocie, pokazBlad, pokazSzczegoly } from '../../lib/narzedzia/formularz';
 
   const form = document.querySelector<HTMLFormElement>('[data-przerwy]');
   if (form) {
@@ -166,6 +166,7 @@ const faq = [
         : zlyMonitor ? 'Godziny przy monitorze: od połowy do całej zmiany (poniżej połowy ta przerwa nie przysługuje).'
         : null;
       pokazBlad(b, blad, pole(!(h > 0 && h <= 24) ? 'godziny' : !(n >= 0 && n <= 60) ? 'niewliczana' : 'monitorGodzin'));
+      pokazSzczegoly(form, !blad);
       if (blad) {
         w('wliczane').textContent = '—';
         return;

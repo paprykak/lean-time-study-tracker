@@ -375,13 +375,10 @@ Patryk: bez oznaczeń, że tekst powstał z użyciem AI, a teksty mają być nap
 - **Rozstrzygnięcie sprawy pisowni „nie” z 2026-11:** od 1 stycznia 2026 r. „nie” ze stopniem wyższym piszemy łącznie („niewięcej niż”), ale wielu czytelników uzna to za błąd, a samo podwójne przeczenie jest trudniejsze niż „najwyżej”, „co najmniej”, „najpóźniej”. W tekstach narzędzi stoją więc proste odpowiedniki (58 plików, 102 miejsca, sens sprawdzony zdanie po zdaniu).
 - **Bez zmian:** cytaty z przepisów, nazwy grup uprawnień SEP z rozporządzenia i komentarze w kodzie.
 
-## 2026-12-24 — Porównaj dwie oferty pracy
 
-- **Polecenie Patryka:** „dalej” po wdrożeniu kalendarza, czyli kolejny punkt planu. Punkt 2 (pytania UDT) czeka na odpowiedź UDT, punkt 5 (języki) na pierwsze wyniki kalendarza. Prompt: `prompty/04-porownaj-oferty.md`.
-- **Liczymy rok, a nie miesiąc,** żeby urlop miał cenę: etat płaci za wolne dni, zlecenie nie. Główna miara to kwota za godzinę od wyjścia z domu do powrotu.
-- **Główny wynik liczy tylko to, co pewne.** Weryfikator „magazynier z ogłoszeniem” zawetował pierwszą wersję, bo „do 38 zł” brała za stawkę, a przelew wpisany jako „na rękę” dostawał dodatek nocny drugi raz i odwracał odpowiedź. Teraz przy samym „do” liczymy najniższą dopuszczalną stawkę, a górną kwotę i premię bez zapisu pokazujemy osobno.
-- **Przykład nie miesza się z danymi osoby:** strona wymienia pola, w których stoją jeszcze liczby z przykładu, i ma przycisk, który je czyści.
-- **Mediany GUS** (październik 2024 r., tabl. 13, `src/data/zarobki-gus.ts`) z datą i zastrzeżeniem. Pierwszego decyla nie pokazujemy: w 2024 r. była to płaca minimalna, a dzisiejsza jest wyższa.
-- **Nie publikujemy ani nie zbieramy ofert pracy.** Pośredniczenie w ofertach w celu zarobkowym wymaga wpisu do rejestru agencji zatrudnienia.
-- **Znak plus i minus przy rozwijanych szczegółach** (`.rozwin`) we wszystkich narzędziach: układ flex zabierał przeglądarce jej trójkąt i ludzie nie widzieli, że to da się rozwinąć.
 
+## 2026-12-24 — Szlif formularzy: stary wynik i „Wstecz”
+
+- **Stary wynik przy błędnych danych (D-n4 z audytu 6):** audyt szacował ok. 29 narzędzi, skrypt znalazł 48. Kryterium: wynik ma zależeć tylko od tego, co stoi w polach, więc te same pola osiągnięte dwiema drogami muszą dać ten sam tekst. Wspólna funkcja `pokazSzczegoly(form, policzone)` w `formularz.ts` ustawia atrybut na panelu, a style pokazują „—” w wierszach i ukrywają resztę przez `visibility`. Miejsce zostaje zajęte, więc strona nie skacze, a czytnik ekranu nie czyta ukrytych kwot. Pilnuje tego `tests/e2e/stary-wynik.spec.ts` na całym rejestrze; na wersji sprzed poprawki wskazuje wszystkie 48.
+- **Bez `autocomplete="off"` w polach narzędzi:** z tym atrybutem Chromium po „Wstecz” przywracał listy i przełączniki, a kwoty wracały do domyślnych, więc wynik mieszał dane człowieka z przykładem (sprawdzone na 7 stronach, 75 narzędzi miało ten atrybut). Atrybut usunięty z 74 stron; po zmianie po powrocie zgadzają się wszystkie pola i wyniki na 123 narzędziach. Podpowiedzi przeglądarki nie zdradzają kwot innym osobom przy wspólnym komputerze: formularze nie są wysyłane, a w profilu Chromium po wpisaniu kwoty i wyjściu ze strony historia podpowiedzi była pusta (próba kontrolna ze zwykłym formularzem się zapisała).
+- **Wyjątki z `autocomplete="off"`:** odsetki (strona sama odtwarza pola razem z dopisanymi wierszami), kalendarz brygadowy (grafik jest w adresie strony) i trzy pola wyszukiwania (tekst jest w adresie, a podpowiedzi zasłaniałyby wyniki). Daty z domyślnym „dziś” wracają takie, jakie widział człowiek, bo wynik ma odpowiadać temu, co zostawił.

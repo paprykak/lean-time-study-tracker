@@ -195,7 +195,7 @@ const faq = [
   import { dataPoPolsku, poprawnaData } from '../../lib/narzedzia/terminy';
   import { odmiana } from '../../lib/redakcja';
   import { typografia } from '../../lib/typografia.mjs';
-  import { liczPoPowrocie, pokazBlad } from '../../lib/narzedzia/formularz';
+  import { liczPoPowrocie, pokazBlad, pokazSzczegoly } from '../../lib/narzedzia/formularz';
 
   const STATUS_PORODU: Record<StatusPrzedluzenia, string> = {
     przedluza: 'tak, do dnia porodu (art. 177 § 3)',
@@ -210,7 +210,6 @@ const faq = [
   if (form) {
     const w = (k: string) => form.querySelector<HTMLElement>(`[data-w="${k}"]`)!;
     const el = (n: string) => form.elements.namedItem(n) as HTMLInputElement;
-    const POLA = ['ostatni', 'staz', 'okres', 'koniec-okresu', 'uplyw', 'porod'];
     const przelicz = () => {
       const rodzaj = el('rodzaj').value as RodzajUmowyWCiazy;
       const start = el('start').value;
@@ -232,9 +231,9 @@ const faq = [
         : koniec && (!poprawnaData(koniec) || koniec < doreczenie) ? 'koniec'
         : 'ciaza';
       pokazBlad(b, blad, el(zlePole));
+      pokazSzczegoly(form, !blad);
       if (blad) {
-        for (const k of POLA) w(k).textContent = '—';
-        status.hidden = true;
+        w('ostatni').textContent = '—';
         return;
       }
       const r = umowaNaZastepstwo({ rodzaj, poczatekPracy: start, doreczenie, koniecUmowy: koniec, poczatekCiazy: ciaza });
