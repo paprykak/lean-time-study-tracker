@@ -31,15 +31,22 @@ describe('kalendarz brygadowy: cykle', () => {
     }
   });
 
-  it('nocki od niedzieli do czwartku: w niedzielę sama nocka, w piątek rano i popołudnie, po świętach bez zmian w obsadzie', () => {
-    const SWIETA = ['2027-01-01', '2027-01-06', '2027-03-28', '2027-03-29', '2027-05-03', '2027-05-16', '2027-05-27', '2027-08-15', '2027-11-01', '2027-11-11', '2027-12-24', '2027-12-26'];
+  it('nocki od niedzieli do czwartku: nocka należy do następnego dnia, więc przed świętem jest wolna, a wieczorem w święto zakład rusza', () => {
+    const SWIETA = ['2027-01-01', '2027-01-06', '2027-03-29', '2027-05-03', '2027-05-27', '2027-11-01', '2027-11-11'];
     for (const id of ['t3n', 't3wn']) {
       for (const d of dni('2026-12-28', 360)) {
         const dt = new Date(`${d}T00:00:00Z`).getUTCDay();
         const obsada = [0, 1, 2].map((nr) => kodZCyklu(sys(id), startBrygady(sys(id), '2026-12-21', nr), d)).filter((k) => k !== 'W').sort().join('');
-        expect(obsada, `${id} ${d}`).toBe(SWIETA.includes(d) || dt === 6 ? '' : dt === 0 ? 'N' : dt === 5 ? 'PR' : 'NPR');
+        const nocka = dt <= 4 && !SWIETA.includes(dodajDni(d, 1));
+        const dzien = dt >= 1 && dt <= 5 && !SWIETA.includes(d);
+        expect(obsada, `${id} ${d}`).toBe(`${nocka ? 'N' : ''}${dzien ? 'PR' : ''}`);
       }
     }
+    // Majówka 2027: 3 maja to poniedziałek. W niedzielę o 22:00 wolne, w święto o 22:00 nocka na wtorek.
+    const nocnyTydzien = { sys: sys('t3n'), start: startZPozycji(sys('t3n'), '2027-05-03', 14), pierwsza: 360 };
+    expect(dni('2027-05-02', 3).map((d) => kodZCyklu(nocnyTydzien.sys, nocnyTydzien.start, d)).join('')).toBe('WNN');
+    // Niedzielna nocka to początek poniedziałku, a nie praca w niedzielę.
+    expect(podsumujRok(nocnyTydzien, 2027)).toMatchObject({ niedziele: 0, swieta: 0 });
   });
 
   it('własny cykl dla kilku brygad: równe przesunięcie i każda brygada z innym grafikiem', () => {

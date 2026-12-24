@@ -117,7 +117,7 @@ const faq = [
               <input id="k-dzien" name="dzien" type="date" class="pole mt-1" value={dzis} min="2025-01-01" max="2029-12-31" aria-describedby="k-blad" />
             </div>
             <div>
-              <label for="k-pierwsza" class="etykieta-pola">Początek zmiany rannej</label>
+              <label for="k-pierwsza" class="etykieta-pola" data-w="pierwsza-tytul">Początek zmiany rannej</label>
               <input id="k-pierwsza" name="pierwsza" type="time" class="pole mt-1" value="06:00" aria-describedby="k-pierwsza-opis k-blad" />
             </div>
           </div>
@@ -276,6 +276,7 @@ const faq = [
       <li>Godziny nocne liczymy dla pory nocnej od 22:00 do 6:00. U Ciebie może to być inne 8 godzin między 21:00 a 7:00 (art. 151<sup>7</sup> § 1).</li>
       <li>Wolny weekend to sobota i niedziela, w których nie zaczyna się żadna zmiana.</li>
       <li>Przy pracy tygodniami od poniedziałku do piątku święta są wolne. W systemach brygadowych zostaje zmiana z cyklu.</li>
+      <li>Przy nockach od niedzieli do czwartku nocka liczy się do następnego dnia: przed świętem jest wolna, a wieczorem w niedzielę i święto zaczyna się już kolejny dzień pracy.</li>
       <li>Wigilia jest dniem wolnym od pracy od 2025 r., więc jest na liście świąt.</li>
     </ul>
     <p>

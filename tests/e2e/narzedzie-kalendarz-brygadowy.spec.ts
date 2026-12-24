@@ -200,7 +200,7 @@ test('nad ranem na nocce: jedno dotknięcie wskazuje wczorajszy dzień, a grafik
   await page.goto(ADRES);
   await expect(w(page, 'miejsce-tytul')).toHaveText(/Którą\szmianę\szaczynasz\sdziś,\sw\sczwartek\s24\sgrudnia\?$/);
   await page.getByRole('button', { name: /wskażę\szmianę\sze\sśrody/ }).click();
-  await expect(w(page, 'miejsce-tytul')).toHaveText(/w\sśrodę\s23\sgrudnia\s2026\?$/);
+  await expect(w(page, 'miejsce-tytul')).toHaveText(/Jaka\sto\szmiana,\sta\sze\sśrody\s23\sgrudnia\?$/);
   await page.getByLabel('nocka, 3. z 4').check({ force: true });
   await expect(w(page, 'teraz')).toHaveText(/^Teraz:\snocka\sze\sśrody,\sdo\s6:00\.$/);
   await expect(w(page, 'wolne')).toHaveText(/^Najbliższe\swolne:\sjutro,\s2\sdni\.$/);

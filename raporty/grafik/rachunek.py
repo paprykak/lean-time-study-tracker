@@ -61,9 +61,13 @@ for nr in range(60):
         return zm[d] if d in zm else zcyklu(d)
 
     def zcyklu(d):
-        if tyg and d in swieta(d.year):
-            return 'W'
-        return cykl[(d - start).days % len(cykl)]
+        k = cykl[(d - start).days % len(cykl)]
+        dz = nalezy(d, k)
+        return 'W' if tyg and dz in swieta(dz.year) else k
+
+    def nalezy(d, k):
+        # Nocki od niedzieli do czwartku: zmiana liczy się do następnego dnia.
+        return d + timedelta(1) if ident in ('t3n', 't3wn') and k == 'N' else d
 
     def licz(a, b):
         o = dict(zmiany=0, godziny=0, nocki=0, godzinyNocne=0, niedziele=0, swieta=0, wolneWeekendy=0, urlop=0, l4=0)
@@ -81,8 +85,9 @@ for nr in range(60):
                 o['nocki'] += k == 'N'
                 numer = {'R': 0, 'P': 1, 'N': 2, 'D': 0}[k] if dl == 8 else {'D': 0, 'N': 1}[k]
                 o['godzinyNocne'] += nocne(pierwsza + numer * dl * 60, dl)
-                o['niedziele'] += d.weekday() == 6
-                o['swieta'] += d in swieta(d.year)
+                dz = nalezy(d, k)
+                o['niedziele'] += dz.weekday() == 6
+                o['swieta'] += dz in swieta(dz.year)
             d += timedelta(1)
         o['godzinyNocne'] = round(o['godzinyNocne'] / 60, 2)
         return {k: (int(v) if k != 'godzinyNocne' else v) for k, v in o.items()}

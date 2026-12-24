@@ -802,6 +802,10 @@ span.znak[data-z="W"] {
     font-weight: 400;
     vertical-align: bottom;
   }
+  /* Przy czterech brygadach zostaje miejsce na odstęp między miesiącami. */
+  .kartka-tabela-4 .kartka-dni td {
+    height: 5.1mm;
+  }
   .kartka-dni small {
     display: block;
     font-size: 5.5pt;

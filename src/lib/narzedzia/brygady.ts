@@ -8,7 +8,7 @@
 // Zasady liczenia (opisane na stronie):
 // - zmianę przypisujemy do dnia, w którym się zaczyna, także nocną;
 // - godziny drugiej i trzeciej zmiany wynikają z początku pierwszej (co 8 albo co 12 godzin);
-// - praca w niedzielę i święto: zmiana, która zaczyna się w tym dniu. Przy pierwszej zmianie o 6:00 to dokładnie doba
+// - praca w niedzielę i święto: zmiana, która zaczyna się w tym dniu (nocki od niedzieli do czwartku: patrz nockaNaJutro). Przy pierwszej zmianie o 6:00 to dokładnie doba
 //   z art. 151^9 § 2 Kp (od 6:00 do 6:00); przy innych godzinach pracodawca zwykle ustala inny początek tej doby;
 // - godziny nocne liczymy dla pory nocnej 22:00–6:00 (art. 151^7 § 1 Kp: 8 godzin między 21:00 a 7:00);
 // - wolny weekend: ani w sobotę, ani w niedzielę nie zaczyna się zmiana;
@@ -46,10 +46,17 @@ export interface System {
   przesuniecie: number;
   /** Cykl zaczyna się w poniedziałek, weekendy i święta wolne. */
   tygodniami?: boolean;
+  /**
+   * Nocki od niedzieli do czwartku: nocka należy do następnego dnia. Zakład, który tak pracuje, liczy niedzielę i święto od
+   * nocki do nocki (art. 151^9 § 2 Kp pozwala ustalić inną godzinę niż 6:00), więc nocka przed świętem jest wolna, a wieczorem
+   * w niedzielę i święto zaczyna się już kolejny dzień pracy.
+   */
+  nockaNaJutro?: boolean;
 }
 
+const NOCKI_OD_NIEDZIELI = ['t3n', 't3wn'];
 const s = (id: string, grupa: Grupa, cykl: string, opis: string, brygady: number, przesuniecie: number, dlugosc: Dlugosc = 8, tygodniami = false): System => ({
-  id, grupa, cykl: cykl.replace(/ /g, ''), opis, dlugosc, brygady, przesuniecie, ...(tygodniami ? { tygodniami } : {}),
+  id, grupa, cykl: cykl.replace(/ /g, ''), opis, dlugosc, brygady, przesuniecie, ...(tygodniami ? { tygodniami } : {}), ...(NOCKI_OD_NIEDZIELI.includes(id) ? { nockaNaJutro: true } : {}),
 });
 
 export const SYSTEMY: readonly System[] = [
@@ -122,9 +129,11 @@ export function swieto(data: string): string | undefined {
 
 /** Zmiana z cyklu w danym dniu (bez ręcznych poprawek osoby). */
 export function kodZCyklu(sys: System, start: string, data: string): Kod {
-  if (sys.tygodniami && swieto(data)) return 'W';
-  return sys.cykl[dzienCyklu(sys, start, data)] as Kod;
+  const kod = sys.cykl[dzienCyklu(sys, start, data)] as Kod;
+  return sys.tygodniami && swieto(dzienZmiany(sys, kod, data)) ? 'W' : kod;
 }
+/** Dzień, do którego liczy się zmiana przy niedzielach i świętach (zwykle ten, w którym się zaczyna). */
+const dzienZmiany = (sys: System, kod: string, data: string) => (sys.nockaNaJutro && kod === 'N' ? dodajDni(data, 1) : data);
 
 /** Ręczne poprawki osoby: data → co ma w tym dniu naprawdę. */
 export type Zmienione = ReadonlyMap<string, KodDnia>;
@@ -236,8 +245,9 @@ export function podsumuj(o: Osoba, od: string, doDnia: string): Podsumowanie {
     w.godziny += o.sys.dlugosc;
     if (k === 'N') w.nocki++;
     minNocne += minutyNocneZmiany(mod(g.od, 1440), mod(g.do, 1440), PORA_OD);
-    if (dt === 0) w.niedziele++;
-    if (swieto(d)) w.swieta++;
+    const liczony = dzienZmiany(o.sys, k, d);
+    if (dzienTygodnia(liczony) === 0) w.niedziele++;
+    if (swieto(liczony)) w.swieta++;
   }
   w.godzinyNocne = Math.round((minNocne / 60) * 100) / 100;
   return w;

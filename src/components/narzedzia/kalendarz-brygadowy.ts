@@ -136,6 +136,7 @@ export function uruchomKalendarz(korzen: HTMLElement) {
     const d = wskazywanyDzien();
     const krok = form.querySelector<HTMLElement>('[data-krok="miejsce"]')!;
     krok.hidden = !sys || !d;
+    w('pierwsza-tytul').textContent = dlugoscZFormularza() === 12 ? 'Początek dniówki' : 'Początek zmiany rannej';
     w('litery').textContent = typografia(dlugoscZFormularza() === 12 ? 'D dniówka, N nocka, W wolne' : 'R rano, P popołudnie, N nocka, W wolne');
     const pierwsza = pierwszaZFormularza();
     if (pierwsza !== null) {
@@ -144,10 +145,9 @@ export function uruchomKalendarz(korzen: HTMLElement) {
     }
     if (!sys || !d) return;
     const dzisiaj = d === dzis;
-    const kiedy = `${dzisiaj ? 'dziś, ' : ''}${W_DNIU[dt(d)]} ${dzienIMiesiac(d)}${dzisiaj ? '' : ` ${d.slice(0, 4)}`}`;
     const pozycje = pozycjeDnia(sys, d);
     const weekend = !!sys.tygodniami && zmianaTygodnia(sys, pozycje[0]).nastepny;
-    w('miejsce-tytul').textContent = typografia(sys.tygodniami ? `3. Którą zmianę masz ${weekend ? `w tygodniu od ${dzienIMiesiac(dodajDni(d, (8 - dt(d)) % 7))}` : dzisiaj ? 'w tym tygodniu' : `w tygodniu z dniem ${dzienIMiesiac(d)} ${d.slice(0, 4)}`}?` : `3. Którą zmianę zaczynasz ${kiedy}?`);
+    w('miejsce-tytul').textContent = typografia(sys.tygodniami ? `3. Którą zmianę masz ${weekend ? `w tygodniu od ${dzienIMiesiac(dodajDni(d, (8 - dt(d)) % 7))}` : dzisiaj ? 'w tym tygodniu' : `w tygodniu z dniem ${dzienIMiesiac(d)} ${d.slice(0, 4)}`}?` : dzisiaj ? `3. Którą zmianę zaczynasz dziś, ${W_DNIU[dt(d)]} ${dzienIMiesiac(d)}?` : d === dodajDni(dzis, -1) ? `3. Jaka to zmiana, ta ${Z_DNIA[dt(d)]} ${dzienIMiesiac(d)}?` : `3. Którą zmianę masz ${W_DNIU[dt(d)]} ${dzienIMiesiac(d)} ${d.slice(0, 4)}?`);
     w('miejsce-dzien').textContent = typografia(sys.tygodniami ? '' : `Cyfra mówi, który to dzień z rzędu. Masz wtedy wolne? Dotknij właściwego W.`);
     // Pytanie o nockę: pierwszy błąd, który przesuwa cały rok o dzień.
     const nocka = !sys.tygodniami && dzisiaj && sys.cykl.includes('N') && nadRanem(pierwsza ?? 360);
@@ -343,10 +343,10 @@ export function uruchomKalendarz(korzen: HTMLElement) {
     const dolozyc = c.wolneNalezne - c.wolneWCyklu;
     const etat = `pełny etat (${liczba(c.wymiar)} h)`;
     const wpisane = [...st.zmienione].filter(([d, k]) => k === 'W' && d.startsWith(String(st.rok)) && pracuje(kodZCyklu(st.sys, o.start, d))).length;
-    const wpisaneOpis = wpisane ? ` W kalendarzu masz ich wpisane ${wpisane}.` : '';
+    const wpisaneOpis = wpisane ? ` Wpisane w kalendarzu: ${wpisane}.` : '';
     w('wymiar').textContent = typografia(
       st.sys.dlugosc === 8 && dolozyc > 0
-        ? `Sam cykl ma w ${st.rok} roku ${odmiana(c.wolneWCyklu, ['wolny dzień', 'wolne dni', 'wolnych dni'])}. Wolnych musi być co najmniej tyle, ile jest niedziel, świąt i wolnych dni z pięciodniowego tygodnia: ${c.wolneNalezne}. Dlatego zakład dokłada wolne do cyklu, przy pełnym etacie przez cały rok ok. ${odmiana(dolozyc, ['dzień', 'dni', 'dni'])}.${wpisaneOpis} Dokładną liczbę podadzą kadry, bo liczy się ją w okresach rozliczeniowych. Urlop to osobne dni.`
+        ? `Sam cykl ma w ${st.rok} roku ${odmiana(c.wolneWCyklu, ['wolny dzień', 'wolne dni', 'wolnych dni'])}. Wolnych musi być co najmniej tyle, ile ma ktoś, kto pracuje od poniedziałku do piątku: ${c.wolneNalezne}. Dlatego zakład dokłada wolne do cyklu, przy pełnym etacie przez cały rok ok. ${odmiana(dolozyc, ['dzień', 'dni', 'dni'])}.${wpisaneOpis} Dokładną liczbę podadzą kadry, bo liczy się ją w okresach rozliczeniowych. Urlop to osobne dni.`
         : c.roznica >= st.sys.dlugosc
           ? `Sam cykl ma w ${st.rok} roku ${liczba(c.godziny)} h, o ${liczba(c.roznica)} h więcej niż ${etat}. Zakład zwykle wyrównuje to wolnymi, przy pełnym etacie przez cały rok ok. ${odmiana(zmian, ['dzień', 'dni', 'dni'])}.${wpisaneOpis} Dokładną liczbę podadzą kadry, bo liczy się ją w okresach rozliczeniowych. Urlop to osobne dni.`
           : c.roznica <= -st.sys.dlugosc
