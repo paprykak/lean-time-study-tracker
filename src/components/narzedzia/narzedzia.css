@@ -131,6 +131,10 @@
   font-size: 0.875rem;
   line-height: 1.55;
 }
+/* Wynik bez uwag: bez pustej ramki. */
+.wynik-uwaga:empty {
+  display: none;
+}
 
 /* Status terminu (szkolenia, uprawnienia): kolor i tekst, nigdy sam kolor. */
 .status-terminu {

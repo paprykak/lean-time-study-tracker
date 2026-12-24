@@ -93,3 +93,10 @@ test('awaria przy zmianie 14–22 i następnej o 6:00', async ({ page }) => {
   await page.getByLabel('Praca miałaby trwać do').fill('23:00');
   await expect(page.locator('[data-w="najpozniej"]')).toHaveText(/^przy\szwykłej\spracy\snadgodzin\sdziś\sbyć\snie\smoże/);
 });
+
+test('bez uwag nie ma pustej ramki pod wynikiem', async ({ page }) => {
+  // Błąd danych czyści uwagę; pusta ramka z paskiem nie może zostać na ekranie.
+  await page.getByLabel('Praca miałaby trwać do').fill('');
+  await expect(page.locator('[data-w="uwaga"]')).toHaveText('');
+  await expect(page.locator('[data-w="uwaga"]')).toBeHidden();
+});
