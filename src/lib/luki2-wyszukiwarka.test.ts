@@ -40,6 +40,8 @@ const SASIEDZI: [string, string][] = [
   ['urlop na żądanie', 'kalkulator-urlopu'],
   ['przerwa 15 minut', 'przerwy-w-pracy'],
   ['praca w sobotę', 'praca-w-sobote'],
+  ['zmiana grafiku z dnia na dzień', 'kontrola-grafiku'],
+  ['czy premia wchodzi do wynagrodzenia minimalnego', 'placa-minimalna'],
 ];
 
 describe('wyszukiwarka: pakiet luki2 w obie strony', () => {

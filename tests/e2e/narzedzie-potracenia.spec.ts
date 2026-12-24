@@ -21,7 +21,7 @@ test('płaca minimalna: komornik nic, alimenty 3/5', async ({ page }) => {
   await page.getByLabel('Brutto w miesiącu (zł)').fill('4806');
   await expect(page.locator(w('glowna'))).toHaveText(/^0,00\szł$/);
   await expect(page.locator(w('uwaga'))).toContainText(/nie\swolno\sz\sniej\snic\spotrącić/);
-  await page.getByLabel('Inne długi: kredyt').uncheck();
+  await page.getByRole('checkbox', { name: 'Inne długi: kredyt' }).uncheck();
   await page.getByLabel('Alimenty z tytułu wykonawczego', { exact: true }).check();
   await expect(page.locator(w('glowna'))).toHaveText(/^2163,51\szł$/);
   await expect(page.locator(w('wolna'))).toHaveText(/przy\salimentach\snie\sma/);
@@ -63,6 +63,6 @@ test('błędne dane: kwota, etat, brak długu', async ({ page }) => {
   await page.getByLabel('Etat (1 = cały)').fill('2');
   await expect(page.locator('[data-blad="dane"]')).toContainText('Wpisz wymiar etatu');
   await page.getByLabel('Etat (1 = cały)').fill('1');
-  await page.getByLabel('Inne długi: kredyt').uncheck();
+  await page.getByRole('checkbox', { name: 'Inne długi: kredyt' }).uncheck();
   await expect(page.locator('[data-blad="dane"]')).toHaveText(/Zaznacz\sco\snajmniej\sjeden\sdług\./);
 });

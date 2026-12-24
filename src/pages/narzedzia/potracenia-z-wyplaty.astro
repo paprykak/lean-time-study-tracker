@@ -48,8 +48,8 @@ const faq = [
     odpowiedz: `Wynagrodzenie chorobowe od pracodawcy (zwykle pierwsze 33 dni w roku) podlega granicom jak pensja. Z zasiłku chorobowego wolno zabrać do 25% kwoty brutto, a przy alimentach do 60%. Musi zostać co najmniej ${zl(ZUS.inne)}, przy alimentach ${zl(ZUS.alimenty)} (art. 140 i 141 ustawy o emeryturach i rentach z FUS, kwoty od 1 marca 2026 r.).`,
   },
   {
-    pytanie: 'Czy komornik może zabrać premię, nadgodziny i ekwiwalent za urlop?',
-    odpowiedz: 'Tak. Zajęcie obejmuje wynagrodzenie razem z nagrodami i premiami (art. 881 § 2 KPC). Składniki za dłuższe okresy dolicza się do pensji z miesiąca wypłaty i granice liczy od sumy (art. 87 § 8 Kodeksu pracy), więc w miesiącu z premią potrącenie zwykle rośnie.',
+    pytanie: 'Czy komornik zabiera też nadgodziny i ekwiwalent za urlop?',
+    odpowiedz: 'Tak, i premie też. Zajęcie obejmuje wynagrodzenie razem z nagrodami i premiami (art. 881 § 2 KPC), a ekwiwalent sądy traktują jak wynagrodzenie. Składniki za dłuższe okresy dolicza się do pensji z miesiąca wypłaty i granice liczy od sumy (art. 87 § 8 Kodeksu pracy), więc w miesiącu z premią potrącenie zwykle rośnie.',
   },
   {
     pytanie: 'Czy pracodawca może potrącić coś z wypłaty bez mojej zgody?',
@@ -123,7 +123,7 @@ const DLUGI = [
               <span>{p.tekst}</span>
             </label>
             <div class="mt-2 ml-7" data-kwota={p.name} hidden={!p.tak}>
-              <label for={`pw-k-${p.name}`} class="meta">Ile do potrącenia (zł)<span class="sr-only">: {p.tekst}</span></label>
+              <label for={`pw-k-${p.name}`} class="meta block">Ile do potrącenia (zł)<span class="sr-only">: {p.tekst}</span></label>
               <input id={`pw-k-${p.name}`} name={`k-${p.name}`} class="pole mt-1 max-w-40" type="text" inputmode="decimal" autocomplete="off" aria-describedby="pw-kwota-opis pw-blad" />
             </div>
           </div>
