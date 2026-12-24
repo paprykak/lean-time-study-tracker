@@ -24,6 +24,7 @@
     "check:start": "astro build && node scripts/seo-check.mjs && node scripts/budzet.mjs",
     "check": "RH_TESTOWE=1 npm run check:szybki && playwright test && lhci autorun && npm run check:start",
     "indexnow": "node scripts/indexnow.mjs",
+    "akty": "node scripts/akty.mjs",
     "raport-kampanii": "node scripts/raport-kampanii.mjs",
     "test:produkcja": "node scripts/test-produkcji.mjs"
   },
