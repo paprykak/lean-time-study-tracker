@@ -1,6 +1,7 @@
 // Zwolnienia z art. 21 ust. 1 pkt 148 i 152–154 ustawy o PIT; daty i kwoty sprawdzone ręcznie i skryptem w Pythonie.
 import { describe, expect, it } from 'vitest';
-import { LIMIT_ZWOLNIEN, opisZwolnienia, urodziny, zwolnienie, type DaneZwolnienia } from './zerowy-pit';
+import { AKTY } from '../../data/prawo';
+import { LIMIT_ZWOLNIEN, PRZEPISY_SPRAWDZONO, opisZwolnienia, urodziny, zwolnienie, type DaneZwolnienia } from './zerowy-pit';
 
 const d = (x: Partial<DaneZwolnienia>): DaneZwolnienia => ({ rok: 2026, zwolnienie: 'mlodzi', przychody: 60_000, ...x });
 
@@ -78,4 +79,9 @@ describe('opis i błędne dane', () => {
     expect(opisZwolnienia({ ...d, rok: 2026 }).uwagi.join(' ')).not.toContain('sprawdziliśmy');
     expect(bez(opisZwolnienia({ ...d, rok: 2026, dataUrodzenia: '2000-02-29' }).stan)).toBe('Do 28 lutego 2026 r.');
   });
+});
+
+it('akt pokazany na stronie nie jest sprawdzony wcześniej, niż mówi tekst strony', () => {
+  expect(AKTY.pit2025.sprawdzono >= PRZEPISY_SPRAWDZONO).toBe(true);
+  expect(AKTY.pit2025.uwaga).toContain('1541');
 });

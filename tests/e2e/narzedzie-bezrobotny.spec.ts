@@ -32,3 +32,8 @@ test('własne wypowiedzenie: zasiłek nie przysługuje', async ({ page }) => {
   await expect(page.locator('[data-w="kwota"]')).toHaveText('nie przysługuje');
   await expect(page.locator('[data-w="uwaga"]')).toContainText('art. 219 ust. 1 pkt 1');
 });
+
+test('dzień bez kwot w danych: strona nie twierdzi, że ich nie ogłoszono', async ({ page }) => {
+  await page.locator('#b-data').fill('2027-06-02');
+  await expect(page.locator('[data-blad="data"]')).toContainText(/^Nie\smamy\sjeszcze\sw\sdanych\skwot\szasiłku/);
+});

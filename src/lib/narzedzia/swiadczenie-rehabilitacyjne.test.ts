@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { kwartal, swiadczenieRehabilitacyjne } from './swiadczenie-rehabilitacyjne';
+import { kwartal, swiadczenieRehabilitacyjne, opisWskaznika } from './swiadczenie-rehabilitacyjne';
 
 describe('świadczenie rehabilitacyjne (art. 18–19 ustawy zasiłkowej)', () => {
   it('kwartały', () => {
@@ -31,7 +31,10 @@ describe('świadczenie rehabilitacyjne (art. 18–19 ustawy zasiłkowej)', () =>
   });
   it('I kwartał 2027 r.: obwieszczenie ogłoszone, bez waloryzacji (M.P. 2026 poz. 1159, wskaźnik 97,43%)', () => {
     const r = swiadczenieRehabilitacyjne({ start: '2027-01-01', brutto: 6000, przyczyna: 'choroba', miesiace: 1 });
-    expect(r.wskaznik).toEqual({ wskaznik: 100, zrodlo: 'M.P. 2026 poz. 1159 (bez waloryzacji)' });
+    expect(r.wskaznik).toEqual({ wskaznik: 100, zrodlo: 'M.P. 2026 poz. 1159' });
+    expect(opisWskaznika(r.wskaznik)).toBe('bez waloryzacji (M.P. 2026 poz. 1159)');
+    expect(opisWskaznika(null)).toBe('nie mamy go jeszcze w danych, liczymy bez waloryzacji');
+    expect(opisWskaznika({ wskaznik: 100.4, zrodlo: 'M.P. 2026 poz. 858' })).toBe('100,4% (M.P. 2026 poz. 858)');
     expect(r.podstawaPoWaloryzacji).toBe(5177.4);
   });
   it('kwartał, którego wskaźnika nie ma w danych: bez waloryzacji', () => {

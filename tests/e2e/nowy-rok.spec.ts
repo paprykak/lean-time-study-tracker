@@ -12,8 +12,13 @@ const BRAK_KWOT: Record<string, string[]> = {
   '2028-01-02': ['kalkulator-odprawy', 'swiadczenie-rehabilitacyjne', 'zasilek-dla-bezrobotnych'],
 };
 
+/** Świadomy przykład z listopada 2026 r., opisany w tekście strony: rok zostaje ten sam (D-11). */
+const PRZYKLAD_STALY = ['nadgodziny-sredniotygodniowe', 'rownowazny-czas-pracy'];
+/** Lista lat bez akapitu pod nią: o brakującej kwocie mówi uwaga w wyniku (uwagaBrakuKwoty). */
+const UWAGA_W_WYNIKU = ['fundusz-socjalny', 'swiadczenie-urlopowe'];
+
 const MIESIACE = ['stycznia', 'lutego', 'marca', 'kwietnia', 'maja', 'czerwca', 'lipca', 'sierpnia', 'września', 'października', 'listopada', 'grudnia'];
-const PRZYSZLOSC = /(?:^|\s)(?:będzie|będą|zacznie|zaczną|wejdzie|wejdą|wchodzi w życie|wchodzą w życie|dojdzie|dojdą|zmieni|zmienią|zmienia się|wymieni|poznamy)(?=[\s,.])/i;
+const PRZYSZLOSC = /(?:^|\s)(?:będzie|będą|zacznie|zaczną|wejdzie|wejdą|wchodzi w życie|wchodzą w życie|dojdzie|dojdą|zmieni|zmienią|zmienia się|się zmienia|wymieni|poznamy)(?=[\s,.])/i;
 
 /** Zdania w czasie przyszłym z pełną datą, która w dniu `dzis` już minęła. */
 function przeszloscJakPrzyszlosc(tekst: string, dzis: string): string[] {
@@ -34,9 +39,8 @@ async function sprawdz(page: Page, slug: string, dzis: string): Promise<string[]
     const wyjasnienie = document.querySelector('main') as HTMLElement;
     return {
       tekst: wyjasnienie.innerText,
-      bledne: document.querySelectorAll('main [aria-invalid="true"]').length,
       glowny: document.querySelector<HTMLElement>('.kalkulator-wynik .wynik-data, .kalkulator-wynik .wynik-kwota')?.innerText.trim() ?? null,
-      listy: [...document.querySelectorAll<HTMLSelectElement>('main select[data-rok-biezacy]')].map((l) => {
+      listy: [...document.querySelectorAll<HTMLSelectElement>('main select')].filter((l) => [...l.options].every((o) => /^20\d\d$/.test(o.value))).map((l) => {
         const opis = document.getElementById(`${l.id}-brak-roku`);
         return {
           id: l.id, wartosc: l.value, znacznik: l.dataset.rokBiezacy ?? '', ostatni: [...l.options].at(-1)?.value,
@@ -48,18 +52,23 @@ async function sprawdz(page: Page, slug: string, dzis: string): Promise<string[]
   const rok = Number(dzis.slice(0, 4));
   for (const l of s.listy) {
     const cel = String(l.znacznik === 'poprzedni' ? rok - 1 : rok);
-    if (l.wartosc === cel) continue;
+    if (l.wartosc === cel || PRZYKLAD_STALY.includes(slug)) continue;
+    if (UWAGA_W_WYNIKU.includes(slug)) {
+      if (!s.tekst.replace(/\u00a0/g, ' ').includes(`Kwoty na ${cel} r. nie ma jeszcze w kalkulatorze`)) uwagi.push(`${l.id}: rok ${l.wartosc} bez uwagi o ${cel}`);
+      continue;
+    }
     if (l.wartosc !== l.ostatni || !l.wskazany || !l.opis?.replace(/\u00a0/g, ' ').includes(`Nie mamy jeszcze danych na ${cel} r.: liczymy według ${l.ostatni} r.`))
       uwagi.push(`${l.id}: rok ${l.wartosc} zamiast ${cel} bez wyjaśnienia (${l.opis})`);
   }
   const zly = /NaN|undefined|Invalid Date|Infinity/.exec(s.tekst);
   if (zly) uwagi.push(`„${zly[0]}” w treści`);
-  // Astro usuwa łamanie wiersza przed {wyrażeniem}: „czyli251 dni”, „roboczy.Terminy” (prompty/02-fabryka.md, zasada 11).
-  const sklejone = /[a-ząćęłńóśźż]{3,}\d{2,}|[a-ząćęłńóśźż]{3,}\.[A-ZĄĆĘŁŃÓŚŹŻ][a-ząćęłńóśźż]{2,}|r\.\./.exec(s.tekst.replace(/log10/g, ''));
+  // Wzór z indeksem górnym i dolnym (halas-w-pracy) to nie sklejone słowa.
+  // Astro usuwa łamanie wiersza przed {wyrażeniem} i między tagiem a tekstem: „czyli251 dni”, „roboczy.Terminy” (prompty/02-fabryka.md, zasada 11).
+  const sklejone = /[a-ząćęłńóśźż]{2,}\d|\d[A-ZĄĆĘŁŃÓŚŹŻ]?[a-ząćęłńóśźż]{4,}|(?:zł|[a-ząćęłńóśźż]{3,})\.[A-ZĄĆĘŁŃÓŚŹŻ][A-Za-ząćęłńóśźżĄĆĘŁŃÓŚŹŻ]{2,}|[a-ząćęłńóśźż]{3,},\d|\dw\s|r\.\./.exec(s.tekst.replace(/10·log10|10poziom\/10/g, ''));
   if (sklejone) uwagi.push(`sklejone słowa: „${sklejone[0]}”`);
   uwagi.push(...przeszloscJakPrzyszlosc(s.tekst, dzis).map((z) => `o przeszłości jak o przyszłości: „${z}”`));
   if ((BRAK_KWOT[dzis] ?? []).includes(slug)) {
-    if (!(await page.getByRole('alert').filter({ hasText: /płac[ęy] minimaln|kwoty zasiłku/i }).first().waitFor({ timeout: 3000 }).then(() => true, () => false)))
+    if (!(await page.getByRole('alert').filter({ hasText: /płac[ęy] minimaln|kwot zasiłku/i }).first().waitFor({ timeout: 3000 }).then(() => true, () => false)))
       uwagi.push('brak kwot bez komunikatu');
   } else if (s.glowny === '—') uwagi.push('wynik domyślny pusty');
   page.off('pageerror', naBlad);

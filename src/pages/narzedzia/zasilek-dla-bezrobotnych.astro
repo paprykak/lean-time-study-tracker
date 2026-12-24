@@ -93,7 +93,7 @@ const faq = [
       </dl>
       <h3 class="etykieta mt-5">Miesięcznie w kolejnych okresach</h3>
       <ul class="mt-2 grid gap-2 text-[0.9375rem]" data-w="odcinki">
-        {r.prawo && r.odcinki.map((o) => <li>{dataPoPolsku(o.od)} – {dataPoPolsku(o.do)}: {o.brutto === null ? 'kwota po waloryzacji z 1 czerwca, jeszcze nieogłoszona' : `${zl(o.brutto)} brutto, ${zl(o.netto!)} na rękę`}</li>)}
+        {r.prawo && r.odcinki.map((o) => <li>{dataPoPolsku(o.od)} – {dataPoPolsku(o.do)}: {o.brutto === null ? 'kwoty po waloryzacji z 1 czerwca nie mamy jeszcze w danych' : `${zl(o.brutto)} brutto, ${zl(o.netto!)} na rękę`}</li>)}
       </ul>
       <p class="wynik-uwaga" data-w="uwaga" hidden></p>
       <noscript><p class="wynik-uwaga">Kalkulator liczy w przeglądarce i potrzebuje JavaScriptu. Kwoty i zasady są opisane poniżej.</p></noscript>
@@ -174,7 +174,7 @@ const faq = [
       let blad: string | null = null;
       if (!poprawnaData(rejestracja)) blad = 'Wpisz datę rejestracji.';
       else if (rejestracja < KWOTY_ZASILKU[0].od) blad = 'Kalkulator liczy zasiłek według ustawy w mocy od 1 czerwca 2025 r.';
-      else if (!kwotyNa(rejestracja)) blad = 'Kwoty zasiłku na ten dzień nie są jeszcze ogłoszone (waloryzacja co roku od 1 czerwca).';
+      else if (!kwotyNa(rejestracja)) blad = 'Nie mamy jeszcze w danych kwot zasiłku na ten dzień (waloryzacja co roku od 1 czerwca).';
       pokazBlad(b, blad, el('rejestracja'));
       const uwaga = w('uwaga');
       if (blad) {
@@ -214,7 +214,7 @@ const faq = [
       w('odcinki').replaceChildren(
         ...r.odcinki.map((o) =>
           Object.assign(document.createElement('li'), {
-            textContent: typografia(`${dataPoPolsku(o.od)} – ${dataPoPolsku(o.do)}: ${o.brutto === null ? 'kwota po waloryzacji z 1 czerwca, jeszcze nieogłoszona' : `${zl(o.brutto)} brutto, ${zl(o.netto!)} na rękę`}`),
+            textContent: typografia(`${dataPoPolsku(o.od)} – ${dataPoPolsku(o.do)}: ${o.brutto === null ? 'kwoty po waloryzacji z 1 czerwca nie mamy jeszcze w danych' : `${zl(o.brutto)} brutto, ${zl(o.netto!)} na rękę`}`),
           }),
         ),
       );

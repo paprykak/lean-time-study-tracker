@@ -24,3 +24,8 @@ test('miesiąc to 30 dni: 75% od 10 lutego 2027 r., najdłużej do 6 listopada 2
   await expect(page.locator('[data-w="dalej-opis"]')).toHaveText(/^Od\s10\slutego\s2027\sr\.,\smiesięcznie\s\(75%\)$/);
   await expect(page.locator('[data-w="koniec"]')).toHaveText(/^6\slistopada\s2027\sr\.$/);
 });
+
+test('kwartał bez wskaźnika w danych: strona nie twierdzi, że go nie ogłoszono', async ({ page }) => {
+  await page.getByLabel('Początek świadczenia').fill('2027-12-31');
+  await expect(page.locator('[data-w="wskaznik"]')).toHaveText(/^nie\smamy\sgo\sjeszcze\sw\sdanych,\sliczymy\sbez\swaloryzacji$/);
+});

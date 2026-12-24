@@ -629,9 +629,9 @@ export const AKTY = {
   pit2025: {
     nazwa: 'Ustawa o podatku dochodowym od osób fizycznych (brzmienie na 2025 r.)',
     publikator: 'Dz.U. 2025 poz. 163',
-    uwaga: 'tekst jednolity ogłoszony 10 stycznia 2025 r.; art. 6, 21 ust. 1 pkt 148 i 152–154, ust. 39 i 43–48, art. 22 ust. 2, 26 ust. 1, 27 ust. 1 i 27f brzmią tak samo jak w t.j. Dz.U. 2026 poz. 592; zmiany po t.j. z 2026 r. (Dz.U. 2026 poz. 779, 846, 1079, 1098, 1123, 1287, 1347, 1354, 1371; 1347 od 1 grudnia 2026 r. i 1354 od 1 stycznia 2027 r. zmieniają tylko art. 14 ust. 2) tych przepisów nie dotyczą',
+    uwaga: 'tekst jednolity ogłoszony 10 stycznia 2025 r.; art. 6, 21 ust. 1 pkt 148 i 152–154, ust. 39 i 43–48, art. 22 ust. 2, 26 ust. 1, 27 ust. 1 i 27f brzmią tak samo jak w t.j. Dz.U. 2026 poz. 592; zmiany po t.j. z 2026 r. (Dz.U. 2026 poz. 779, 846, 1079, 1098, 1123, 1287, 1347, 1354, 1371, 1542, 1556, 1585, 1586, 1609, 1733; 1347 od 1 grudnia 2026 r. i 1354 od 1 stycznia 2027 r. zmieniają tylko art. 14 ust. 2) tych przepisów nie dotyczą, a Dz.U. 2026 poz. 1541 od dochodów z 2027 r. uchyla w art. 26 ust. 1 pkt 6a (ulga na internet) i zmienia pkt 9 lit. c (krwiodawstwo)',
     adres: eli(2025, 163),
-    sprawdzono: '2026-11-13',
+    sprawdzono: '2026-12-24',
   },
   polskiLad: {
     nazwa: 'Ustawa z 29 października 2021 r. o zmianie ustawy o podatku dochodowym od osób fizycznych oraz niektórych innych ustaw',
@@ -769,7 +769,7 @@ export const AKTY = {
   pip: {
     nazwa: 'Ustawa o Państwowej Inspekcji Pracy',
     publikator: 'Dz.U. 2024 poz. 1712',
-    uwaga: 'tekst jednolity; art. 10–11 (zadania, nakazy, nakaz wypłaty wynagrodzenia, wystąpienie albo polecenie), art. 23 ust. 2–3 (tajemnica tożsamości osoby przesłuchanej), art. 44 ust. 3 (tajemnica, że kontrola jest po skardze); po tekście jednolitym art. 10 ust. 1 zmieniły Dz.U. 2025 poz. 321 (pkt 15e) i 620 (pkt 3 i 15), a art. 10 ust. 1 pkt 11, art. 11 i art. 23 ust. 1 Dz.U. 2026 poz. 473 (wpis zmianaPip2026); Dz.U. 2025 poz. 368, 769 i 2026 poz. 160 tych przepisów nie zmieniają; art. 23 ust. 2–3 i art. 44 ust. 3 bez zmian',
+    uwaga: 'tekst jednolity; art. 10–11 (zadania, nakazy, nakaz wypłaty wynagrodzenia, wystąpienie albo polecenie), art. 23 ust. 2–3 (tajemnica tożsamości osoby przesłuchanej), art. 44 ust. 3 (tajemnica, że kontrola jest po skardze); po tekście jednolitym art. 10 ust. 1 zmieniły Dz.U. 2025 poz. 321 (pkt 15e) i 620 (pkt 3 i 15), a art. 10 ust. 1 pkt 11, art. 11 i art. 23 ust. 1 Dz.U. 2026 poz. 473; Dz.U. 2025 poz. 368, 769 i 2026 poz. 160 tych przepisów nie zmieniają; art. 23 ust. 2–3 i art. 44 ust. 3 bez zmian',
     adres: eli(2024, 1712),
     sprawdzono: '2026-11-15',
   },
