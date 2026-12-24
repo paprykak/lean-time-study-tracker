@@ -14,7 +14,11 @@
 // - kierowcy cystern: M.P. 2026 poz. 1251, do 16 stycznia 2027 r.;
 // - Krajowa Ewidencja Układów Zbiorowych Pracy: M.P. 2026 poz. 1236 (1 lutego 2027 r.), art. 32 ust. 2 i art. 52 ust. 2
 //   ustawy z 5 listopada 2025 r. (Dz.U. 2025 poz. 1661); tekst układu od pracodawcy: art. 18 ust. 1 pkt 2;
-// - karta pobytu z art. 42c ustawy o pomocy obywatelom Ukrainy: wniosek do 4 marca 2027 r. (art. 42x).
+// - karta pobytu z art. 42c ustawy o pomocy obywatelom Ukrainy: wniosek do 4 marca 2027 r. (art. 42x);
+// - renta wdowia: 25% zamiast 15% od 1 stycznia 2027 r. (art. 13 ustawy z 26 lipca 2024 r., Dz.U. 2024 poz. 1243; art. 95a
+//   ustawy o emeryturach i rentach z FUS);
+// - PPK: co 4 lata od 1 kwietnia wpłaty wracają mimo rezygnacji (art. 23 ust. 5–9 ustawy o PPK). Ustawa nie podaje roku:
+//   ust. 5 i 6 weszły w życie 1 stycznia 2023 r. (art. 144 pkt 4, Dz.U. 2018 poz. 2215), więc kolejne lata to 2023 i 2027.
 // Czego nie wpisujemy: projektów i ustaw nieogłoszonych. Ustawy budżetowej na 2027 r. (stopy składek na FP, FS i FGŚP) nie
 // było w Dzienniku Ustaw 24 grudnia 2026 r.
 import { PLACA_MINIMALNA } from '../../data/prawo';
@@ -29,6 +33,7 @@ export const SYTUACJE = {
   zus: 'L4 albo sprawa w ZUS',
   upal: 'Praca w upale',
   pit: 'Roczny PIT',
+  emerytura: 'Emerytura albo renta',
   kierowca: 'Jazda cysterną z paliwem',
   ukraina: 'Status UKR',
 } as const;
@@ -71,8 +76,8 @@ export const ZMIANY: Zmiana[] = [
     od: '2027-01-01',
     sytuacje: ['zlecenie'],
     tytul: `Minimalna stawka na zleceniu ${zl(p.stawkaGodzinowa)} brutto`,
-    opis: `Tyle wynosi najniższa stawka za godzinę zlecenia i umowy o świadczenie usług. W 2026 r. było ${zl(p26.stawkaGodzinowa)}.`,
-    przepis: '§ 2 rozporządzenia, Dz.U. 2026 poz. 1213',
+    opis: `Tyle wynosi najniższa stawka za godzinę zlecenia i umowy o świadczenie usług. W 2026 r. było ${zl(p26.stawkaGodzinowa)}. Wyjątek: samodzielny wybór miejsca i czasu pracy przy samej prowizji.`,
+    przepis: '§ 2 rozporządzenia, Dz.U. 2026 poz. 1213; art. 8d ust. 1 pkt 1 ustawy o minimalnym wynagrodzeniu',
     link: { slug: 'zlecenie-netto', tekst: 'Policz zlecenie na rękę' },
   },
   {
@@ -98,7 +103,7 @@ export const ZMIANY: Zmiana[] = [
     od: '2027-01-01',
     sytuacje: ['umowa', 'zus'],
     tytul: 'Wyższy najniższy zasiłek chorobowy',
-    opis: `Na pełnym etacie zasiłek liczy się co najmniej od płacy minimalnej po odjęciu 13,71% składek. Od stycznia to ${zl(minimalnaPodstawa(2027))} zamiast ${zl(minimalnaPodstawa(2026))} za miesiąc; zasiłek to 80% albo 100% tej kwoty. Przy jednej pracy inne zasady L4 na początku roku się nie zmieniają.`,
+    opis: `Na pełnym etacie zasiłek liczy się co najmniej od płacy minimalnej po odjęciu 13,71% składek. Od stycznia to ok. ${kwota(Math.round(minimalnaPodstawa(2027)))} zamiast ${kwota(Math.round(minimalnaPodstawa(2026)))} za miesiąc; zasiłek to 80% albo 100% tej kwoty. Przy jednej pracy inne zasady L4 na początku roku się nie zmieniają.`,
     przepis: 'art. 45 ust. 1 ustawy zasiłkowej; Dz.U. 2026 poz. 1213',
     link: { slug: 'kalkulator-l4', tekst: 'Policz pieniądze z L4' },
   },
@@ -112,12 +117,30 @@ export const ZMIANY: Zmiana[] = [
     link: { slug: 'sprzeciw-od-orzeczenia-zus', tekst: 'Policz termin i weź wzór sprzeciwu' },
   },
   {
+    id: 'renta-wdowia',
+    od: '2027-01-01',
+    sytuacje: ['emerytura'],
+    tytul: 'Renta wdowia: 25% zamiast 15%',
+    opis: 'Przy prawie do renty rodzinnej po małżonku i do własnej emerytury albo renty dostajesz jedno świadczenie w całości i 25% drugiego (do końca 2026 r. 15%). Warunki: wiek emerytalny, wspólność małżeńska do śmierci małżonka, prawo do renty rodzinnej nabyte najwcześniej 5 lat przed tym wiekiem i brak nowego małżeństwa. Suma nie przekroczy trzykrotności najniższej emerytury.',
+    przepis: 'art. 95a ust. 1–4 ustawy o emeryturach i rentach z FUS; art. 13 ustawy, Dz.U. 2024 poz. 1243',
+    link: { slug: 'dorabianie-do-renty', tekst: 'Sprawdź, ile wolno dorobić' },
+  },
+  {
     id: 'internet',
     od: '2027-01-01',
     sytuacje: ['pit'],
     tytul: 'Koniec ulgi na internet',
-    opis: 'W zeznaniu za 2026 r. jeszcze ją odliczysz. Za 2027 r. już nie, chyba że za 2026 r. odliczasz ją pierwszy raz: wtedy także za 2027 r.',
-    przepis: 'art. 1, art. 4 ust. 1 i art. 5 ust. 1 ustawy, Dz.U. 2026 poz. 1541',
+    opis: 'W zeznaniu za 2026 r. odliczysz ją, jeśli robisz to pierwszy raz albo drugi rok z rzędu. Za 2027 r. już nie, chyba że za 2026 r. odliczasz ją pierwszy raz: wtedy także za 2027 r.',
+    przepis: 'art. 26 ust. 6h ustawy o PIT; art. 1, art. 4 ust. 1 i art. 5 ust. 1 ustawy, Dz.U. 2026 poz. 1541',
+    link: { slug: 'zwrot-podatku-pit-37', tekst: 'Policz zwrot podatku' },
+  },
+  {
+    id: 'krwiodawcy',
+    od: '2027-01-01',
+    sytuacje: ['pit'],
+    tytul: 'Krwiodawcy: podwójne odliczenie w PIT',
+    opis: 'Honorowi dawcy krwi odliczą od dochodu z 2027 r. podwojoną kwotę rekompensaty za każdy litr krwi lub jej składników. W zeznaniu za 2026 r. jeszcze po dawnemu, pojedynczą. Limit 6% dochodu razem z innymi darowiznami zostaje.',
+    przepis: 'art. 26 ust. 1 pkt 9 lit. c i ust. 5 ustawy o PIT; art. 1 pkt 1 i art. 4 ust. 1 ustawy, Dz.U. 2026 poz. 1541',
     link: { slug: 'zwrot-podatku-pit-37', tekst: 'Policz zwrot podatku' },
   },
   {
@@ -134,7 +157,7 @@ export const ZMIANY: Zmiana[] = [
     od: '2027-01-11',
     sytuacje: ['umowa', 'zlecenie', 'upal'],
     tytul: 'Górna granica temperatury w pracy',
-    opis: 'Najwyżej 35°C w pomieszczeniu i 32°C na otwartej przestrzeni przy dużym wysiłku, chyba że nie pozwalają na to względy technologiczne. Gdy przez pogodę jest goręcej, pracy nie wolno wykonywać. Te progi nie dotyczą m.in. ruchu ciągłego i transportu. Powyżej 28°C w pomieszczeniu (25°C przy dużym wysiłku albo na otwartej przestrzeni) pracodawca musi ograniczyć skutki upału. Bezpieczne warunki pracy należą się też na zleceniu w zakładzie.',
+    opis: 'Najwyżej 35°C w pomieszczeniu i 32°C na otwartej przestrzeni przy dużym wysiłku, chyba że nie pozwalają na to względy technologiczne. Gdy przez pogodę jest goręcej, pracy nie wolno wykonywać. Te progi nie dotyczą m.in. ruchu ciągłego i transportu. Gdy przez pogodę jest powyżej 28°C w pomieszczeniu (25°C przy dużym wysiłku albo na otwartej przestrzeni), pracodawca musi ograniczyć skutki upału. Bezpieczne warunki pracy należą się też na zleceniu w zakładzie.',
     przepis: '§ 30a ogólnych przepisów BHP, Dz.U. 2026 poz. 927; art. 304 § 1 Kodeksu pracy',
     link: { slug: 'temperatura-w-pracy', tekst: 'Sprawdź temperaturę' },
   },
@@ -148,6 +171,15 @@ export const ZMIANY: Zmiana[] = [
     link: { slug: 'informacja-o-warunkach-zatrudnienia', tekst: 'Co pracodawca przekazuje Ci na początku pracy' },
   },
   {
+    id: 'ppk',
+    od: '2027-04-01',
+    sytuacje: ['umowa', 'zlecenie'],
+    tytul: 'PPK: wpłaty wracają mimo rezygnacji',
+    opis: 'Co 4 lata, od 1 kwietnia, pracodawca znów potrąca wpłaty do PPK osobom, które wcześniej zrezygnowały. Pierwszy raz było tak w 2023 r., więc kolejny wypada w 2027 r. Pracodawca uprzedza do końca lutego. Nie chcesz wpłat (zwykle 2% pensji): składasz nową pisemną rezygnację. Po ukończeniu 55 lat wpłaty wracają tylko na Twój wniosek do końca lutego, a po 70 latach wcale.',
+    przepis: 'art. 23 ust. 2, 4–6, 8 i 9 oraz art. 27 ust. 1 ustawy o PPK',
+    link: { slug: 'kalkulator-ppk', tekst: 'Policz, ile zabiera i daje PPK' },
+  },
+  {
     // „od” nie pokazujemy: liczy się tylko termin na wniosek.
     id: 'karta-ukr',
     od: '2026-03-05',
@@ -156,8 +188,8 @@ export const ZMIANY: Zmiana[] = [
     coDo: 'ostatni dzień na wniosek o kartę pobytu',
     sytuacje: ['ukraina'],
     tytul: 'Wniosek o kartę pobytu dla osób ze statusem UKR',
-    opis: 'Ostatni dzień na wniosek to 4 marca 2027 r. Karta daje zezwolenie na pobyt czasowy na 3 lata i pracę bez zezwolenia, a złożony wniosek legalny pobyt do odbioru karty albo ostatecznej decyzji.',
-    przepis: 'art. 42c, 42p, 42r, 42v i 42x ustawy o pomocy obywatelom Ukrainy',
+    opis: 'Wniosek składasz tylko przez internet. Złożony do 4 marca 2027 r. daje legalny pobyt do odbioru karty albo ostatecznej decyzji. Warunki: status UKR 4 czerwca 2025 r. i w dniu wniosku oraz bez przerwy przez co najmniej 365 dni. Karta to pobyt czasowy na 3 lata i praca bez zezwolenia.',
+    przepis: 'art. 42c, 42f ust. 1, 42p, 42r, 42v i 42x ustawy o pomocy obywatelom Ukrainy',
     link: { slug: 'praca-cudzoziemca', tekst: 'Sprawdź podstawę pracy' },
   },
   {
@@ -167,7 +199,7 @@ export const ZMIANY: Zmiana[] = [
     coDo: 'koniec dłuższej jazdy cystern z paliwem',
     sytuacje: ['kierowca'],
     tytul: 'Cysterny z paliwem: czasowo dłuższa jazda',
-    opis: 'Tylko do 16 stycznia 2027 r. kierowcy z zaświadczeniem ADR na cysterny, którzy wożą paliwa płynne po Polsce, mogą jechać do 11 godzin dziennie, 60 w tygodniu i 96 w dwóch tygodniach, z przerwą co najmniej 45 minut po 5,5 godziny jazdy.',
+    opis: 'Tylko do 16 stycznia 2027 r. kierowcy z zaświadczeniem ADR na cysterny, którzy wożą paliwa płynne po Polsce, mogą jechać do 11 godzin dziennie, 60 w tygodniu i 96 w dwóch tygodniach, z przerwą co najmniej 45 minut po 5,5 godziny jazdy. Skorzystanie z odstępstwa wpisujesz odręcznie na wykresówce albo wydruku z tachografu.',
     przepis: 'obwieszczenie Ministra Infrastruktury, M.P. 2026 poz. 1251',
     link: { slug: 'czas-jazdy-kierowcy', tekst: 'Zwykłe limity czasu jazdy' },
   },

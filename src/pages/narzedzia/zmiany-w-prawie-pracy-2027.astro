@@ -27,7 +27,7 @@ const kwota = (x: number) => `${liczba(x)} zł`;
 const faq = [
   {
     pytanie: 'Co się zmienia w prawie pracy od 1 stycznia 2027 r.?',
-    odpowiedz: `Rośnie płaca minimalna do ${kwota(p27.miesiecznie)} brutto i minimalna stawka na zleceniu do ${zl(p27.stawkaGodzinowa)} (Dz.U. 2026 poz. 1213). Przy dwóch pracach lekarz może na Twoje żądanie nie wystawić zwolnienia z jednej z nich (art. 17 ust. 1d ustawy zasiłkowej), a sprzeciw od orzeczenia lekarza orzecznika ZUS rozpatruje inny lekarz orzecznik zamiast komisji lekarskiej (art. 85f ustawy o systemie ubezpieczeń społecznych). Od 11 stycznia 2027 r. obowiązuje górna granica temperatury w pracy.`,
+    odpowiedz: `Rośnie płaca minimalna do ${kwota(p27.miesiecznie)} brutto i minimalna stawka na zleceniu do ${zl(p27.stawkaGodzinowa)} (Dz.U. 2026 poz. 1213). Przy dwóch pracach lekarz może na Twoje żądanie nie wystawić zwolnienia z jednej z nich (art. 17 ust. 1d ustawy zasiłkowej), a sprzeciw od orzeczenia lekarza orzecznika ZUS rozpatruje inny lekarz orzecznik zamiast komisji lekarskiej (art. 85f ustawy o systemie ubezpieczeń społecznych). Od 11 stycznia 2027 r. obowiązuje górna granica temperatury w pracy, z wyjątkami m.in. dla ruchu ciągłego i transportu, a od 1 kwietnia wracają wpłaty do PPK osób, które zrezygnowały.`,
   },
   {
     pytanie: 'Ile wyniesie najniższa krajowa na rękę w 2027 r.?',
@@ -35,7 +35,7 @@ const faq = [
   },
   {
     pytanie: 'Czy pracodawca musi podpisać aneks, żeby podnieść pensję do płacy minimalnej?',
-    odpowiedz: 'Wyższa płaca minimalna obowiązuje z mocy rozporządzenia od 1 stycznia, także bez aneksu. Gdy pensja za miesiąc jest niższa, pracodawca dopłaca wyrównanie razem z wypłatą (art. 7 ust. 1 i 2 ustawy o minimalnym wynagrodzeniu za pracę).',
+    odpowiedz: 'Wyższa płaca minimalna obowiązuje z mocy rozporządzenia od 1 stycznia, także bez aneksu (art. 6 ust. 1 ustawy o minimalnym wynagrodzeniu za pracę). Gdy wypłata za miesiąc jest niższa przez terminy wypłat składników albo rozkład czasu pracy, dostajesz razem z nią wyrównanie (art. 7 ust. 1 i 2).',
   },
   {
     pytanie: 'Co się zmienia na L4 od 2027 r.?',
@@ -106,7 +106,7 @@ const faq = [
           <tr><th scope="row">Płaca minimalna na rękę</th><td>{zl(na26)}</td><td>{zl(na27)}</td></tr>
           <tr><th scope="row">Minimalna stawka na zleceniu</th><td>{zl(p26.stawkaGodzinowa)}</td><td>{zl(p27.stawkaGodzinowa)}</td></tr>
           <tr><th scope="row">Najwyższa odprawa ze zwolnień</th><td>{kwota(15 * p26.miesiecznie)}</td><td>{kwota(15 * p27.miesiecznie)}</td></tr>
-          <tr><th scope="row">Najniższa podstawa zasiłku chorobowego, pełny etat</th><td>{zl(minimalnaPodstawa(2026))}</td><td>{zl(minimalnaPodstawa(2027))}</td></tr>
+          <tr><th scope="row">Najniższa podstawa zasiłku chorobowego, pełny etat</th><td>ok. {kwota(Math.round(minimalnaPodstawa(2026)))}</td><td>ok. {kwota(Math.round(minimalnaPodstawa(2027)))}</td></tr>
           <tr><th scope="row">Godziny pracy w roku, pełny etat</th><td>{liczba(wymiarOkresu(2026, 1, 12).godziny)} h</td><td>{liczba(wymiarOkresu(2027, 1, 12).godziny)} h</td></tr>
           <tr><th scope="row">Roczny limit podstawy składek emerytalnej i rentowych</th><td>{kwota(ROKI_KOSZTU[2026].limitRoczny)}</td><td>{kwota(ROKI_KOSZTU[2027].limitRoczny)}</td></tr>
         </tbody>
@@ -132,15 +132,15 @@ const faq = [
       <li><strong>Do 20 lutego:</strong> Prezes GUS ogłasza kwotę do odpisu na fundusz socjalny i świadczenia urlopowego (art. 5 ust. 7 ustawy o ZFŚS); ustawa okołobudżetowa na 2027 r. (Dz.U. 2026 poz. 1747) jej nie zamraża; policzy je <a href="/narzedzia/swiadczenie-urlopowe">kalkulator świadczenia urlopowego</a>.</li>
       <li><strong>Od 1 marca:</strong> nowe progi przychodu dla dorabiających do renty i wcześniejszej emerytury; sprawdzi je <a href="/narzedzia/dorabianie-do-renty">kalkulator dorabiania</a>.</li>
       <li><strong>Od 1 kwietnia:</strong> nowe kwoty jednorazowych odszkodowań za wypadek przy pracy; policzy je <a href="/narzedzia/odszkodowanie-za-wypadek-przy-pracy">kalkulator odszkodowania</a>.</li>
-      <li><strong>Od 1 czerwca:</strong> waloryzacja zasiłku dla bezrobotnych (art. 228 ust. 4 ustawy o rynku pracy); policzy go <a href="/narzedzia/zasilek-dla-bezrobotnych">kalkulator zasiłku</a>.</li>
+      <li><strong>Od 1 czerwca:</strong> waloryzacja zasiłku dla bezrobotnych (art. 228 ust. 1 ustawy o rynku pracy); policzy go <a href="/narzedzia/zasilek-dla-bezrobotnych">kalkulator zasiłku</a>.</li>
       <li><strong>Do 15 września:</strong> płaca minimalna na 2028 r. (art. 2 ust. 5 ustawy o minimalnym wynagrodzeniu za pracę).</li>
     </ul>
 
     <h2 id="jak-liczymy">Jak powstała ta lista</h2>
     <p>
       Sprawdziliśmy wszystkie akty z Dziennika Ustaw z lat 2025 i 2026, które wchodzą w życie od 20 grudnia 2026 r. do 1 kwietnia
-      2027 r., i obwieszczenia na 2027 r. z Monitora Polskiego. Na liście są te, które dotyczą pracowników, zleceniobiorców
-      i kierowców. Ustawy budżetowej na 2027 r., która ustala składki pracodawcy na Fundusz Pracy i dwa inne fundusze, do {stan}
+      2027 r., obwieszczenia na 2027 r. z Monitora Polskiego oraz starsze ustawy, których część zaczyna działać w 2027 r.
+      Na liście są te, które dotyczą pracowników, zleceniobiorców, kierowców i osób z emeryturą albo rentą. Ustawy budżetowej na 2027 r., która ustala składki pracodawcy na Fundusz Pracy i dwa inne fundusze, do {stan}
       nie ogłoszono; na Twoją wypłatę te składki nie wpływają. Czy zmiana już obowiązuje i za ile dni wejdzie w życie,
       liczymy z dzisiejszej daty w Twojej przeglądarce.
     </p>

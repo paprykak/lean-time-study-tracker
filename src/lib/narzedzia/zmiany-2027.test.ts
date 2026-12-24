@@ -20,6 +20,9 @@ describe('zmiany 2027: lista', () => {
       'odwolania-zus': '2027-01-03',
       upal: '2027-01-11',
       'uklady-zbiorowe': '2027-02-01',
+      'renta-wdowia': '2027-01-01',
+      krwiodawcy: '2027-01-01',
+      ppk: '2027-04-01',
       cysterny: '2026-12-18',
     });
     expect(zmiana('cysterny').do).toBe('2027-01-16');
@@ -38,10 +41,10 @@ describe('zmiany 2027: lista', () => {
     expect(n(zmiana('stawka-godzinowa').opis)).toContain('31,40 zł');
   });
 
-  it('najniższy zasiłek: 4950 zł minus 13,71% to 4271,36 zł, w 2026 r. 4147,10 zł', () => {
+  it('najniższy zasiłek: 4950 zł minus 13,71% to ok. 4271 zł (grosze zależą od zaokrąglenia składek), w 2026 r. ok. 4147 zł', () => {
     const o = zmiana('najnizszy-zasilek').opis.replace(/\s/g, ' ');
-    expect(o).toMatch(/4 ?271,36 zł/);
-    expect(o).toMatch(/4 ?147,10 zł/);
+    expect(o).toMatch(/ok\. 4 ?271 zł/);
+    expect(o).toMatch(/4 ?147 zł/);
   });
 
   it('każda zmiana ma podstawę, istniejącą sytuację i narzędzie z rejestru', () => {
@@ -59,8 +62,8 @@ describe('zmiany 2027: lista', () => {
 describe('zmiany 2027: wybór i daty', () => {
   it('bez zaznaczenia wszystkie, z zaznaczeniem suma sytuacji bez powtórzeń', () => {
     expect(zmianyDla([])).toEqual(ZMIANY);
-    expect(zmianyDla(['pit']).map((z) => z.id)).toEqual(['internet']);
-    expect(zmianyDla(['zlecenie', 'zus']).map((z) => z.id)).toEqual(['stawka-godzinowa', 'l4-dwie-prace', 'okres-zasilkowy', 'najnizszy-zasilek', 'orzeczenia-zus', 'odwolania-zus', 'upal']);
+    expect(zmianyDla(['ukraina']).map((z) => z.id)).toEqual(['karta-ukr']);
+    expect(zmianyDla(['zlecenie', 'zus']).map((z) => z.id)).toEqual(['stawka-godzinowa', 'l4-dwie-prace', 'okres-zasilkowy', 'najnizszy-zasilek', 'orzeczenia-zus', 'odwolania-zus', 'upal', 'ppk']);
   });
 
   it('stan przed, w dniu i po', () => {
@@ -85,10 +88,10 @@ describe('zmiany 2027: wybór i daty', () => {
   });
 
   it('podsumowanie: liczba zmian i najbliższa data', () => {
-    expect(opisZmian([], '2026-12-24')).toMatchObject({ liczba: '12 zmian', najblizsza: 'Najbliższa data: 1 stycznia 2027 r. (za 8 dni).' });
+    expect(opisZmian([], '2026-12-24')).toMatchObject({ liczba: '15 zmian', najblizsza: 'Najbliższa data: 1 stycznia 2027 r. (za 8 dni).' });
     expect(opisZmian([], '2027-01-02').najblizsza).toBe('Najbliższa data: 3 stycznia 2027 r. (jutro).');
-    expect(opisZmian(['pit'], '2026-12-31')).toMatchObject({ liczba: '1 zmiana', najblizsza: 'Najbliższa data: 1 stycznia 2027 r. (jutro).' });
-    expect(opisZmian(['pit'], '2027-01-05')).toMatchObject({ liczba: '1 zmiana', najblizsza: 'Ta zmiana już obowiązuje.' });
+    expect(opisZmian(['emerytura'], '2026-12-31')).toMatchObject({ liczba: '1 zmiana', najblizsza: 'Najbliższa data: 1 stycznia 2027 r. (jutro).' });
+    expect(opisZmian(['emerytura'], '2027-01-05')).toMatchObject({ liczba: '1 zmiana', najblizsza: 'Ta zmiana już obowiązuje.' });
     expect(opisZmian(['zus'], '2027-01-05').najblizsza).toBe('Wszystkie zmiany z tej listy już obowiązują.');
   });
 
@@ -101,8 +104,9 @@ describe('zmiany 2027: wybór i daty', () => {
     expect(opisZmian(['kierowca'], '2027-01-17')).toMatchObject({ liczba: '0 zmian', ids: ['cysterny'] });
     // Cała lista: po 1 lutego zostaje termin wniosku o kartę, a cysterny nie wchodzą do liczby.
     expect(opisZmian([], '2027-01-12').najblizsza).toContain('16 stycznia 2027 r. (za 4 dni)');
-    expect(opisZmian([], '2027-02-02')).toMatchObject({ liczba: '11 zmian', najblizsza: 'Najbliższa data: 4 marca 2027 r. (za 30 dni), ostatni dzień na wniosek o kartę pobytu.' });
-    expect(opisZmian([], '2027-06-01')).toMatchObject({ liczba: '10 zmian', najblizsza: 'Wszystkie zmiany z tej listy już obowiązują.' });
+    expect(opisZmian([], '2027-02-02')).toMatchObject({ liczba: '14 zmian', najblizsza: 'Najbliższa data: 4 marca 2027 r. (za 30 dni), ostatni dzień na wniosek o kartę pobytu.' });
+    expect(opisZmian([], '2027-03-05').najblizsza).toBe('Najbliższa data: 1 kwietnia 2027 r. (za 27 dni).');
+    expect(opisZmian([], '2027-06-01')).toMatchObject({ liczba: '13 zmian', najblizsza: 'Wszystkie zmiany z tej listy już obowiązują.' });
   });
 
   it('zmiany czasowe stoją na końcu listy, więc nieaktualne nie rozdzielają aktualnych', () => {

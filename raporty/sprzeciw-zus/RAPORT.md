@@ -67,7 +67,7 @@ Z zus.pl (dostępne dla automatu): FAQ potwierdza, że komisje lekarskie „funk
 - **Wyszukiwarka:** w zestawie z hali „odwołanie od decyzji ZUS” ma nadal oczekiwane `co-wolno-na-l4`; trafniejsze byłoby nowe narzędzie. Zestawu nie zmieniłem.
 - **`Faq.astro`:** pytanie z krótkim członem i dywizem („OL-4”) rozsypuje się na kolumny, bo `<summary>` ma `display: flex`; pomoże owinięcie treści w `<span>`. Tu ominięte brzmieniem pytania; dotyczy też `/narzedzia/pracownik-mlodociany`.
 - **`uklad-320.spec.ts`:** `pierwotne` to selektor `:checked`, więc test nie przywraca pierwotnego wyboru w polach radio.
-- Scalenie z c86e620: konflikty w `SprzeciwZus.astro` i `sprawy.ts` to sąsiednie wiersze; zostają obie strony.
+- Gałąź orkiestratora (ea61065) jest scalona do tej gałęzi na jego prośbę; stamtąd pochodzi wpis `zmiany-w-prawie-pracy-2027` w `BEZ_PROSTEGO_BLEDU`, bez którego baza 8322e5b oblewała `formularze.spec.ts`. Konflikty w `SprzeciwZus.astro` (podstawa prawna według daty) i `sprawy.ts` (oba wpisy) rozstrzygnięte.
 
 ## Sprawy dla Patryka
 1. Po 1 stycznia 2027 r. sprawdzić na zus.pl, czy jest nowe wydanie druku OL-4.

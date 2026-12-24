@@ -381,7 +381,11 @@ describe('wyszukiwarka narzędzi: poprawki po weryfikatorze kodu i UX (pakiet �
 
 describe('wyszukiwarka narzędzi: zmiany 2027 (runda 11)', () => {
   it('pytania o nowe przepisy prowadzą do listy zmian', () => {
-    for (const q of ['zmiany w prawie pracy 2027', 'nowe prawo pracy 2027', 'zmiany dla pracowników 2027', 'zmiany w L4 2027', 'co się zmienia od stycznia']) expect(pierwszy(q), q).toBe('zmiany-w-prawie-pracy-2027');
+    for (const q of ['renta wdowia', 'zmiany w prawie pracy 2027', 'nowe prawo pracy 2027', 'zmiany dla pracowników 2027', 'zmiany w L4 2027', 'co się zmienia od stycznia']) expect(pierwszy(q), q).toBe('zmiany-w-prawie-pracy-2027');
+  });
+  it('rezygnacja i ponowny zapis do PPK prowadzą do kalkulatora PPK, a renta bez „wdowia” do renty z tytułu niezdolności', () => {
+    for (const q of ['rezygnacja z PPK', 'autozapis PPK 2027', 'ppk 2027']) expect(pierwszy(q), q).toBe('kalkulator-ppk');
+    expect(pierwszy('renta z tytułu niezdolności do pracy')).toBe('renta-z-tytulu-niezdolnosci-do-pracy');
   });
   it('„zmiana” w grafiku i zmiana umowy zostają przy swoich narzędziach', () => {
     for (const q of ['nocna zmiana', 'zmiana grafiku', 'wypowiedzenie zmieniające', 'zmiana warunków umowy', 'płaca minimalna 2027', 'L4', '12 godzinna zmiana']) expect(pierwszy(q), q).not.toBe('zmiany-w-prawie-pracy-2027');

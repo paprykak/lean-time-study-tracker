@@ -278,7 +278,7 @@ export const NARZEDZIA: Narzedzie[] = [
     krotko: 'Ile PPK zabiera z pensji na rękę, ile dokłada pracodawca i państwo i ile masz na koncie po roku.',
     kategoria: 'wynagrodzenie',
     przepisy: ['ppk', 'pit', 'systemUbezpieczen', 'swiadczeniaZdrowotne', 'placa2026', 'minimalneWynagrodzenie', 'placa2027'],
-    sprawdzono: '2026-11-12',
+    sprawdzono: '2026-12-24',
   },
   {
     slug: 'koszt-pracodawcy',
@@ -957,7 +957,7 @@ export const NARZEDZIA: Narzedzie[] = [
     nazwa: 'Zmiany w prawie pracy 2027',
     krotko: 'Co się zmienia od stycznia 2027 r. dla Ciebie: płaca minimalna, L4, ZUS, upał, PIT. Lista z datami.',
     kategoria: 'umowa',
-    przepisy: ['placa2027', 'zmianaKontroliZwolnien2026', 'zasilkowa', 'systemUbezpieczen', 'zmianaKpcZus2026', 'temperatura2026', 'zmianaPitInternet2026', 'ukladyZbiorowe', 'ewidencjaUkladow', 'pomocUkrainie', 'odstepstwaCysterny2026', 'kodeksPracy', 'pit', 'zwolnieniaGrupowe', 'minimalneWynagrodzenie', 'okolobudzetowa2027', 'limitSkladek2027', 'waloryzacjaRehabilitacyjnego2026'],
+    przepisy: ['placa2027', 'zmianaKontroliZwolnien2026', 'zasilkowa', 'systemUbezpieczen', 'zmianaKpcZus2026', 'temperatura2026', 'zmianaPitInternet2026', 'ukladyZbiorowe', 'ewidencjaUkladow', 'pomocUkrainie', 'odstepstwaCysterny2026', 'kodeksPracy', 'pit', 'zwolnieniaGrupowe', 'minimalneWynagrodzenie', 'okolobudzetowa2027', 'limitSkladek2027', 'emerytury', 'rentaWdowia2024', 'ppk'],
     sprawdzono: '2026-12-24',
   },
   {
