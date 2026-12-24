@@ -7,13 +7,14 @@ stronach narzędzi. Każde znalezisko sprawdził drugi podagent, który dostał 
 Poprawione są tylko znaleziska potwierdzone, w wersji weryfikatora. Zasady: `WSPOLNE.md`, `WERYFIKATOR.md`; surowe
 raporty: `<partia>.json` i `<partia>-wer.json`.
 
-Wynik: @@WYNIK@@
+Wynik: `BEZ_WEBKIT=1 npm run check` EXIT 0, zero „failed” (E2E: 2519 zaliczone, 367 pominięte; testy jednostkowe: 2757
+w 147 plikach).
 
 ## Wynik weryfikacji
 
 45 znalezisk: 30 potwierdzonych, 13 częściowo, 2 odrzucone (P-4, D-11). Weryfikatorzy dodali 13 nowych. Poprawione jest
-wszystko poza odrzuconymi i D-n4 (zob. „Świadomie nie poprawione”). Dwie rzeczy znalazł prowadzący pakiet i nie miały
-one drugiego sprawdzającego: P6-1 i P6-2 w tabeli; obie mają test.
+wszystko poza odrzuconymi i D-n4 (zob. „Świadomie nie poprawione”). Trzy rzeczy znalazł prowadzący pakiet i nie miały
+one drugiego sprawdzającego: P6-1, P6-2 i P6-3 w tabeli; wszystkie mają test.
 
 ## Tabela znalezisk
 
@@ -38,6 +39,7 @@ one drugiego sprawdzającego: P6-1 i P6-2 w tabeli; obie mają test.
 | B-11–B-14 | sprawy.ts | „przymusowe nadgodziny”, „zgłosić chorobę” bez trafienia; „ile dni l4” i „dziecko do lat 8” w złym narzędziu | wyszukiwarka | częściowo (B-11, B-13), reszta potwierdzona | hasła, test w obie strony |
 | B-15 | odmowa-nadgodzin | brak testów krótkich i długich zmian | — | potwierdzone | testy jednostkowe i E2E |
 | P6-2 | wszystkie strony z ramką uwagi | wynik bez uwag pokazywał pustą ramkę z pomarańczowym paskiem | — | prowadzący | `.wynik-uwaga:empty` ukryte |
+| P6-3 | posilki-profilaktyczne | przy 320 px podpowiedź „nie znam” o 1,5 px szersza od pola | — | prowadzący (test układu nie przechodził) | szersza kolumna pola |
 | C-1, C-2 | wypowiedzenie-zmieniajace | bez pouczenia 1–2.01.2027 r. linijka podawała 4 stycznia jako ostatni dzień według art. 115 KC, choć okres wypowiedzenia skończył się w sobotę 2 stycznia | art. 42 § 3 Kp | potwierdzone | bez tej daty; z pouczeniem zostaje |
 | C-3 | odwolanie-do-sadu-pracy, swiadectwo-pracy | wniosek o sprostowanie: „liczy się dzień dotarcia (art. 61 KC)” jako pewnik | art. 97 § 2¹ Kp | potwierdzone | Kodeks tego nie mówi, więc „przyjmij, że…” |
 | C-4 | swiadectwo-pracy | dzień po terminie pozew nadal „zdąż do” wczoraj, bez ostrzeżenia | art. 291 § 1 Kp, art. 115 KC | potwierdzone | „pierwsza data minęła, więc roszczenie jest prawdopodobnie przedawnione”, potem „termin minął” |
@@ -66,7 +68,8 @@ testów nie przechodzi. Po dopisaniu kwot na 2028 r. trzeba zmienić w nim `BRAK
 
 ## Wyniki testów
 
-@@TESTY@@
+- Pełny check uruchomiony trzy razy. Pierwszy zatrzymany, żeby dołożyć P6-2. Drugi: EXIT 1, jeden błąd układu na
+  `posilki-profilaktyczne` (P6-3), obecny też w buildzie sprzed pakietu. Trzeci, po poprawce: EXIT 0.
 - Dowód, że testy łapią błędy: na logice sprzed pakietu nie przechodzą 53 testy jednostkowe, a na starym buildzie 13 testów
   przełomu roku. Test pustej ramki (P6-2) uruchomiony przed poprawką i po niej. Pozostałych testów E2E nie uruchamiano
   osobno na starej wersji; zmiany układu (D-n7) i komentarzy (C-wer-2) nie mają testu.
