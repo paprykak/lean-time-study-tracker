@@ -373,7 +373,7 @@ export const NARZEDZIA: Narzedzie[] = [
     nazwa: 'Porównaj dwie oferty pracy',
     krotko: 'Ile zostaje na rękę i ile za godzinę z dojazdem: etat i zlecenie, nocki, premia, niepłatna przerwa.',
     kategoria: 'wynagrodzenie',
-    przepisy: ['kodeksPracy', 'minimalneWynagrodzenie', 'pit', 'systemUbezpieczen', 'swiadczeniaZdrowotne', 'dniWolne', 'placa2026', 'placa2027'],
+    przepisy: ['kodeksPracy', 'minimalneWynagrodzenie', 'pracaTymczasowa', 'pit', 'systemUbezpieczen', 'swiadczeniaZdrowotne', 'dniWolne', 'placa2027'],
     sprawdzono: '2026-12-24',
   },
   {

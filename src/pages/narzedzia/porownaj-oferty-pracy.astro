@@ -5,6 +5,7 @@
 import StronaNarzedzia from '../../components/narzedzia/StronaNarzedzia.astro';
 import '../../components/narzedzia/porownaj-oferty.css';
 import { LATA, PLACA_MINIMALNA } from '../../data/prawo';
+import { GUS_ZAWODY } from '../../data/zarobki-gus';
 import { domyslnyRok } from '../../lib/narzedzia/brygady';
 import { zl } from '../../lib/narzedzia/format';
 import { MAKS_NAZWA_OFERTY, NAZWY_DOMYSLNE, ZA, ZMIANY, dodatekUstawowy, godzinyRoku, policzOferte } from '../../lib/narzedzia/oferta';
@@ -28,7 +29,7 @@ const cale = (x: number) => `${Math.round(x).toLocaleString('pl-PL')} zł`;
 const faq = [
   {
     pytanie: 'Czy pracodawca musi podać stawkę, zanim podpiszę umowę?',
-    odpowiedz: 'Tak. Osoba ubiegająca się o pracę dostaje od pracodawcy informację o wynagrodzeniu, jego początkowej wysokości albo przedziale (art. 18^3ca Kodeksu pracy). Pracodawca może ją podać w ogłoszeniu, przed rozmową albo najpóźniej przed nawiązaniem stosunku pracy. O zarobki w obecnej i poprzednich pracach pytać mu nie wolno.',
+    odpowiedz: 'Przy umowie o pracę tak. Dostajesz na papierze albo elektronicznie informację o początkowym wynagrodzeniu albo widełkach, razem z premiami (art. 18³ca Kodeksu pracy). Pracodawca podaje ją w ogłoszeniu, przed rozmową albo najpóźniej przed podpisaniem umowy, więc w samym ogłoszeniu kwoty może nie być. Nie może za to żądać informacji, ile zarabiasz teraz i ile było w poprzednich pracach (art. 22¹ § 1 pkt 6).',
   },
   {
     pytanie: 'Co się bardziej opłaca: umowa o pracę czy zlecenie?',
@@ -36,7 +37,7 @@ const faq = [
   },
   {
     pytanie: 'Czy premia z ogłoszenia jest pewna?',
-    odpowiedz: 'Tylko wtedy, gdy umowa, regulamin albo układ zbiorowy mówi, za co i ile się należy. Premii uznaniowej pracodawca może nie wypłacić. Dlatego liczymy ją osobno, dopóki nie zaznaczysz, że masz ją na piśmie.',
+    odpowiedz: 'Pewna jest wtedy, gdy umowa albo regulamin podaje konkretne warunki, które da się sprawdzić, na przykład liczbę dni bez nieobecności. Bez takich warunków zależy od uznania pracodawcy. Tak rozróżnia to Sąd Najwyższy (wyrok z 21 września 2006 r., II PK 13/06): decydują warunki, a nie nazwa. Dlatego premię bez zapisu na piśmie pokazujemy osobno.',
   },
   {
     pytanie: 'Ile wynosi dodatek za pracę w nocy?',
@@ -264,6 +265,36 @@ const faq = [
         </tbody>
       </table>
     </div>
+    <p>
+      <strong>Stałe godziny, stałe miejsce i szef, który wydaje polecenia?</strong> To warunki umowy o pracę, nawet gdy umowa nazywa się
+      zleceniem (art. 22 § 1<sup>1</sup> i 1<sup>2</sup> Kodeksu pracy). Gdzie z tym pójść, podpowie <a href="/narzedzia/sad-pracy-czy-pip">sąd pracy czy inspekcja pracy</a>.
+    </p>
+    <p>
+      <strong>Oferta przez agencję?</strong> Zapytaj, czy to umowa o pracę, czy zlecenie. Przy umowie o pracę zakład, w którym pracujesz, nie może
+      traktować Cię gorzej niż własnych pracowników na podobnym stanowisku (art. 15 ustawy o zatrudnianiu pracowników tymczasowych), a urlop
+      liczy się inaczej: <a href="/narzedzia/urlop-w-agencji-pracy">2 dni za każdy miesiąc</a>. Przy zleceniu przez agencję te przepisy nie działają.
+    </p>
+
+    <h2 id="ile-placa">Ile płacą w tych zawodach</h2>
+    <p>
+      {GUS_ZAWODY.miesiac.replace('p', 'P')} Kwoty brutto na miesiąc z premiami, dodatkami i nadgodzinami, tylko umowy o pracę w firmach od 10 osób.
+      To dane sprzed ponad dwóch lat, a płace od tego czasu wzrosły. Porównaj je z wierszem „Brutto na miesiąc”.
+    </p>
+    <div class="tabela">
+      <table>
+        <caption class="sr-only">Mediana i dziewiąty decyl wynagrodzeń brutto w grupach zawodów, {GUS_ZAWODY.miesiac}</caption>
+        <thead><tr><th scope="col">Grupa zawodów</th><th scope="col">Połowa zarabia więcej niż</th><th scope="col">Co dziesiąta osoba więcej niż</th></tr></thead>
+        <tbody>
+          {GUS_ZAWODY.grupy.map((g) => <tr><th scope="row">{g.nazwa}</th><td>{cale(g.mediana)}</td><td>{cale(g.decyl9)}</td></tr>)}
+        </tbody>
+      </table>
+    </div>
+    <p class="meta">
+      Źródło: GUS, <a href={GUS_ZAWODY.adres}>{GUS_ZAWODY.tytul}</a>, tabl. 13, odczyt 24 grudnia 2026 r. Kwoty zaokrągliliśmy do złotych, a nazwy grup skróciliśmy.
+      Grupy są szersze niż jeden zawód.
+    </p>
+
+    <h2 id="placa-minimalna">Najniższa stawka</h2>
     <p>
       Płaca minimalna w {rok} roku to {zl(minimum.miesiecznie)} brutto na pełnym etacie, a na zleceniu {zl(minimum.stawkaGodzinowa)} brutto
       za godzinę. Szczegóły obu umów policzą <a href="/narzedzia/brutto-netto">kalkulator brutto–netto</a> i <a href="/narzedzia/zlecenie-netto">kalkulator zlecenia</a>.

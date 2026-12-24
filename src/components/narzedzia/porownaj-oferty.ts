@@ -37,7 +37,7 @@ export function fakty(o: Oferta, w: WynikOferty, k: Kandydat, rok: number): stri
   if (o.premia > 0 && !o.premiaPewna) f.push('Premii nie ma w głównym wyniku, bo nie masz jej na piśmie.');
   if (o.umowa === 'zlecenie') {
     f.push('Na zleceniu wolne dni są bez pieniędzy, dlatego na miesiąc wychodzi mniej, niż wynikałoby ze stawki.');
-    f.push(k.wiek === 'student' ? 'Na studiach i w szkole do 26 lat nie płacisz na zleceniu składek ani podatku, ale za L4 nic nie dostaniesz.' : 'Za L4 nic nie dostaniesz, jeśli nie zgłosisz się do dobrowolnego chorobowego.');
+    f.push(k.wiek === 'student' ? 'Na studiach i w szkole do 26 lat nie płacisz na zleceniu składek ani podatku, ale za L4 nic nie dostaniesz.' : 'Za L4 nic nie dostaniesz, jeśli nie zgłosisz się do dobrowolnego chorobowego. A i wtedy zwykle dopiero po 90 dniach.');
   }
   if (nocki && !podanoNaReke(o.za)) {
     if (o.umowa === 'zlecenie') {
@@ -215,8 +215,10 @@ export function uruchomPorownanie(korzen: HTMLElement) {
       LITERY.forEach((x, i) => w(`${k}-${x}`).classList.toggle('lepsza', (i ? r : -r) > 0.01));
     }
     if (ruszone) {
+      // Lista pól z przykładu jest w historii karty, a nie w adresie: „Wstecz” ją pamięta, a wysłany link jej nie ma.
       const cel = `#${zapiszPorownanie({ kandydat, zPraca, oferty })}`;
-      if (location.hash !== cel) history.replaceState(history.state, '', cel);
+      const przyklad = [...zPrzykladu];
+      if (location.hash !== cel || String((history.state as { przyklad?: string[] } | null)?.przyklad ?? '') !== String(przyklad)) history.replaceState({ przyklad }, '', cel);
     }
   };
 
@@ -246,6 +248,7 @@ export function uruchomPorownanie(korzen: HTMLElement) {
       form.querySelector<HTMLDetailsElement>(`[data-wiecej="${x}"]`)!.open = o.noc !== null || o.premia > 0 || o.przerwa > 0 || o.inne > 0 || o.tydzien !== 40;
     });
     zPrzykladu.clear();
+    for (const n of (history.state as { przyklad?: string[] } | null)?.przyklad ?? []) zPrzykladu.add(n);
     ruszone = true;
     return true;
   };
