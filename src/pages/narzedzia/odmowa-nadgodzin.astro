@@ -36,6 +36,10 @@ const POLA_WYBORU = [
 
 const faq = [
   {
+    pytanie: 'Czy muszę robić nadgodziny?',
+    odpowiedz: 'Co do zasady tak, gdy polecenie jest zgodne z przepisami i umową (art. 100 § 1 Kodeksu pracy). Nie musisz, gdy przepis zakazuje Ci nadgodzin albo wymaga Twojej zgody, a przy szczególnych potrzebach pracodawcy także po wyczerpaniu limitu i wtedy, gdy nie zostanie wymagany odpoczynek.',
+  },
+  {
     pytanie: 'Czy pracodawca może zmusić do nadgodzin?',
     odpowiedz: 'Może je polecić w dwóch sytuacjach: przy akcji ratowniczej albo usuwaniu awarii i przy szczególnych potrzebach pracodawcy (art. 151 § 1 Kodeksu pracy). Polecenie zgodne z przepisami i umową trzeba wykonać (art. 100 § 1). Nie wolno go wydać osobie w ciąży, młodocianej i, z wyjątkami, osobie z niepełnosprawnością, a osobie wychowującej dziecko do 8 lat tylko za jej zgodą.',
   },
@@ -45,11 +49,11 @@ const faq = [
   },
   {
     pytanie: 'Ile nadgodzin można mieć w roku?',
-    odpowiedz: `Z powodu szczególnych potrzeb pracodawcy najwyżej ${LIMIT_ROCZNY} godzin w roku kalendarzowym, chyba że układ zbiorowy, regulamin pracy albo, u pracodawcy bez układu i bez obowiązku regulaminu, umowa o pracę ustalają inną liczbę (art. 151 § 3–4 Kodeksu pracy). Nadgodzin przy akcji ratowniczej albo awarii limit nie obejmuje. Czas pracy z nadgodzinami nie może przekraczać przeciętnie 48 godzin w tygodniu w okresie rozliczeniowym (art. 131 § 1).`,
+    odpowiedz: `Z powodu szczególnych potrzeb pracodawcy najwyżej ${LIMIT_ROCZNY} godzin w roku kalendarzowym, chyba że układ zbiorowy, regulamin pracy albo, gdy pracodawca nie jest objęty układem zbiorowym lub nie musi ustalać regulaminu, umowa o pracę ustalają inną liczbę (art. 151 § 3–4 Kodeksu pracy). Nadgodzin przy akcji ratowniczej albo awarii limit nie obejmuje. Czas pracy z nadgodzinami nie może przekraczać przeciętnie 48 godzin w tygodniu w okresie rozliczeniowym (art. 131 § 1).`,
   },
   {
     pytanie: 'Do której najdłużej wolno zostać w pracy?',
-    odpowiedz: 'Tak, żeby w dobie, liczonej od godziny rozpoczęcia zmiany, zostało co najmniej 11 godzin nieprzerwanego odpoczynku (art. 132 § 1 i art. 128 § 3 pkt 1 Kodeksu pracy). Przy zmianie od 6:00 to najpóźniej 19:00, a gdy następna zmiana zaczyna się wcześniej niż za 24 godziny, odpowiednio wcześniej. Przy akcji ratowniczej albo awarii ta granica nie obowiązuje, ale należy się równoważny odpoczynek (art. 132 § 2–3).',
+    odpowiedz: 'Tak, żeby w dobie, liczonej od godziny rozpoczęcia zmiany, zostało co najmniej 11 godzin nieprzerwanego odpoczynku (art. 132 § 1 i art. 128 § 3 pkt 1 Kodeksu pracy). Przy zmianie od 6:00 to najpóźniej 19:00, a gdy następna zmiana zaczyna się wcześniej niż za 24 godziny, odpowiednio wcześniej. W systemach z art. 136 i 137 (dozór urządzeń, pogotowie do pracy, ochrona, straże) po zmianie w przedłużonym wymiarze odpoczynek trwa co najmniej tyle, ile trwała praca (art. 136 § 2). Przy akcji ratowniczej albo awarii ta granica nie obowiązuje, ale należy się równoważny odpoczynek (art. 132 § 2–3).',
   },
   {
     pytanie: 'Czy mając małe dziecko można odmówić nadgodzin?',
@@ -144,10 +148,10 @@ const faq = [
   <Fragment slot="wyjasnienie">
     <h2 id="kiedy-wolno">Kiedy pracodawca może polecić nadgodziny</h2>
     <ul>
-      <li>Nadgodziny to praca ponad normy czasu pracy albo ponad dobowy wymiar z Twojego grafiku. Są dopuszczalne tylko przy akcji ratowniczej w celu ochrony życia, zdrowia, mienia lub środowiska albo usuwaniu awarii i przy szczególnych potrzebach pracodawcy (art. 151 § 1 Kodeksu pracy).</li>
+      <li>Nadgodziny to praca ponad normy czasu pracy (zwykle 8 godzin na dobę i przeciętnie 40 godzin w tygodniu) albo ponad przedłużony dobowy wymiar z Twojego grafiku, na przykład 12 godzin. Są dopuszczalne tylko przy akcji ratowniczej w celu ochrony życia, zdrowia, mienia lub środowiska albo usuwaniu awarii i przy szczególnych potrzebach pracodawcy (art. 151 § 1 Kodeksu pracy).</li>
       <li>Polecenie przełożonego dotyczące pracy wykonuje się, jeżeli nie jest sprzeczne z przepisami prawa ani umową o pracę (art. 100 § 1). Kodeks nie wymaga, żeby polecenie nadgodzin było na piśmie.</li>
-      <li>Z powodu szczególnych potrzeb najwyżej {LIMIT_ROCZNY} godzin w roku kalendarzowym, chyba że układ zbiorowy, regulamin pracy albo, u pracodawcy bez układu i bez obowiązku regulaminu, umowa o pracę ustalają inną liczbę (art. 151 § 3–4).</li>
-      <li>W każdej dobie należy się co najmniej 11 godzin nieprzerwanego odpoczynku, a w tygodniu 35 godzin (art. 132 § 1, art. 133 § 1). Doba to 24 godziny od godziny, w której zaczynasz pracę według grafiku (art. 128 § 3 pkt 1). Przy akcji ratowniczej albo awarii 11 godzin nie obowiązuje, ale należy się równoważny odpoczynek w okresie rozliczeniowym (art. 132 § 2–3).</li>
+      <li>Z powodu szczególnych potrzeb najwyżej {LIMIT_ROCZNY} godzin w roku kalendarzowym, chyba że układ zbiorowy, regulamin pracy albo, gdy pracodawca nie jest objęty układem zbiorowym lub nie musi ustalać regulaminu, umowa o pracę ustalają inną liczbę (art. 151 § 3–4).</li>
+      <li>W każdej dobie należy się co najmniej 11 godzin nieprzerwanego odpoczynku, a w tygodniu 35 godzin (art. 132 § 1, art. 133 § 1). W systemach z art. 136 i 137 (dozór urządzeń, pogotowie do pracy, ochrona, straże) po zmianie w przedłużonym wymiarze odpoczynek trwa co najmniej tyle, ile trwała praca (art. 136 § 2). Doba to 24 godziny od godziny, w której zaczynasz pracę według grafiku (art. 128 § 3 pkt 1). Przy akcji ratowniczej albo awarii 11 godzin nie obowiązuje, ale należy się równoważny odpoczynek w okresie rozliczeniowym (art. 132 § 2–3).</li>
       <li>Czas pracy z nadgodzinami nie może przekraczać przeciętnie 48 godzin w tygodniu (art. 131 § 1); to sprawdzi <a href="/narzedzia/nadgodziny-sredniotygodniowe">kalkulator nadgodzin średniotygodniowych</a>.</li>
     </ul>
 
@@ -157,15 +161,16 @@ const faq = [
       <li>Pracownika wychowującego dziecko do ukończenia przez nie 8 lat bez jego zgody (art. 178 § 2). Gdy oboje rodzice albo opiekunowie dziecka pracują, z tej ochrony może korzystać jedno z nich (art. 189¹).</li>
       <li>Pracownika młodocianego, czyli przed ukończeniem 18 lat (art. 203 § 1).</li>
       <li>Osoby z niepełnosprawnością (art. 15 ust. 3 ustawy o rehabilitacji), chyba że pracuje przy pilnowaniu albo na jej wniosek zgodę wyraził lekarz przeprowadzający badania profilaktyczne, a gdy go nie ma, lekarz sprawujący nad nią opiekę (art. 16 ust. 1). Bez tych wyjątków jej czas pracy nie może też przekraczać 8 godzin na dobę, a przy znacznym albo umiarkowanym stopniu 7 godzin (art. 15 ust. 1–2).</li>
+      <li>W systemach równoważnych, w pracy w ruchu ciągłym, w skróconym tygodniu i w systemie weekendowym także sama zmiana nie może trwać dłużej niż 8 godzin: w ciąży, na stanowisku z przekroczonymi normami czynników szkodliwych i, bez Twojej zgody, przy opiece nad dzieckiem do 4 lat. Wynagrodzenie za skrócony czas zostaje (art. 148).</li>
       <li>Z powodu szczególnych potrzeb pracodawcy: na stanowiskach, na których przekroczone są najwyższe dopuszczalne stężenia albo natężenia czynników szkodliwych dla zdrowia (art. 151 § 2 Kodeksu pracy). Czy hałas przekracza normę, sprawdzi <a href="/narzedzia/halas-w-pracy">kalkulator hałasu w pracy</a>.</li>
     </ul>
 
     <h2 id="jak-liczymy">Jak liczymy</h2>
     <p>
-      Nadgodziny dziś to czas od końca zmiany według grafiku do końca pracy. Przy zmianie krótszej niż 8 godzin to ostrożne założenie: praca do 8 godzin w dobie nie przekracza normy dobowej (art. 129 § 1). Odpoczynek liczymy w dobie, która zaczyna się
+      Nadgodziny dziś to czas od końca zmiany według grafiku do końca pracy. Przy zmianie krótszej niż 8 godzin liczymy je dopiero od końca ósmej godziny (przy niepełnosprawności siódmej, u młodocianych szóstej), bo wcześniejsze mieszczą się w normie dobowej; są nadgodzinami tylko wtedy, gdy przekraczają normę tygodniową (art. 129 § 1, art. 151 § 1), a tej narzędzie nie zna. Odpoczynek liczymy w dobie, która zaczyna się
       o godzinie rozpoczęcia dzisiejszej zmiany: od końca pracy do końca tej doby albo do początku następnej zmiany, jeśli
       zaczyna się wcześniej. Najpóźniejszy koniec pracy to więc 13 godzin od startu zmiany albo 11 godzin przed następną
-      zmianą, zależnie od tego, co wypada wcześniej. Gdy następna zmiana zaczyna się o wcześniejszej godzinie niż dzisiejsza,
+      zmianą, zależnie od tego, co wypada wcześniej. Przy zmianie dłuższej niż 12 godzin zamiast 11 godzin przyjmujemy odpoczynek tak długi jak przepracowany czas (art. 136 § 2, art. 137); ile zmian zmieści się w okresie, policzy <a href="/narzedzia/rownowazny-czas-pracy">kalkulator równoważnego czasu pracy</a>. Gdy następna zmiana zaczyna się o wcześniejszej godzinie niż dzisiejsza,
       jej początek wypada w tej samej dobie; czy to nadgodziny, sprawdzi <a href="/narzedzia/doba-pracownicza">kalkulator doby pracowniczej</a>. Limit roczny porównujemy z godzinami,
       które wpisujesz, plus dzisiejszymi; gdy limit kończy się wcześniej niż odpoczynek, pole „Najpóźniej do” pokazuje granicę z limitu. Tygodniowego odpoczynku i średniej 48 godzin narzędzie nie liczy, bo potrzebny jest
       cały grafik.

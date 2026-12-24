@@ -904,9 +904,16 @@ export const AKTY = {
   zasilkowaZaswiadczenia: {
     nazwa: 'Ustawa o świadczeniach pieniężnych z ubezpieczenia społecznego w razie choroby i macierzyństwa',
     publikator: 'Dz.U. 2026 poz. 854',
-    uwaga: 'tekst jednolity (stan prawny na 17 czerwca 2026 r.); art. 55 ust. 1–2 i 4, art. 55a ust. 6, 7 i 9, art. 58 ust. 1 i 5, art. 62 ust. 1: zaświadczenie elektroniczne, wydruk, formularz papierowy, udostępnienie płatnikowi; zmiany Dz.U. 2026 poz. 26, 441 i 1123 tych przepisów nie dotyczą',
+    uwaga: 'tekst jednolity (stan prawny na 17 czerwca 2026 r.); art. 17 ust. 1 pkt 1 (praca zarobkowa w czasie zwolnienia odbiera zasiłek), art. 55 ust. 1–2 i 4, art. 55a ust. 6, 7 i 9, art. 58 ust. 1 i 5, art. 62 ust. 1: zaświadczenie elektroniczne, wydruk, formularz papierowy, udostępnienie płatnikowi; zmiany Dz.U. 2026 poz. 26, 441 i 1123 tych przepisów nie dotyczą',
     adres: eli(2026, 854),
-    sprawdzono: '2026-11-15',
+    sprawdzono: '2026-12-24',
+  },
+  zawodyLekarza: {
+    nazwa: 'Ustawa o zawodach lekarza i lekarza dentysty',
+    publikator: 'Dz.U. 2026 poz. 37',
+    uwaga: 'tekst jednolity; art. 42 ust. 1: orzekanie o stanie zdrowia po zbadaniu osobistym albo na odległość; zmiany Dz.U. 2026 poz. 203 i 791 tego przepisu nie dotyczą',
+    adres: eli(2026, 37),
+    sprawdzono: '2026-12-24',
   },
 } as const satisfies Record<string, Akt>;
 

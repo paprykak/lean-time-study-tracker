@@ -1,0 +1,220 @@
+{
+ "partia": "D",
+ "werdykty": [
+  {
+   "id": "D-1",
+   "werdykt": "potwierdzone",
+   "waga": "srednia",
+   "uzasadnienie": "Obwieszczenie jest ogłoszone od 20.11.2026 r., więc „jeszcze nieogłoszony” było nieprawdą. Kwoty były poprawne (brak wpisu liczył się jak 100%), stąd waga średnia, nie wysoka. Wdrożona poprawka jest poprawna: wskaźnik 97,43% nie przekracza 100%, więc 100 i „bez waloryzacji”.",
+   "dowod": "API Sejmu MP/2026/1159 (promulgation 2026-11-20) i MP_2026_1159.txt: „nie podlega waloryzacji w I kwartale 2027 r., ponieważ wskaźnik […] nie przekracza 100 % i wynosi 97,43 %”; art. 19 ust. 2 pkt 1 i ust. 3 ustawy zasiłkowej (DU_2026_854.txt). Playwright, zegar 2027-01-02: :4330 „jeszcze nieogłoszony”, :4333 „100% (M.P. 2026 poz. 1159 (bez waloryzacji))”; podstawa 5177,40, 90% = 4659,66, 75% = 3883,05, razem 48 926,43 zł w obu wersjach.",
+   "poprawka": "Wdrożona, nic do cofania. Kosmetyka: zob. D-n8 (nawias w nawiasie).",
+   "testy": "swiadczenie-rehabilitacyjne.test.ts (start 2027-01-01, toEqual wskaznik 100 i źródło) nie przechodzi na starym kodzie (null). nowy-rok.spec.ts tego błędu by NIE wykrył (nie patrzy na „nieogłoszony”)."
+  },
+  {
+   "id": "D-2",
+   "werdykt": "potwierdzone",
+   "waga": "srednia",
+   "uzasadnienie": "Kod wie tylko, że wpisu nie ma w WSKAZNIKI. Nowe brzmienie jest prawdziwe przed ogłoszeniem i po nim. Lata wcześniejsze niż dane nie wchodzą w grę: skrypt odrzuca start sprzed 2026-01-01, a cały 2026 r. i I kw. 2027 r. są w tabeli. Ten sam błąd został w zasiłku dla bezrobotnych: D-n2.",
+   "dowod": "git show d6a2380:src/pages/narzedzia/swiadczenie-rehabilitacyjne.astro, linie 78, 112, 161; :4333 po poprawce używa BRAK_WSKAZNIKA w SSR i w skrypcie.",
+   "poprawka": "Wdrożona, poprawna.",
+   "testy": "Brakuje testu tekstu. Dodać do tests/e2e/narzedzie-rehabilitacyjne.spec.ts: #r-start = 2027-04-01 → [data-w=\"wskaznik\"] = „nie mamy go jeszcze w danych, liczymy bez waloryzacji” (stary kod: „jeszcze nieogłoszony”). Po dopisaniu II kwartału przesunąć datę na 2027-12-31."
+  },
+  {
+   "id": "D-3",
+   "werdykt": "potwierdzone",
+   "waga": "srednia",
+   "uzasadnienie": "Odtworzone. Poprawka czyści wszystkie pola, a po poprawieniu danych wynik wraca do pierwotnego. Wzorzec występuje jednak w wielu innych narzędziach: D-n4.",
+   "dowod": "Playwright :4330, #r-brutto=„abc” i pusty #r-start: zostaje „3898,58 zł”, „5198,11 zł”, „100,4%”, „49 122,12 zł”, „18 grudnia 2027 r.”; pusty #b-data: zostaje „24 grudnia 2026 r.”, „21 czerwca 2027 r.”, „180 dni”. :4333: same „—”, po przywróceniu wartości wynik identyczny z początkowym.",
+   "poprawka": "Wdrożona, poprawna.",
+   "testy": "Test „błąd danych czyści cały wynik” w nowy-rok.spec.ts nie przechodzi na starym kodzie (wykrywa błąd)."
+  },
+  {
+   "id": "D-4",
+   "werdykt": "potwierdzone",
+   "waga": "srednia",
+   "uzasadnienie": "Potwierdzone dla 12 list z data-rok-biezacy i dwóch narzędzi PIT. Nieścisłość audytora: koszt-pracodawcy wybierał już 2027 r. (rokKosztu), brakowało tylko wyjaśnienia. Poprawka działa we wszystkich 15 narzędziach: ostatni znany rok, akapit, aria-describedby; nie włącza się w 2027 r. Nie nadpisuje też wyboru użytkownika w koszt-pracodawcy (stary skrypt nadpisywał zawsze). Skutek uboczny tylko w układzie jednego narzędzia: D-n7.",
+   "dowod": "Playwright, zegar 2028-01-02: :4330 rok 2026 (PIT 2025, koszt 2027) bez opisu; :4333 rok 2027 (PIT 2026) i „Nie mamy jeszcze danych na 2028 r.: liczymy według 2027 r.” (PIT: „na 2027 r.: … 2026 r.”). Zegar 2027-01-02 i 2027-03-01: brak akapitu, rok 2027 (PIT 2026). Szerokość 320 i 1280 px: brak przewijania w bok, [hidden] daje display:none.",
+   "poprawka": "Wdrożona, poprawna.",
+   "testy": "Testy jednostkowe rokDocelowy/rokZListy i test placa-minimalna wykrywają błąd. Luka: pętla sprawdza tylko select[data-rok-biezacy], więc na starym kodzie nie zauważyłaby koszt-pracodawcy, ulga-na-dzieci i zwrot-podatku-pit-37 (nie miały atrybutu); zob. D-n5."
+  },
+  {
+   "id": "D-5",
+   "werdykt": "potwierdzone",
+   "waga": "srednia",
+   "uzasadnienie": "Znalezisko jest prawdziwe na starym kodzie. Poprawkę robi partia A (commit 45d566c), więc jej nie oceniam (poza moim zakresem).",
+   "dowod": ":4330, zegar 2027-01-02 i 2027-03-01: lista 2025, 2026, wybrany 2026, bez wzmianki o 2027 r. Art. 5 ust. 7 ustawy o ZFŚS (termin do 20 lutego).",
+   "poprawka": "Według werdyktu partii A.",
+   "testy": "Według werdyktu partii A."
+  },
+  {
+   "id": "D-6",
+   "werdykt": "potwierdzone",
+   "waga": "srednia",
+   "uzasadnienie": "Data jest poprawna: ogłoszenie 10.07.2026 r. + 6 miesięcy, czyli w mocy od 11.01.2027 r. Nowe teksty są prawdziwe i dziś, i po tej dacie („obowiązują od 11 stycznia 2027 r.”, „Przed tym dniem § 30 … określał tylko temperaturę minimalną”). Wynik skryptu przełącza się według OD_30A i nie wymagał zmiany.",
+   "dowod": "Dz.U. 2026 poz. 927 (pobrane z API Sejmu): „Dziennik Ustaw Warszawa, dnia 10 lipca 2026 r.”, § 2: „wchodzi w życie po upływie 6 miesięcy od dnia ogłoszenia”. :4330 z zegarem 2027-03-01: „wchodzą w życie 11 stycznia 2027 r.”, „zaczną obowiązywać od 11 stycznia 2027 r.”; :4333: brak zdań o przyszłości.",
+   "poprawka": "Wdrożona, poprawna. Do usunięcia nieużywany już import dzisWPolsce we frontmatterze (linia 6; skrypt ma własny import w linii 157).",
+   "testy": "Uruchomiona na tekstach :4330 funkcja przeszloscJakPrzyszlosc zgłasza lead, „zaczną obowiązywać” i uwagę aktu (wykrywa błąd). Nie zgłasza nagłówka „Co się zmienia 11 stycznia 2027 r.” (szyk „się zmienia”) ani „Do tego dnia § 30 … określa”; pierwszą lukę zamyka D-n5."
+  },
+  {
+   "id": "D-7",
+   "werdykt": "czesciowo",
+   "waga": "srednia",
+   "uzasadnienie": "Cztery wskazane miejsca są prawdziwe i naprawione (oraz piąte w waznosc-uprawnien-udt), ale lista jest niepełna: zostało 8 sklejeń w 8 narzędziach, w tym jedno na poprawianej stronie rownowazny-czas-pracy („to6 zmian”). Astro skleja też słowo z tagiem po złamaniu wiersza (</sup>, <span>), nie tylko z {wyrażeniem}.",
+   "dowod": "innerText na :4330: „czyli45,00 zł”, „czyli251 dni”, „czyli14 dni”, „roboczy.Terminy”, „inna.Potwierdzenie”; na :4333 zniknęły. Pozostałe na :4333: zob. D-n1.",
+   "poprawka": "Dołożyć poprawki z D-n1.",
+   "testy": "Wzorzec w nowy-rok.spec.ts wymaga co najmniej 2 cyfr i 3 liter przed kropką, więc przepuszcza „to6”, „co15”, „zł.GUS”, „1542Kodeksu”, „1513w”, „niezdolności,841,05”, „10poziom/10dla”. Nowy wzorzec w D-n5."
+  },
+  {
+   "id": "D-8",
+   "werdykt": "czesciowo",
+   "waga": "srednia",
+   "uzasadnienie": "Zdanie z datą sprawdzenia jest poprawne i nie zestarzeje się jako fałsz. Zostało drugie zdanie o przyszłości w FAQ tej samej strony: „stopy na 2027 r. poda ustawa budżetowa na 2027 r.” (D-n3).",
+   "dowod": "API Sejmu, 24.12.2026: tytuł „budżetowa na rok 2027” 0 trafień; wśród 1769 pozycji Dz.U. 2026 jest tylko okołobudżetowa poz. 1747. Budżet na 2026 r.: poz. 62, ogłoszony 20.01.2026 r. :4333, zegar 2027: „Stopy FP, FS i FGŚP jak w 2026 r.: 24 grudnia 2026 r. ustawy budżetowej na 2027 r. nie było jeszcze w Dzienniku Ustaw.”",
+   "poprawka": "Wdrożoną zostawić, dołożyć D-n3.",
+   "testy": "Obecne testy nie wykryłyby żadnego z tych zdań (bez pełnej daty). Dodać w E2E kosztu: rok 2027 → [data-w=\"uwaga\"] zawiera „24 grudnia 2026 r. ustawy budżetowej na 2027 r. nie było jeszcze w Dzienniku Ustaw” i nie zawiera „jeszcze nie ogłoszono”."
+  },
+  {
+   "id": "D-9",
+   "werdykt": "potwierdzone",
+   "waga": "niska",
+   "uzasadnienie": "choroba-zawodowa: nowe zdanie jest prawdziwe co do treści i daty. Czytane przed 1 stycznia („Nowy tryb … obowiązuje od 1 stycznia 2027 r.”) też jest prawdziwe. Część fundusz-socjalny robi partia A.",
+   "dowod": "DU_2026_26.txt: art. 17 pkt 3 (nowy art. 16 ustawy wypadkowej: o uszczerbku orzeka lekarz orzecznik na zasadach ustawy systemowej) i art. 43 pkt 3: „art. 17–25 […] wchodzą w życie z dniem 1 stycznia 2027 r.”",
+   "poprawka": "Wdrożona, poprawna.",
+   "testy": "Funkcja z nowy-rok.spec.ts uruchomiona na :4330 zgłasza zdanie z choroby zawodowej (3 daty) i z funduszu (2028-01-02), na :4333 choroba czysta."
+  },
+  {
+   "id": "D-10",
+   "werdykt": "czesciowo",
+   "waga": "niska",
+   "uzasadnienie": "Zmiana daty jest uzasadniona: przeczytałem wszystkie 7 nowel i żadna nie zmienia art. 21 ust. 1 pkt 148, 152–154 ani ust. 39, 43–48. Pominięto jednak wpis pit2025 w prawo.ts, pokazywany na tej samej stronie: lista zmian kończy się na poz. 1371, a data to „sprawdzono 13 listopada 2026”, obok zdania „sprawdziliśmy 24 grudnia 2026 r.”. Poz. 1541 zmienia za to art. 26 ust. 1, wymieniony w tym wpisie, więc proste dopisanie jej do listy „nie dotyczą” byłoby błędem.",
+   "dowod": "DU/1991/350 w API („Akty zmieniające”): po 1371 są 1541, 1542, 1556, 1585, 1586, 1609, 1733. 1541 art. 1: uchyla art. 26 ust. 1 pkt 6a (internet) i ust. 6h, zmienia pkt 9 lit. c (krew), do dochodów od 1.01.2027 r. (art. 4 ust. 1); 1542 art. 4: art. 21 ust. 1 pkt 63a–63b i ust. 5a–5cd; 1556 art. 109: pkt 114a; 1585 art. 1: m.in. art. 21 ust. 1 pkt 130–130d, art. 22 ust. 1ta–1tb, bez art. 22 ust. 2; 1586: pkt 157 i ust. 49; 1609 art. 11: pkt 161; 1733 art. 27: pkt 140a.",
+   "poprawka": "src/data/prawo.ts, pit2025.uwaga: «1287, 1347, 1354, 1371; 1347 od 1 grudnia 2026 r. i 1354 od 1 stycznia 2027 r. zmieniają tylko art. 14 ust. 2) tych przepisów nie dotyczą» → «1287, 1347, 1354, 1371, 1542, 1556, 1585, 1586, 1609, 1733; 1347 od 1 grudnia 2026 r. i 1354 od 1 stycznia 2027 r. zmieniają tylko art. 14 ust. 2) tych przepisów nie dotyczą, a Dz.U. 2026 poz. 1541 od dochodów z 2027 r. uchyla w art. 26 ust. 1 pkt 6a (ulga na internet) i zmienia pkt 9 lit. c (krwiodawstwo)»; sprawdzono: '2026-12-24'.",
+   "testy": "zerowy-pit.test.ts sprawdza samą datę. Dodać: AKTY.pit2025.sprawdzono >= PRZEPISY_SPRAWDZONO (dziś '2026-11-13' < '2026-12-24', test nie przechodzi)."
+  },
+  {
+   "id": "D-11",
+   "werdykt": "odrzucone",
+   "waga": "niska",
+   "uzasadnienie": "To świadomy przykład, nie błąd. nadgodziny-sredniotygodniowe: 184 h i 10 h są dobrane do listopada 2026 r. (184 − 10 − 160 = 14), a ten sam rachunek stoi w FAQ i „Jak liczymy”; przestawienie samego miesiąca dałoby wynik niezgodny z objaśnieniem. rownowazny-czas-pracy: ten sam miesiąc jest w FAQ i przykładzie, a brak przestawiania jest wprost zapisany w teście daty-domyslne.spec.ts. Oba wyniki podają pełny okres, a lista lat uzupełnia się do bieżącego +1.",
+   "dowod": "Stała START z komentarzem „rok przykładu” w obu plikach; daty-domyslne.spec.ts: „if (slug !== 'rownowazny-czas-pracy') await expect(…).toHaveValue('2029')”. :4333, zegar 2027-03-01: „nadgodzin średniotygodniowych w okresie 1–30 listopada 2026 r.”, „1 listopada 2026 r. – 30 listopada 2026 r., 30 dni”; lista 2025–2028.",
+   "poprawka": "Bez zmian w kodzie. Wystarczy wpisać oba slugi jako jawne wyjątki w teście (D-n5).",
+   "testy": "Wyjątek PRZYKLAD_STALY = ['nadgodziny-sredniotygodniowe', 'rownowazny-czas-pracy'] w nowy-rok.spec.ts."
+  }
+ ],
+ "nowe": [
+  {
+   "id": "D-n1",
+   "slug": "rownowazny-czas-pracy, praca-w-ciazy, dorabianie-do-renty, dni-wolne-od-pracy, praca-w-sobote, halas-w-pracy, waznosc-uprawnien-udt, czy-potrzebne-uprawnienia-udt",
+   "wymiar": "tresc-ux",
+   "waga": "srednia",
+   "plik": "src/pages/narzedzia/rownowazny-czas-pracy.astro",
+   "linia": 168,
+   "zdanie": "„ten sam miesiąc to6 zmian”, „na stojąco co15 minut”, „częściowej niezdolności,841,05 zł”, „art. 154²Kodeksu pracy”, „art. 151³w związku”, „10^(poziom/10)dla wszystkich”, „333,88 zł.GUS mógł już ogłosić” (dwa narzędzia UDT, widoczne od 11.02.2027 r.)",
+   "problem": "Sklejone słowa pominięte w D-7. Dwa miejsca z GUS pojawią się dopiero po 10.02.2027 r., gdy skrypt odsłoni akapit.",
+   "dowod": "innerText main na :4333 (wszystkie 116 narzędzi × 4 daty) i skan źródeł: wiersz kończy się tekstem albo </sup>, a następny zaczyna się od {, <span albo tekstu.",
+   "poprawka": "Przenieść do jednego wiersza: rownowazny:168–169 «to {p24.pelneZmiany} zmian»; praca-w-ciazy:99–100 «na stojąco co {STANIE.blokMin} minut»; dorabianie-do-renty:119–120 «niezdolności, {zl(maks.rodzinna)}»; dni-wolne-od-pracy:135–136 «154<sup>2</sup> Kodeksu pracy»; praca-w-sobote:125–126 «151<sup>3</sup> w związku»; halas-w-pracy:128–129 «10<sup>poziom/10</sup> dla wszystkich»; waznosc-uprawnien-udt:165–166 i czy-potrzebne-uprawnienia-udt:266–267 «{oplata}. <span data-gus-nowsza …». Test: wzorzec z D-n5."
+  },
+  {
+   "id": "D-n2",
+   "slug": "zasilek-dla-bezrobotnych",
+   "wymiar": "prawo",
+   "waga": "srednia",
+   "plik": "src/pages/narzedzia/zasilek-dla-bezrobotnych.astro",
+   "linia": 177,
+   "zdanie": "„Kwoty zasiłku na ten dzień nie są jeszcze ogłoszone (waloryzacja co roku od 1 czerwca).” i „kwota po waloryzacji z 1 czerwca, jeszcze nieogłoszona” (linie 96 i 217)",
+   "problem": "Ten sam błąd co D-2: strona wie tylko, że kwot nie ma w danych. Po obwieszczeniu, a przed przebudową, zdanie będzie fałszywe, a po 1.06.2027 r. domyślna data daje błąd i ten komunikat.",
+   "dowod": "Obwieszczenie na 2026 r. (M.P. 2026 poz. 268) ukazało się 2026-03-09, prawie 3 miesiące przed 1 czerwca, więc w 2027 r. zdanie może być fałszywe już w marcu. Playwright :4333, zegar 2027-06-02, 2027-09-20 i 2027-12-31: wynik „—” i komunikat; zegar 2026-12-24, 2027-01-02 i 2027-03-01: odcinek od 1 czerwca 2027 r. „jeszcze nieogłoszona”.",
+   "poprawka": "Linie 96 i 217: «kwoty po waloryzacji z 1 czerwca nie mamy jeszcze w danych». Linia 177: «Nie mamy jeszcze w danych kwot zasiłku na ten dzień (waloryzacja co roku od 1 czerwca).» Test E2E: #b-data = 2027-06-02 → alert zawiera „Nie mamy jeszcze w danych kwot zasiłku”; w nowy-rok.spec.ts wzorzec /kwoty zasiłku/ zmienić na /kwot(y)? zasiłku/."
+  },
+  {
+   "id": "D-n3",
+   "slug": "koszt-pracodawcy",
+   "wymiar": "prawo",
+   "waga": "niska",
+   "plik": "src/pages/narzedzia/koszt-pracodawcy.astro",
+   "linia": 33,
+   "zdanie": "„stopy na 2027 r. poda ustawa budżetowa na 2027 r.”",
+   "problem": "Czas przyszły bez daty: po ogłoszeniu ustawy budżetowej (w tym roku ok. 20 stycznia) zdanie będzie nieaktualne; pominięte w D-8.",
+   "dowod": "faq[1] w bieżącym drzewie; Dz.U. 2026 poz. 62 ogłoszony 20.01.2026 r.",
+   "poprawka": "«stopy na 2027 r. określa ustawa budżetowa na 2027 r.»: prawdziwe przed ogłoszeniem i po nim."
+  },
+  {
+   "id": "D-n4",
+   "slug": "brutto-netto, zlecenie-netto, koszt-pracodawcy, wyplata-z-nadgodzinami, kalkulator-nadgodzin, kalkulator-l4, zasilek-opiekunczy, zasilek-macierzynski, placa-minimalna, kalkulator-ppk, stawka-godzinowa, dodatek-za-prace-w-nocy, dyzur-w-pracy, wynagrodzenie-za-przestoj, praca-w-niedziele, odszkodowanie-za-wypadek-przy-pracy, odszkodowanie-za-zwolnienie, odprawa-posmiertna, zakaz-konkurencji, zwrot-kosztow-szkolenia, okres-zasilkowy, kalkulator-urlopu, dni-robocze, pracownik-mlodociany, praca-w-ciazy, powierzchnia-na-pracownika, przerwy-w-pracy, halas-w-pracy, drgania-w-pracy",
+   "wymiar": "tresc-ux",
+   "waga": "srednia",
+   "plik": "src/lib/narzedzia/formularz.ts",
+   "linia": 57,
+   "zdanie": "Po błędzie główny wynik to „—”, a szczegóły w .wynik-lista zostają z poprzednich danych",
+   "problem": "Ta sama wada co D-3, ale w ok. 29 narzędziach: obok komunikatu błędu stoją kwoty i daty z innych danych.",
+   "dowod": "Playwright :4333, zegar 24.12.2026, każde widoczne pole tekstowe = „abc”, a data pusta, 450 ms: widoczny alert, główny wynik „—”, a np. brutto-netto nadal „Składka emerytalna 585,60 zł”, koszt-pracodawcy „Rentowa 390,00 zł”, kalkulator-l4 „138,06 zł (80%)”, zasilek-macierzynski „51 222,64 zł”, dni-robocze święta z poprzedniego zakresu. Automat wskazał 39 narzędzi; pominąłem te, w których zostają tylko stałe teksty (np. limit hotelu w delegacjach). Listę zawęziłem po treści pól, nie sprawdzałem każdego kodu.",
+   "poprawka": "Wspólna funkcja w formularz.ts: wyczyscWynik(form) ustawia „—” we wszystkich .kalkulator-wynik .wynik-lista dd[data-w] i ukrywa zależną od danych .wynik-uwaga[data-w]; wołać ją w gałęzi błędu wymienionych narzędzi. Nie robić tego w pokazBlad: część błędów dotyczy jednego pola przy ważnym wyniku (np. waznosc-uprawnien-sep, wniosek). Osobny pakiet, nie blokuje partii D. Test: pętla po tych slugach w formularze.spec.ts (pierwsze pole = „abc” albo pusta data → żadne dd[data-w] nie zawiera cyfr z poprzedniego wyniku)."
+  },
+  {
+   "id": "D-n5",
+   "slug": "(test)",
+   "wymiar": "testy",
+   "waga": "srednia",
+   "plik": "tests/e2e/nowy-rok.spec.ts",
+   "linia": 60,
+   "zdanie": "Wzorzec sklejonych słów, lista select[data-rok-biezacy], wzorzec czasu przyszłego",
+   "problem": "Test przepuszcza 8 sklejeń z D-n1, listy lat bez atrybutu data-rok-biezacy i szyk „się zmienia”. Pole `bledne` jest zbierane, ale nieużywane.",
+   "dowod": "Wzorzec poniżej uruchomiony na innerText 116 narzędzi × 4 daty: na :4333 trafia dokładnie 8 miejsc z D-n1 i „zmianaPip2026” (D-n6), bez fałszywych trafień; na :4330 dodatkowo wszystkie miejsca z D-7. Bez atrybutu były na starym kodzie: koszt-pracodawcy, ulga-na-dzieci, zwrot-podatku-pit-37.",
+   "poprawka": "1) sklejone = /[a-ząćęłńóśźż]{2,}\\d|\\d[A-ZĄĆĘŁŃÓŚŹŻ]?[a-ząćęłńóśźż]{4,}|(?:zł|[a-ząćęłńóśźż]{3,})\\.[A-ZĄĆĘŁŃÓŚŹŻ][A-Za-ząćęłńóśźżĄĆĘŁŃÓŚŹŻ]{2,}|[a-ząćęłńóśźż]{3,},\\d|\\dw\\s|r\\.\\./ po usunięciu «10·log10» z tekstu. 2) listy: wszystkie main select, których każda opcja ma wartość /^20\\d\\d$/, z wyjątkami PRZYKLAD_STALY (D-11); fundusz-socjalny i swiadczenie-urlopowe mają własny komunikat (partia A). 3) do PRZYSZLOSC dodać «się zmienia» (sprawdzone: zgłasza stary nagłówek temperatury, na :4333 bez nowych trafień). 4) `bledne` usunąć albo sprawdzać: poza BRAK_KWOT ma być 0."
+  },
+  {
+   "id": "D-n6",
+   "slug": "sad-pracy-czy-pip, swiadectwo-pracy, monitoring-w-pracy, fundusz-socjalny",
+   "wymiar": "tresc-ux",
+   "waga": "niska",
+   "plik": "src/data/prawo.ts",
+   "linia": 772,
+   "zdanie": "„Dz.U. 2026 poz. 473 (wpis zmianaPip2026); Dz.U. 2025 poz. 368…”",
+   "problem": "Nazwa wpisu z kodu jest widoczna dla czytelnika w wykazie przepisów czterech narzędzi.",
+   "dowod": "innerText na :4333; jedyne takie miejsce w src/data.",
+   "poprawka": "Usunąć « (wpis zmianaPip2026)». Test: wzorzec z D-n5."
+  },
+  {
+   "id": "D-n7",
+   "slug": "wyplata-z-nadgodzinami",
+   "wymiar": "tresc-ux",
+   "waga": "niska",
+   "plik": "src/pages/narzedzia/wyplata-z-nadgodzinami.astro",
+   "linia": 44,
+   "zdanie": "Akapit „Nie mamy jeszcze danych na 2028 r.” pod listą roku",
+   "problem": "Siatka ma items-end, więc po dopisaniu akapitu pole „Rok” jest o 44 px wyżej niż „Miesiąc”. Skutek uboczny poprawki D-4, widoczny dopiero w roku bez kwot.",
+   "dowod": "Zrzut :4333, zegar 2028-01-02, 1280 px: top miesiąca 621, roku 577. W pozostałych 14 narzędziach pola w jednym rzędzie są równo albo jedno pod drugim (w zasilek-macierzynski 24 px różnicy daje zawinięta etykieta środkowego pola, niezależnie od poprawki).",
+   "poprawka": "Usunąć items-end z siatki miesiąc/rok (obie etykiety są jednowierszowe)."
+  },
+  {
+   "id": "D-n8",
+   "slug": "swiadczenie-rehabilitacyjne, temperatura-w-pracy",
+   "wymiar": "tresc-ux",
+   "waga": "niska",
+   "plik": "src/pages/narzedzia/swiadczenie-rehabilitacyjne.astro",
+   "linia": 78,
+   "zdanie": "„100% (M.P. 2026 poz. 1159 (bez waloryzacji))”",
+   "problem": "Nawias w nawiasie, a obwieszczenie podaje 97,43%, nie 100%. W temperatura-w-pracy został nieużywany import dzisWPolsce (linia 6).",
+   "dowod": ":4333, zegar 2027-01-02, pole „Wskaźnik waloryzacji”; grep dzisWPolsce w temperatura-w-pracy.astro.",
+   "poprawka": "W SSR (78) i w skrypcie (163): przy wskaznik === 100 pisać «bez waloryzacji (M.P. 2026 poz. 1159)»; w WSKAZNIKI źródła bez dopisku «(bez waloryzacji)», bo tabela ma go w kolumnie wskaźnika; dostosować test jednostkowy. Usunąć import z linii 6."
+  }
+ ],
+ "do_stanu": [
+  {
+   "sprawa": "Ulga na internet (art. 26 ust. 1 pkt 6a ustawy o PIT) uchylona dla dochodów od 1.01.2027 r. (Dz.U. 2026 poz. 1541), z zachowaniem dla osób, które pierwszy raz skorzystają w zeznaniu za 2026 r. (art. 5)",
+   "kiedy_sprawdzic": "przy dodaniu 2027 r. do LATA_PIT",
+   "gdzie_w_kodzie": "src/pages/narzedzia/zwrot-podatku-pit-37.astro:202, src/lib/narzedzia/pit-roczny.ts:64"
+  },
+  {
+   "sprawa": "Wskaźnik waloryzacji ZUS na II kwartał 2027 r.",
+   "kiedy_sprawdzic": "2027-02-20",
+   "gdzie_w_kodzie": "WSKAZNIKI w src/lib/narzedzia/swiadczenie-rehabilitacyjne.ts"
+  }
+ ],
+ "nie_sprawdzono": [
+  "Testu tests/e2e/nowy-rok.spec.ts nie uruchamiałem (zakaz playwright test): jego funkcję czasu przyszłego i nowe wzorce uruchomiłem na zebranych tekstach obu wersji, resztę oceniłem z kodu.",
+  "Poprawek z drzewa roboczego po commicie c514bc4 (m.in. 45d566c) nie oceniałem; pomiary dotyczą podglądów :4330 i :4333.",
+  "Zdania o przyszłości w wynikach innych niż domyślne sprawdzałem tylko wyszukiwaniem w kodzie, nie w przeglądarce.",
+  "Zachowania przy powrocie „Wstecz” (bfcache) dla akapitu o braku roku nie sprawdzałem."
+ ]
+}

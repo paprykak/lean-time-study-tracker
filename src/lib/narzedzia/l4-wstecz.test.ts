@@ -69,13 +69,17 @@ describe('teksty wyniku', () => {
     expect(psych.opis).toContain('§ 7 ust. 4');
     expect(psych.odKiedy).toContain('psychiatra w jednej sytuacji wcześniej');
   });
-  it('dzień badania i następny bez warunków; 2.–4. dzień z warunkiem; 5. za późno', () => {
+  it('dzień badania i następny: tak; 2. i dalszy: tak, jeśli L4 zacznie się wcześniej (§ 7 ust. 1, § 8)', () => {
     expect(opisL4('2026-11-13', '2026-11-13', 'inny', DZIS).werdykt).toBe('Tak');
     expect(opisL4('2026-11-13', '2026-11-14', 'inny', DZIS).opis).toContain('w dniu następującym po dniu badania');
-    expect(opisL4('2026-11-13', '2026-11-16', 'inny', DZIS).werdykt).toBe('Tylko w dwóch sytuacjach');
+    const pon = opisL4('2026-11-13', '2026-11-16', 'inny', DZIS); // wizyta w piątek, nieobecność od poniedziałku
+    expect(pon.werdykt).toBe('Tak, jeśli L4 zacznie się wcześniej');
+    expect(pon.opis).toMatch(/^To 3\. dzień po wizycie\. .*§ 7 ust\. 1.*§ 8.*tylko wtedy.*§ 7 ust\. 2/);
     const za = opisL4('2026-11-13', '2026-11-18', 'inny', DZIS);
-    expect(za.werdykt).toBe('Nie, to za daleko od wizyty');
-    expect(za.opis).toBe('To 5 dni po dniu wizyty, a zwolnienie może zacząć się najpóźniej 4. dnia po dniu badania (§ 7 ust. 2). Na zwolnienie od tej daty wizyta musiałaby się odbyć najwcześniej 17 listopada 2026 r. (dzień przed początkiem), a przy dniach wolnych zaraz po wizycie albo w trakcie wcześniejszego L4 najwcześniej 14 listopada 2026 r. (4 dni przed początkiem).');
+    expect(za.werdykt).toBe('Tak, jeśli L4 zacznie się wcześniej');
+    expect(za.opis).toContain('To 5 dni po dniu wizyty. Zwolnienie od dnia wizyty albo od dnia następnego (§ 7 ust. 1) może objąć także ten dzień');
+    expect(za.opis).toContain('Zacząć się dopiero tego dnia nie może: najpóźniejszy początek to 4. dzień po dniu badania (§ 7 ust. 2). Na zwolnienie od tej daty wizyta musiałaby się odbyć najwcześniej 17 listopada 2026 r. (dzień przed początkiem)');
+    expect(za.opis).toContain('najwcześniej 14 listopada 2026 r. (4 dni przed początkiem).');
   });
   it('nieobecność dopiero będzie: termin i uprzedzenie z § 2 ust. 1', () => {
     const o = opisL4('2026-11-13', '2026-11-16', 'inny', '2026-11-13');
@@ -93,6 +97,7 @@ describe('teksty wyniku', () => {
   });
   it('drugi dzień w sobotę albo w Boże Narodzenie: uwaga o dniu wolnym', () => {
     expect(opisL4('2026-11-13', '2026-11-13', 'inny', '2026-11-13').uwagi.join(' ')).toContain('14 listopada 2026 r. to sobota');
+    expect(opisL4('2026-12-23', '2026-12-23', 'inny', '2026-12-23').uwagi.join(' ')).toContain('24 grudnia 2026 r. to Wigilia Bożego Narodzenia');
     expect(opisL4('2026-12-23', '2026-12-24', 'inny', '2026-12-23').uwagi.join(' ')).toContain('25 grudnia 2026 r. to');
     expect(opisL4('2026-11-13', '2026-11-17', 'inny', '2026-11-13').uwagi).toEqual([]);
   });

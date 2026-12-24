@@ -17,7 +17,7 @@ export const HASLA: Record<string, string[]> = {
   'kalkulator-l4': ['chorobowe', 'zwolnienie lekarskie', 'choroba', 'zasiłek chorobowy', 'e-ZLA', 'ile dostanę na L4'],
   'okres-zasilkowy': ['chorobowe', '182 dni', 'długie zwolnienie'],
   'zwolnienie-na-l4': ['choroba', 'wypowiedzenie na L4', 'art. 53', 'zwalniają mnie na L4'],
-  'l4-po-zwolnieniu': ['choroba po pracy', 'po umowie'],
+  'l4-po-zwolnieniu': ['choroba po pracy', 'po umowie', 'lekarskie po końcu umowy'],
   'swiadczenie-rehabilitacyjne': ['po L4', 'po 182 dniach', 'rehabilitacyjne'],
   'brutto-netto': ['pensja', 'wypłata', 'na rękę', 'pasek', 'netto', 'ile dostanę', 'najniższa krajowa na rękę', 'najniższa krajowa netto'],
   'zlecenie-netto': ['umowa zlecenie', 'na rękę', 'student'],
@@ -41,7 +41,7 @@ export const HASLA: Record<string, string[]> = {
   'wynagrodzenie-za-urlop': ['urlopowe', 'płatny urlop', 'ile za urlop', 'wynagrodzenie za urlop wypoczynkowy'],
   'urlop-okolicznosciowy': ['ślub', 'pogrzeb', 'narodziny dziecka', 'okolicznościowy', 'krwiodawca'],
   'wolne-na-dziecko': ['opieka nad dzieckiem', '2 dni', 'siła wyższa', 'art. 188'],
-  'rodzic-w-pracy': ['dziecko', 'praca zdalna', 'elastyczny czas', 'rodzic'],
+  'rodzic-w-pracy': ['dziecko', 'praca zdalna', 'elastyczny czas', 'rodzic', 'dziecko do lat 8', 'praca w nocy dziecko do 8 lat'],
   'urlop-ojcowski': ['tata', 'ojciec', 'narodziny dziecka'],
   'urlop-wychowawczy': ['wychowawczy', 'dziecko', 'opieka nad dzieckiem'],
   'dni-wolne-od-pracy': ['święta', 'długi weekend', 'kalendarz', 'mostek', 'święto w sobotę', 'Boże Ciało', '11 listopada'],
@@ -146,10 +146,10 @@ export const HASLA: Record<string, string[]> = {
   'fundusz-socjalny': ['ZFŚS', 'socjal', 'socjalne z pracy', 'fundusz socjalny w pracy', 'fundusz socjalny ile na pracownika', 'ZFŚS od ilu pracowników', 'czy każdy pracodawca musi mieć fundusz socjalny', 'odpis na ZFŚS', 'fundusz socjalny dla emerytów', 'bony świąteczne dla pracowników', 'paczki świąteczne', 'zapomoga z funduszu socjalnego', 'regulamin ZFŚS', 'kryterium socjalne', 'dofinansowanie z funduszu socjalnego', 'wczasy pod gruszą zasady', 'wczasy pod gruszą dla kogo', 'pożyczka mieszkaniowa z funduszu socjalnego', 'kolonie dla dzieci z funduszu socjalnego'],
   // Pakiet „luki” (2026-11-15): podpowiedzi Google „l4 wstecz”, „zwolnienie lekarskie wstecz ile dni”, „czy muszę dostarczyć l4”,
   // „kiedy trzeba powiadomić pracodawcę o l4”, „kiedy zwolnienie jest widoczne w pue”, „zwolnienie ile dni do przodu”.
-  'l4-wstecz': ['L4 wstecz', 'zwolnienie lekarskie wstecz', 'zwolnienie z datą wsteczną', 'ile dni wstecz L4', 'L4 od psychiatry wstecz', 'L4 do przodu', 'powiadomienie pracodawcy o L4', 'zgłoszenie L4 pracodawcy', 'dostarczenie L4', 'czy muszę dostarczyć L4', 'kiedy pracodawca widzi L4', 'L4 widoczne na PUE'],
+  'l4-wstecz': ['L4 wstecz', 'zwolnienie lekarskie wstecz', 'zwolnienie z datą wsteczną', 'L4 ile wstecz', 'L4 od psychiatry wstecz', 'L4 do przodu', 'powiadomienie pracodawcy o L4', 'zgłoszenie L4 pracodawcy', 'dostarczenie L4', 'czy muszę dostarczyć L4', 'kiedy pracodawca widzi L4', 'L4 widoczne na PUE', 'dzwonić do pracy o chorobie', 'zgłosić chorobę', 'zwolnienie lekarskie do tyłu'],
   // Podpowiedzi „czy pracodawca może zmusić do nadgodzin”, „odmowa nadgodzin”, „czy muszę zostać po godzinach”,
   // „czy nadgodziny są obowiązkowe”, „odmowa nadgodzin dziecko do lat 8”, „nadgodziny ile maksymalnie”.
-  'odmowa-nadgodzin': ['odmowa nadgodzin', 'czy muszę zostać po godzinach', 'zostać po godzinach', 'każą zostać dłużej', 'czy nadgodziny są obowiązkowe', 'zmuszanie do nadgodzin', 'nadgodziny w ciąży', 'nadgodziny dziecko do lat 8', 'nadgodziny bez zgody', 'limit nadgodzin', 'nadgodziny ile maksymalnie', '150 godzin nadliczbowych'],
+  'odmowa-nadgodzin': ['odmowa nadgodzin', 'czy muszę zostać po godzinach', 'zostać po godzinach', 'każą zostać dłużej', 'czy nadgodziny są obowiązkowe', 'zmuszanie do nadgodzin', 'nadgodziny w ciąży', 'nadgodziny dziecko do lat 8', 'nadgodziny bez zgody', 'limit nadgodzin', 'nadgodziny ile maksymalnie', '150 godzin nadliczbowych', 'przymusowe nadgodziny', 'nadgodziny przy awarii'],
 };
 
 /**

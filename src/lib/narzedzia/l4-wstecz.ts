@@ -95,6 +95,12 @@ export interface OpisL4 {
 
 const dni = (n: number) => odmiana(n, ['dzień', 'dni', 'dni']);
 
+// § 7 ust. 1–2 ogranicza początek zwolnienia, a nie dni, które ono obejmuje (koniec: § 8), więc dzień 2. i dalszy
+// po wizycie może objąć zwolnienie, które zaczęło się wcześniej.
+const WCZESNIEJ = 'Tak, jeśli L4 zacznie się wcześniej';
+const OBEJMIE =
+  'Zwolnienie od dnia wizyty albo od dnia następnego (§ 7 ust. 1) może objąć także ten dzień, jeśli lekarz uzna, że tak długo trzeba powstrzymać się od pracy (§ 8). Praca zarobkowa w dniach objętych zwolnieniem odbiera zasiłek za cały jego okres (art. 17 ust. 1 pkt 1 ustawy zasiłkowej).';
+
 /**
  * Teksty wyniku dla strony i skryptu (jedna funkcja, żeby HTML z buildu i przeliczenie w przeglądarce mówiły to samo).
  * @param badanie dzień wizyty u lekarza (badania)
@@ -123,11 +129,11 @@ export function opisL4(badanie: string, poczatek: string, lekarz: Lekarz, dzis: 
     werdykt = 'Tak';
     opis = roznica === 0 ? 'Zwolnienie może zacząć się w dniu badania (§ 7 ust. 1).' : 'Zwolnienie może zacząć się w dniu następującym po dniu badania (§ 7 ust. 1).';
   } else if (p === 'pozniej-warunek') {
-    werdykt = 'Tylko w dwóch sytuacjach';
-    opis = `To ${roznica}. dzień po wizycie. Tak późny początek jest możliwy tylko wtedy, gdy zaraz po dniu badania są dni wolne od pracy albo gdy badanie odbywa się w trakcie wcześniejszego zwolnienia (§ 7 ust. 2).`;
+    werdykt = WCZESNIEJ;
+    opis = `To ${roznica}. dzień po wizycie. ${OBEJMIE} Zacząć się dopiero tego dnia może tylko wtedy, gdy zaraz po dniu badania są dni wolne od pracy albo gdy badanie odbywa się w trakcie wcześniejszego zwolnienia (§ 7 ust. 2).`;
   } else {
-    werdykt = 'Nie, to za daleko od wizyty';
-    opis = `To ${dni(roznica)} po dniu wizyty, a zwolnienie może zacząć się najpóźniej 4. dnia po dniu badania (§ 7 ust. 2). Na zwolnienie od tej daty wizyta musiałaby się odbyć najwcześniej ${dataPoPolsku(dodajDni(poczatek, -1))} (dzień przed początkiem), a przy dniach wolnych zaraz po wizycie albo w trakcie wcześniejszego L4 najwcześniej ${dataPoPolsku(dodajDni(poczatek, -PO_BADANIU_MAKS))} (4 dni przed początkiem).`;
+    werdykt = WCZESNIEJ;
+    opis = `To ${dni(roznica)} po dniu wizyty. ${OBEJMIE} Zacząć się dopiero tego dnia nie może: najpóźniejszy początek to 4. dzień po dniu badania (§ 7 ust. 2). Na zwolnienie od tej daty wizyta musiałaby się odbyć najwcześniej ${dataPoPolsku(dodajDni(poczatek, -1))} (dzień przed początkiem), a przy dniach wolnych zaraz po wizycie albo w trakcie wcześniejszego L4 najwcześniej ${dataPoPolsku(dodajDni(poczatek, -PO_BADANIU_MAKS))} (4 dni przed początkiem).`;
   }
 
   const termin = terminZawiadomienia(poczatek);

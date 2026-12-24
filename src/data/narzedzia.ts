@@ -941,7 +941,7 @@ export const NARZEDZIA: Narzedzie[] = [
     nazwa: 'L4 wstecz i zawiadomienie pracodawcy',
     krotko: 'Ile dni wstecz lekarz może wystawić L4, od kiedy zacznie się zwolnienie i do kiedy zgłosić je pracodawcy.',
     kategoria: 'wynagrodzenie',
-    przepisy: ['zaswiadczeniaLekarskie', 'usprawiedliwianieNieobecnosci', 'zasilkowaZaswiadczenia', 'kodeksPracy'],
+    przepisy: ['zaswiadczeniaLekarskie', 'usprawiedliwianieNieobecnosci', 'zasilkowaZaswiadczenia', 'zawodyLekarza', 'kodeksPracy'],
     sprawdzono: '2026-11-15',
   },
   {
