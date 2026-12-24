@@ -1,0 +1,217 @@
+---
+// Zmiany w prawie pracy, zasiłkach i PIT od stycznia 2027 r.: lista filtrowana sytuacją, liczby 2026/2027, co się nie
+// zmienia i kolejne daty. Treść zmian, źródła i teksty wyniku: src/lib/narzedzia/zmiany-2027.ts (testy obok).
+// Bez JavaScriptu widać wszystkie zmiany ze stanem na dzień budowania.
+import StronaNarzedzia from '../../components/narzedzia/StronaNarzedzia.astro';
+import { NARZEDZIA } from '../../data/narzedzia';
+import { PLACA_MINIMALNA } from '../../data/prawo';
+import { minimalnaPodstawa } from '../../lib/narzedzia/chorobowe';
+import { swietaWSobote, wymiarOkresu } from '../../lib/narzedzia/czas-pracy';
+import { liczba, zl } from '../../lib/narzedzia/format';
+import { ROKI_KOSZTU } from '../../lib/narzedzia/koszt-pracodawcy';
+import { netto } from '../../lib/narzedzia/netto';
+import { SYTUACJE, ZMIANY, kiedy, opisZmian } from '../../lib/narzedzia/zmiany-2027';
+import { dataPoPolsku, dzisWPolsce } from '../../lib/narzedzia/terminy';
+
+const dzis = dzisWPolsce();
+const start = opisZmian([], dzis);
+const p26 = PLACA_MINIMALNA[2026];
+const p27 = PLACA_MINIMALNA[2027];
+const na26 = netto({ brutto: p26.miesiecznie }).netto;
+const na27 = netto({ brutto: p27.miesiecznie }).netto;
+const wSobote = swietaWSobote(2027).map((s) => dataPoPolsku(s.data).replace(' 2027 r.', ''));
+// Stan przeglądu aktów: jedna data z rejestru narzędzi.
+const stan = dataPoPolsku(NARZEDZIA.find((n) => n.slug === 'zmiany-w-prawie-pracy-2027')!.sprawdzono);
+const kwota = (x: number) => `${liczba(x)} zł`;
+
+const faq = [
+  {
+    pytanie: 'Co się zmienia w prawie pracy od 1 stycznia 2027 r.?',
+    odpowiedz: `Rośnie płaca minimalna do ${kwota(p27.miesiecznie)} brutto i minimalna stawka na zleceniu do ${zl(p27.stawkaGodzinowa)} (Dz.U. 2026 poz. 1213). Przy dwóch pracach lekarz może na Twoje żądanie nie wystawić zwolnienia z jednej z nich (art. 17 ust. 1d ustawy zasiłkowej), a sprzeciw od orzeczenia lekarza orzecznika ZUS rozpatruje inny lekarz orzecznik zamiast komisji lekarskiej (art. 85f ustawy o systemie ubezpieczeń społecznych). Od 11 stycznia 2027 r. obowiązuje górna granica temperatury w pracy.`,
+  },
+  {
+    pytanie: 'Ile wyniesie najniższa krajowa na rękę w 2027 r.?',
+    odpowiedz: `Z ${kwota(p27.miesiecznie)} brutto zostaje ${zl(na27)} na rękę przy zwykłych kosztach 250 zł, złożonym PIT-2 i bez PPK. W 2026 r. było ${zl(na26)}, czyli przybywa ${zl(na27 - na26)} miesięcznie.`,
+  },
+  {
+    pytanie: 'Czy pracodawca musi podpisać aneks, żeby podnieść pensję do płacy minimalnej?',
+    odpowiedz: 'Wyższa płaca minimalna obowiązuje z mocy rozporządzenia od 1 stycznia, także bez aneksu. Gdy pensja za miesiąc jest niższa, pracodawca dopłaca wyrównanie razem z wypłatą (art. 7 ust. 1 i 2 ustawy o minimalnym wynagrodzeniu za pracę).',
+  },
+  {
+    pytanie: 'Co się zmienia na L4 od 2027 r.?',
+    odpowiedz: 'Dwie rzeczy, obie przy kilku pracach. Lekarz może na Twoje żądanie nie wystawić zwolnienia z pracy, którą ze względu na jej rodzaj da się wykonywać (art. 17 ust. 1d ustawy zasiłkowej), a okres zasiłkowy jest jeden bez względu na liczbę tytułów ubezpieczenia (art. 9 ust. 4). Zasady utraty zasiłku za pracę na zwolnieniu i kontroli L4 zmieniły się już 13 kwietnia 2026 r.',
+  },
+  {
+    pytanie: 'Czy od 2027 r. zmienia się wymiar urlopu albo limit nadgodzin?',
+    odpowiedz: `Nie. Do ${stan} nie ogłoszono żadnej zmiany Kodeksu pracy, która wchodziłaby w życie na początku 2027 r. Urlop to nadal 20 albo 26 dni (art. 154 § 1), a limit nadgodzin ze szczególnych potrzeb pracodawcy 150 godzin w roku, chyba że układ, regulamin albo umowa ustala inny (art. 151 § 3 i 4).`,
+  },
+];
+---
+<StronaNarzedzia
+  slug="zmiany-w-prawie-pracy-2027"
+  tytul="Zmiany w prawie pracy 2027: lista z datami"
+  opis={`Co się zmienia od stycznia 2027 r.: płaca minimalna ${kwota(p27.miesiecznie)}, L4 przy dwóch pracach, sprzeciw w ZUS, upał, ulga na internet. Zaznacz, co Cię dotyczy.`}
+  h1="Zmiany w prawie pracy od stycznia 2027 r."
+  lead="Zaznacz, co Cię dotyczy, a zostawimy na liście tylko Twoje zmiany: od kiedy, co konkretnie, z jakiego przepisu i czym to policzyć."
+  faq={faq}
+>
+  <form class="kalkulator" data-zmiany novalidate aria-labelledby="kalkulator-tytul">
+    <div class="kalkulator-pola">
+      <h2 id="kalkulator-tytul" class="tytul-m">Co Cię dotyczy</h2>
+      <fieldset class="mt-4">
+        <legend class="sr-only">Zaznacz jedną albo kilka sytuacji</legend>
+        <div class="opcje-pionowe sytuacje">
+          {Object.entries(SYTUACJE).map(([k, nazwa]) => (
+            <label><input type="checkbox" name="sytuacja" value={k} /> {nazwa}</label>
+          ))}
+        </div>
+      </fieldset>
+      <p class="meta mt-3">Nic nie zaznaczasz: widzisz całą listę.</p>
+    </div>
+
+    <div class="kalkulator-wynik" aria-labelledby="wynik-tytul">
+      <h2 id="wynik-tytul" class="etykieta">Na Twojej liście</h2>
+      <div aria-live="polite" aria-atomic="true">
+        <p class="wynik-data" data-w="liczba">{start.liczba}</p>
+        <p class="mt-2" data-w="najblizsza">{start.najblizsza}</p>
+      </div>
+      <p class="wynik-uwaga">Tylko akty ogłoszone w Dzienniku Ustaw i Monitorze Polskim do {stan} Projektów i zapowiedzi tu nie ma.</p>
+      <noscript><p class="wynik-uwaga">Wybór działa z JavaScriptem. Bez niego widzisz poniżej całą listę, a liczba dni jest z dnia ostatniej aktualizacji strony.</p></noscript>
+    </div>
+  </form>
+
+  <section class="mt-10" aria-labelledby="lista-tytul">
+    <h2 id="lista-tytul" class="tytul-m">Lista zmian</h2>
+    <ul class="zmiany mt-4" role="list">
+      {ZMIANY.map((z) => (
+        <li data-zmiana={z.id}>
+          <h3 class="zmiana-tytul">{z.tytul}</h3>
+          <p class="etykieta zmiana-kiedy" data-kiedy>{kiedy(z, dzis)}</p>
+          <p class="mt-2">{z.opis}</p>
+          <p class="meta mt-2">Podstawa: {z.przepis}</p>
+          <p class="mt-1"><a href={`/narzedzia/${z.link.slug}${z.link.kotwica ? `#${z.link.kotwica}` : ''}`} class="link inline-flex min-h-11 items-center">{z.link.tekst}</a></p>
+        </li>
+      ))}
+    </ul>
+  </section>
+
+  <Fragment slot="wyjasnienie">
+    <h2 id="liczby">2026 i 2027 w liczbach</h2>
+    <div class="tabela">
+      <table>
+        <caption class="sr-only">Kwoty i godziny w 2026 i 2027 r.</caption>
+        <thead><tr><th scope="col">Co</th><th scope="col">2026</th><th scope="col">2027</th></tr></thead>
+        <tbody>
+          <tr><th scope="row">Płaca minimalna brutto</th><td>{kwota(p26.miesiecznie)}</td><td>{kwota(p27.miesiecznie)}</td></tr>
+          <tr><th scope="row">Płaca minimalna na rękę</th><td>{zl(na26)}</td><td>{zl(na27)}</td></tr>
+          <tr><th scope="row">Minimalna stawka na zleceniu</th><td>{zl(p26.stawkaGodzinowa)}</td><td>{zl(p27.stawkaGodzinowa)}</td></tr>
+          <tr><th scope="row">Najwyższa odprawa ze zwolnień</th><td>{kwota(15 * p26.miesiecznie)}</td><td>{kwota(15 * p27.miesiecznie)}</td></tr>
+          <tr><th scope="row">Najniższa podstawa zasiłku chorobowego, pełny etat</th><td>{zl(minimalnaPodstawa(2026))}</td><td>{zl(minimalnaPodstawa(2027))}</td></tr>
+          <tr><th scope="row">Godziny pracy w roku, pełny etat</th><td>{liczba(wymiarOkresu(2026, 1, 12).godziny)} h</td><td>{liczba(wymiarOkresu(2027, 1, 12).godziny)} h</td></tr>
+          <tr><th scope="row">Roczny limit podstawy składek emerytalnej i rentowych</th><td>{kwota(ROKI_KOSZTU[2026].limitRoczny)}</td><td>{kwota(ROKI_KOSZTU[2027].limitRoczny)}</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p>
+      Na rękę liczymy przy kosztach 250 zł, złożonym PIT-2 i bez PPK; swoją pensję wpiszesz w <a href="/narzedzia/brutto-netto">kalkulator brutto–netto</a>. Najwyższa
+      odprawa to 15-krotność płacy minimalnej z dnia rozwiązania umowy (art. 8 ust. 4 ustawy o zwolnieniach grupowych), a najniższa
+      podstawa zasiłku to płaca minimalna po odjęciu 13,71% składek (art. 45 ustawy zasiłkowej). W 2027 r. święta w sobotę
+      to {wSobote.join(' i ')}: każde obniża wymiar czasu pracy o 8 godzin, więc należy się za nie dzień wolny (art. 130 § 2 Kodeksu
+      pracy). Godziny w Twoim okresie rozliczeniowym pokaże <a href="/narzedzia/wymiar-czasu-pracy">kalkulator wymiaru czasu pracy</a>.
+    </p>
+
+    <h2 id="bez-zmian">Co się nie zmienia</h2>
+    <ul>
+      <li><strong>Kodeks pracy:</strong> wymiar urlopu 20 i 26 dni, normy 8 i 40 godzin, limit nadgodzin, okresy wypowiedzenia. Do {stan} nie ogłoszono żadnej zmiany do tekstu jednolitego (Dz.U. 2026 poz. 1245).</li>
+      <li><strong>Podatek od pensji:</strong> 12% i 32%, próg 120 000 zł, kwota zmniejszająca podatek 3600 zł, koszty 250 i 300 zł miesięcznie (art. 22 ust. 2 i art. 27 ust. 1 ustawy o PIT).</li>
+      <li><strong>Składki z pensji:</strong> emerytalna 9,76%, rentowe 1,5%, chorobowa 2,45% i zdrowotna 9%.</li>
+    </ul>
+
+    <h2 id="wazne-daty">Ważne daty w 2027 r.</h2>
+    <ul>
+      <li><strong>Do 20 lutego:</strong> Prezes GUS ogłasza kwotę do odpisu na fundusz socjalny i świadczenia urlopowego (art. 5 ust. 7 ustawy o ZFŚS); ustawa okołobudżetowa na 2027 r. (Dz.U. 2026 poz. 1747) jej nie zamraża; policzy je <a href="/narzedzia/swiadczenie-urlopowe">kalkulator świadczenia urlopowego</a>.</li>
+      <li><strong>Od 1 marca:</strong> nowe progi przychodu dla dorabiających do renty i wcześniejszej emerytury; sprawdzi je <a href="/narzedzia/dorabianie-do-renty">kalkulator dorabiania</a>.</li>
+      <li><strong>Od 1 kwietnia:</strong> nowe kwoty jednorazowych odszkodowań za wypadek przy pracy; policzy je <a href="/narzedzia/odszkodowanie-za-wypadek-przy-pracy">kalkulator odszkodowania</a>.</li>
+      <li><strong>Od 1 czerwca:</strong> waloryzacja zasiłku dla bezrobotnych (art. 228 ust. 4 ustawy o rynku pracy); policzy go <a href="/narzedzia/zasilek-dla-bezrobotnych">kalkulator zasiłku</a>.</li>
+      <li><strong>Do 15 września:</strong> płaca minimalna na 2028 r. (art. 2 ust. 5 ustawy o minimalnym wynagrodzeniu za pracę).</li>
+    </ul>
+
+    <h2 id="jak-liczymy">Jak powstała ta lista</h2>
+    <p>
+      Sprawdziliśmy wszystkie akty z Dziennika Ustaw z lat 2025 i 2026, które wchodzą w życie od 20 grudnia 2026 r. do 1 kwietnia
+      2027 r., i obwieszczenia na 2027 r. z Monitora Polskiego. Na liście są te, które dotyczą pracowników, zleceniobiorców
+      i kierowców. Ustawy budżetowej na 2027 r., która ustala składki pracodawcy na Fundusz Pracy i dwa inne fundusze, do {stan}
+      nie ogłoszono; na Twoją wypłatę te składki nie wpływają. Czy zmiana już obowiązuje i za ile dni wejdzie w życie,
+      liczymy z dzisiejszej daty w Twojej przeglądarce.
+    </p>
+  </Fragment>
+</StronaNarzedzia>
+
+<style>
+  .sytuacje {
+    column-gap: 1.25rem;
+  }
+  @media (min-width: 30rem) {
+    .sytuacje {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+  }
+  .zmiany {
+    display: grid;
+    gap: 1.25rem 2.5rem;
+  }
+  @media (min-width: 64rem) {
+    .zmiany {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+  }
+  /* Data stoi nad tytułem, ale w kodzie jest po nim: czytnik ekranu skacze po nagłówkach i czyta datę zaraz za tytułem. */
+  .zmiany > li {
+    display: flex;
+    flex-direction: column;
+    border-top: 2px solid var(--color-grafit);
+    padding-top: 0.75rem;
+  }
+  .zmiana-kiedy {
+    order: -1;
+  }
+  .zmiany > li[hidden] {
+    display: none;
+  }
+  .zmiana-tytul {
+    margin-top: 0.25rem;
+    font-family: var(--font-display);
+    font-size: 1.25rem;
+    font-weight: 700;
+    line-height: 1.25;
+    color: var(--color-tekst);
+  }
+</style>
+
+<script>
+  import { ZMIANY, kiedy, opisZmian, type Sytuacja } from '../../lib/narzedzia/zmiany-2027';
+  import { liczPoPowrocie } from '../../lib/narzedzia/formularz';
+  import { dzisWPolsce } from '../../lib/narzedzia/terminy';
+  import { typografia } from '../../lib/typografia.mjs';
+
+  const form = document.querySelector<HTMLFormElement>('[data-zmiany]');
+  if (form) {
+    const w = (k: string) => form.querySelector<HTMLElement>(`[data-w="${k}"]`)!;
+    const przelicz = () => {
+      const dzis = dzisWPolsce();
+      const wybrane = [...form.querySelectorAll<HTMLInputElement>('[name="sytuacja"]:checked')].map((i) => i.value as Sytuacja);
+      const o = opisZmian(wybrane, dzis);
+      w('liczba').textContent = typografia(o.liczba);
+      w('najblizsza').textContent = typografia(o.najblizsza);
+      for (const z of ZMIANY) {
+        const li = document.querySelector<HTMLElement>(`[data-zmiana="${z.id}"]`)!;
+        li.hidden = !o.ids.includes(z.id);
+        li.querySelector('[data-kiedy]')!.textContent = typografia(kiedy(z, dzis));
+      }
+    };
+    form.addEventListener('change', przelicz);
+    form.addEventListener('submit', (e) => e.preventDefault());
+    liczPoPowrocie(przelicz);
+    przelicz();
+  }
+</script>

@@ -2,7 +2,7 @@
 // tekst jednolity Dz.U. 2026 poz. 115, stan na 22 stycznia 2026 r.; API Sejmu nie podaje zmian po nim):
 // - art. 2 ust. 1: pkt 1 likwidacja albo niewypłacalność pracodawcy, co najmniej 6 miesięcy u niego, 56/61 lat i 20/25 lat
 //   okresu uprawniającego do emerytury do dnia rozwiązania; pkt 2 rozwiązanie z przyczyn dotyczących zakładu pracy
-//   (art. 2 ust. 1 pkt 38 ustawy o rynku pracy, Dz.U. 2025 poz. 620: m.in. zwolnienie z przyczyn niedotyczących
+//   (art. 2 ust. 1 pkt 38 ustawy o rynku pracy, t.j. Dz.U. 2026 poz. 1575: m.in. zwolnienie z przyczyn niedotyczących
 //   pracowników, upadłość, likwidacja, likwidacja stanowiska, art. 55 § 1 i 1^1 Kp), 6 miesięcy, 55/60 lat i 30/35 lat;
 //   pkt 3 upadłość własnej działalności prowadzonej nieprzerwanie co najmniej 24 miesiące ze składkami, 56/61 lat
 //   i 20/25 lat; pkt 4 rejestracja w urzędzie pracy do 30 dni po końcu renty z tytułu niezdolności do pracy pobieranej

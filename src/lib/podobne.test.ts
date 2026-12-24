@@ -54,6 +54,14 @@ describe('podobne narzędzia', () => {
     expect(podobne(a, NARZEDZIA)).toContain(b);
   });
 
+  it('strona przeglądowa nie zmienia podobnych narzędzi, które do niej nie linkują', () => {
+    const s = 'zmiany-w-prawie-pracy-2027';
+    const linki = linkiZeStron(import.meta.glob<string>('../pages/narzedzia/*.astro', { query: '?raw', import: 'default', eager: true }));
+    const bezNiej = NARZEDZIA.filter((n) => n.slug !== s);
+    expect(bezNiej).toHaveLength(NARZEDZIA.length - 1);
+    for (const n of bezNiej) if (!linki.get(n.slug)?.has(s)) expect(podobne(n.slug, NARZEDZIA), n.slug).toEqual(podobne(n.slug, bezNiej));
+  });
+
   // Fałszywe powiązania przez wspólny początek słowa albo przymiotnik (powierzchnia ~ powierzenie, kierowca zawodowy ~
   // choroba zawodowa, świadectwo pracy ~ świadectwo kwalifikacji, limit dorabiania ~ limit pracy tymczasowej).
   it.each([

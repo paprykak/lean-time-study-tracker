@@ -86,23 +86,23 @@ export const AKTY = {
   pit: {
     nazwa: 'Ustawa o podatku dochodowym od osób fizycznych',
     publikator: 'Dz.U. 2026 poz. 592',
-    uwaga: 'tekst jednolity; późniejsze zmiany nie dotyczą zaliczek od wynagrodzeń ani zwolnienia diet; art. 21 ust. 1 pkt 11, 11b, 16 i 148, art. 22 ust. 2, art. 27, 31b, 32',
+    uwaga: 'tekst jednolity; późniejsze zmiany, także te od 1 stycznia 2027 r. (Dz.U. 2026 poz. 1541, 1542, 1585, 1586), nie dotyczą skali, kosztów pracowniczych, zaliczek od wynagrodzeń ani zwolnienia diet; ulga na internet zniesiona od dochodów z 2027 r. (poz. 1541); art. 21 ust. 1 pkt 11, 11b, 16 i 148, art. 22 ust. 2, art. 27, 31b, 32',
     adres: eli(2026, 592),
-    sprawdzono: '2026-11-11',
+    sprawdzono: '2026-12-24',
   },
   swiadczeniaZdrowotne: {
     nazwa: 'Ustawa o świadczeniach opieki zdrowotnej finansowanych ze środków publicznych',
     publikator: 'Dz.U. 2025 poz. 1461',
-    uwaga: 'tekst jednolity; późniejsze zmiany nie dotyczą składki pracownika; art. 79, 81 i 83',
+    uwaga: 'tekst jednolity; późniejsze zmiany (do Dz.U. 2026 poz. 1733) nie dotyczą składki pracownika; art. 79, 81 i 83',
     adres: eli(2025, 1461),
-    sprawdzono: '2026-11-11',
+    sprawdzono: '2026-12-24',
   },
   ordynacja: {
     nazwa: 'Ustawa – Ordynacja podatkowa',
     publikator: 'Dz.U. 2026 poz. 622',
-    uwaga: 'tekst jednolity; art. 63 § 1: zaokrąglanie podstawy i podatku do pełnych złotych',
+    uwaga: 'tekst jednolity; art. 63 § 1: zaokrąglanie podstawy i podatku do pełnych złotych; późniejsze zmiany (do Dz.U. 2026 poz. 1542) go nie dotyczą',
     adres: eli(2026, 622),
-    sprawdzono: '2026-11-11',
+    sprawdzono: '2026-12-24',
   },
   pracaTymczasowa: {
     nazwa: 'Ustawa o zatrudnianiu pracowników tymczasowych',
@@ -134,31 +134,31 @@ export const AKTY = {
   },
   rynekPracy: {
     nazwa: 'Ustawa o rynku pracy i służbach zatrudnienia',
-    publikator: 'Dz.U. 2025 poz. 620',
-    uwaga: 'późniejsze zmiany (do Dz.U. 2026 poz. 1123) nie dotyczą art. 218–237 (zasiłek) ani art. 259–261 (składka na Fundusz Pracy)',
-    adres: eli(2025, 620),
-    sprawdzono: '2026-11-12',
+    publikator: 'Dz.U. 2026 poz. 1575',
+    uwaga: 'tekst jednolity, stan prawny na 4 listopada 2026 r.; późniejsze zmiany (Dz.U. 2026 poz. 1605 i 1728, obie od 2028 r.) nie dotyczą art. 218–237 (zasiłek) ani art. 259–261 (składka na Fundusz Pracy)',
+    adres: eli(2026, 1575),
+    sprawdzono: '2026-12-24',
   },
   funduszSolidarnosciowy: {
     nazwa: 'Ustawa o Funduszu Solidarnościowym',
     publikator: 'Dz.U. 2024 poz. 1848',
-    uwaga: 'tekst jednolity; art. 4: składka jak na Fundusz Pracy',
+    uwaga: 'tekst jednolity; art. 4: składka jak na Fundusz Pracy; zmiany (do Dz.U. 2026 poz. 1556) go nie dotyczą',
     adres: eli(2024, 1848),
-    sprawdzono: '2026-11-12',
+    sprawdzono: '2026-12-24',
   },
   roszczeniaPracownicze: {
     nazwa: 'Ustawa o ochronie roszczeń pracowniczych w razie niewypłacalności pracodawcy',
     publikator: 'Dz.U. 2026 poz. 186',
-    uwaga: 'tekst jednolity, bez późniejszych zmian; art. 9a–9c i 29 (składka na FGŚP)',
+    uwaga: 'tekst jednolity, zmiany (do Dz.U. 2026 poz. 1605) nie dotyczą składki; art. 9a–9c i 29 (składka na FGŚP)',
     adres: eli(2026, 186),
-    sprawdzono: '2026-11-12',
+    sprawdzono: '2026-12-24',
   },
   wypadkowa: {
     nazwa: 'Ustawa o ubezpieczeniu społecznym z tytułu wypadków przy pracy i chorób zawodowych',
     publikator: 'Dz.U. 2025 poz. 1644',
-    uwaga: 'tekst jednolity; zmiana Dz.U. 2026 poz. 26 dotyczy art. 2, 15 i 16 (orzekanie); art. 11–14: jednorazowe odszkodowanie, art. 28: stopa dla płatnika do 9 ubezpieczonych',
+    uwaga: 'tekst jednolity; zmiana Dz.U. 2026 poz. 26 dotyczy art. 2, 15 i 16 (orzekanie), a Dz.U. 2026 poz. 1752 (od 22 września 2027 r.) doktorantów; art. 11–14: jednorazowe odszkodowanie, art. 28: stopa dla płatnika do 9 ubezpieczonych',
     adres: eli(2025, 1644),
-    sprawdzono: '2026-11-12',
+    sprawdzono: '2026-12-24',
   },
   wypadkowaStopy: {
     nazwa: 'Rozporządzenie w sprawie różnicowania stopy procentowej składki na ubezpieczenie społeczne z tytułu wypadków przy pracy i chorób zawodowych',
@@ -177,23 +177,23 @@ export const AKTY = {
   swiadczeniaRodzinne: {
     nazwa: 'Ustawa o świadczeniach rodzinnych',
     publikator: 'Dz.U. 2026 poz. 1240',
-    uwaga: 'tekst jednolity; art. 17c ust. 5: świadczenie rodzicielskie 1000 zł miesięcznie',
+    uwaga: 'tekst jednolity; art. 17c ust. 5: świadczenie rodzicielskie 1000 zł miesięcznie; zmiana Dz.U. 2026 poz. 1542 dotyczy tylko definicji dochodu (art. 3 pkt 1)',
     adres: eli(2026, 1240),
-    sprawdzono: '2026-11-13',
+    sprawdzono: '2026-12-24',
   },
   zasilkowa: {
     nazwa: 'Ustawa o świadczeniach pieniężnych z ubezpieczenia społecznego w razie choroby i macierzyństwa',
     publikator: 'Dz.U. 2026 poz. 854',
-    uwaga: 'tekst jednolity (stan prawny na 17 czerwca 2026 r.); art. 3 pkt 3, art. 4, 8, 11, 36–38, 42 i 45; od 1 stycznia 2027 r. dochodzą art. 9 ust. 4, art. 17 ust. 1d–1e i art. 59 ust. 4a, nowe brzmienie dostają art. 18 ust. 3 i art. 23 ust. 6, a art. 18 ust. 4–6 zostają uchylone (zmiana Dz.U. 2026 poz. 26); późniejsza zmiana Dz.U. 2026 poz. 1123 (od 1 stycznia 2028 r.) dotyczy tylko art. 32 ust. 1 pkt 1 lit. a',
+    uwaga: 'tekst jednolity (stan prawny na 17 czerwca 2026 r.); art. 3 pkt 3, art. 4, 8, 11, 36–38, 42 i 45; od 1 stycznia 2027 r. dochodzą art. 9 ust. 4, art. 17 ust. 1d–1e i art. 59 ust. 4a, nowe brzmienie dostają art. 18 ust. 3 i art. 23 ust. 6, a art. 18 ust. 4–6 zostają uchylone (zmiana Dz.U. 2026 poz. 26); późniejsza zmiana Dz.U. 2026 poz. 1123 (od 1 stycznia 2028 r.) dotyczy tylko art. 32 ust. 1 pkt 1 lit. a, a Dz.U. 2026 poz. 1752 (od 22 września 2027 r.) doktorantów (art. 49 i 50)',
     adres: eli(2026, 854),
-    sprawdzono: '2026-11-13',
+    sprawdzono: '2026-12-24',
   },
   systemUbezpieczen: {
     nazwa: 'Ustawa o systemie ubezpieczeń społecznych',
     publikator: 'Dz.U. 2026 poz. 1474',
-    uwaga: 'tekst jednolity (obwieszczenie z 9 października 2026 r.), bez późniejszych zmian do 13 listopada 2026 r.; stopy składek bez zmian: art. 16 i 22; art. 13 pkt 1 (ubezpieczenie od dnia nawiązania stosunku pracy) i art. 36 ust. 2 i 4 (płatnik zgłasza w 7 dni); art. 6 ust. 1 pkt 19 i art. 9 ust. 6 (urlop wychowawczy; o urlopie bezpłatnym ustawa nie wspomina)',
+    uwaga: 'tekst jednolity (obwieszczenie z 9 października 2026 r.), późniejsze zmiany (Dz.U. 2026 poz. 1556, 1605, 1713 i 1752) nie dotyczą pracowników ani zleceniobiorców; stopy składek bez zmian: art. 16 i 22; art. 13 pkt 1 (ubezpieczenie od dnia nawiązania stosunku pracy) i art. 36 ust. 2 i 4 (płatnik zgłasza w 7 dni); art. 6 ust. 1 pkt 19 i art. 9 ust. 6 (urlop wychowawczy; o urlopie bezpłatnym ustawa nie wspomina); art. 85a–85j (orzeczenia ZUS, termin 30 dni, sprzeciw w 14 dni) od 1 stycznia 2027 r.',
     adres: eli(2026, 1474),
-    sprawdzono: '2026-11-13',
+    sprawdzono: '2026-12-24',
   },
   zmianaZasilkowa2021: {
     nazwa: 'Ustawa z 24 czerwca 2021 r. o zmianie ustawy o systemie ubezpieczeń społecznych oraz niektórych innych ustaw',
@@ -240,9 +240,9 @@ export const AKTY = {
   kpc: {
     nazwa: 'Kodeks postępowania cywilnego',
     publikator: 'Dz.U. 2026 poz. 468',
-    uwaga: 'tekst jednolity; art. 165 § 1–2: terminy według prawa cywilnego, nadanie w placówce operatora świadczącego pocztowe usługi powszechne',
+    uwaga: 'tekst jednolity; art. 165 § 1–2: terminy według prawa cywilnego, nadanie w placówce operatora świadczącego pocztowe usługi powszechne; zmiana Dz.U. 2026 poz. 1608 (od 3 stycznia 2027 r.) dotyczy tylko art. 477¹⁴ (sprawy z ZUS)',
     adres: eli(2026, 468),
-    sprawdzono: '2026-11-12',
+    sprawdzono: '2026-12-24',
   },
   zwolnieniaOdPracy: {
     nazwa: 'Rozporządzenie w sprawie sposobu usprawiedliwiania nieobecności w pracy oraz udzielania pracownikom zwolnień od pracy',
@@ -303,9 +303,9 @@ export const AKTY = {
   waloryzacjaRehabilitacyjnego2026: {
     nazwa: 'Obwieszczenia Prezesa ZUS w sprawie wskaźnika waloryzacji podstawy wymiaru zasiłku chorobowego przyjętej do obliczenia świadczenia rehabilitacyjnego',
     publikator: 'M.P. 2026 poz. 858',
-    uwaga: 'IV kwartał 2026 r.: 100,4%; III kwartał: 109,0% (M.P. 2026 poz. 495); II kwartał: 105,1% (M.P. 2026 poz. 210); I kwartał bez waloryzacji (M.P. 2025 poz. 1205)',
+    uwaga: 'I kwartał 2027 r. bez waloryzacji (M.P. 2026 poz. 1159, wskaźnik 97,43%); IV kwartał 2026 r.: 100,4%; III kwartał: 109,0% (M.P. 2026 poz. 495); II kwartał: 105,1% (M.P. 2026 poz. 210); I kwartał bez waloryzacji (M.P. 2025 poz. 1205)',
     adres: 'https://eli.gov.pl/eli/MP/2026/858/ogl',
-    sprawdzono: '2026-11-12',
+    sprawdzono: '2026-12-24',
   },
   zasilekPogrzebowy2026: {
     nazwa: 'Komunikat Prezesa ZUS w sprawie kwoty zasiłku pogrzebowego',
@@ -317,9 +317,9 @@ export const AKTY = {
   emerytury: {
     nazwa: 'Ustawa o emeryturach i rentach z Funduszu Ubezpieczeń Społecznych',
     publikator: 'Dz.U. 2026 poz. 1533',
-    uwaga: 'tekst jednolity ogłoszony 20 listopada 2026 r. (obejmuje zmiany Dz.U. 2026 poz. 26 i 425), bez zmian po nim; art. 24 ust. 1: wiek emerytalny 60 i 65 lat; art. 80: zasiłek pogrzebowy 7000 zł od 1 stycznia 2026 r. (Dz.U. 2025 poz. 718); art. 103a i 104 ust. 7, 8 i 10 (dorabianie, zaokrąglenie kwot w górę do 10 groszy) sprawdzone w tym tekście',
+    uwaga: 'tekst jednolity ogłoszony 20 listopada 2026 r. (obejmuje zmiany Dz.U. 2026 poz. 26 i 425), późniejsza zmiana Dz.U. 2026 poz. 1713 (od 17 września 2027 r.) dotyczy tylko potrąceń z art. 139; art. 24 ust. 1: wiek emerytalny 60 i 65 lat; art. 80: zasiłek pogrzebowy 7000 zł od 1 stycznia 2026 r. (Dz.U. 2025 poz. 718); art. 103a i 104 ust. 7, 8 i 10 (dorabianie, zaokrąglenie kwot w górę do 10 groszy) sprawdzone w tym tekście',
     adres: eli(2026, 1533),
-    sprawdzono: '2026-11-25',
+    sprawdzono: '2026-12-24',
   },
   zasilekBezrobotni2026: {
     nazwa: 'Obwieszczenie Ministra Rodziny, Pracy i Polityki Społecznej w sprawie wysokości zasiłku dla bezrobotnych',
@@ -352,9 +352,9 @@ export const AKTY = {
   trzezwosc: {
     nazwa: 'Ustawa o wychowaniu w trzeźwości i przeciwdziałaniu alkoholizmowi',
     publikator: 'Dz.U. 2023 poz. 2151',
-    uwaga: 'tekst jednolity; zmiana Dz.U. 2026 poz. 875 dotyczy tylko art. 18; art. 17 i 46',
+    uwaga: 'tekst jednolity; zmiana Dz.U. 2026 poz. 875 dotyczy tylko art. 18, a zmiana Dz.U. 2026 poz. 1703 sprzedaży i reklamy alkoholu; art. 17 i 46',
     adres: eli(2023, 2151),
-    sprawdzono: '2026-11-12',
+    sprawdzono: '2026-12-24',
   },
   monitory: {
     nazwa: 'Rozporządzenie w sprawie bezpieczeństwa i higieny pracy na stanowiskach wyposażonych w monitory ekranowe',
@@ -366,9 +366,9 @@ export const AKTY = {
   rehabilitacja: {
     nazwa: 'Ustawa o rehabilitacji zawodowej i społecznej oraz zatrudnianiu osób niepełnosprawnych',
     publikator: 'Dz.U. 2026 poz. 884',
-    uwaga: 'tekst jednolity; zmiana Dz.U. 2026 poz. 1102 nie dotyczy art. 2a i 15–20',
+    uwaga: 'tekst jednolity; zmiany Dz.U. 2026 poz. 1102 i 1556 nie dotyczą art. 2a i 15–20',
     adres: eli(2026, 884),
-    sprawdzono: '2026-11-12',
+    sprawdzono: '2026-12-24',
   },
   przygotowanieZawodowe: {
     nazwa: 'Rozporządzenie w sprawie przygotowania zawodowego młodocianych i ich wynagradzania',
@@ -461,9 +461,9 @@ export const AKTY = {
   prawoEnergetyczne: {
     nazwa: 'Prawo energetyczne',
     publikator: 'Dz.U. 2026 poz. 43',
-    uwaga: 'tekst jednolity; art. 54: świadectwa kwalifikacyjne (ust. 4b dodany Dz.U. 2026 poz. 900 od 21 lipca 2026 r.)',
+    uwaga: 'tekst jednolity; art. 54: świadectwa kwalifikacyjne (ust. 4b dodany Dz.U. 2026 poz. 900 od 21 lipca 2026 r.); późniejsze zmiany (do Dz.U. 2026 poz. 1709) go nie dotyczą',
     adres: eli(2026, 43),
-    sprawdzono: '2026-11-12',
+    sprawdzono: '2026-12-24',
   },
   kwalifikacjeSep: {
     nazwa: 'Rozporządzenie w sprawie szczegółowych zasad stwierdzania posiadania kwalifikacji przez osoby zajmujące się eksploatacją urządzeń, instalacji i sieci',
@@ -551,10 +551,10 @@ export const AKTY = {
   },
   powierzanieCudzoziemcom: {
     nazwa: 'Ustawa o warunkach dopuszczalności powierzania pracy cudzoziemcom na terytorium Rzeczypospolitej Polskiej',
-    publikator: 'Dz.U. 2025 poz. 621',
-    uwaga: 'w mocy od 1 czerwca 2025 r., bez tekstu jednolitego; zmiany: Dz.U. 2025 poz. 1794, Dz.U. 2026 poz. 203 (art. 5a od 5 marca 2026 r.), 473 i 734; art. 3–5a, 15, 17, 19–21, 61, 68, 70–71',
-    adres: eli(2025, 621),
-    sprawdzono: '2026-11-12',
+    publikator: 'Dz.U. 2026 poz. 1603',
+    uwaga: 'tekst jednolity, stan prawny na 17 listopada 2026 r.; ustawa w mocy od 1 czerwca 2025 r., art. 5a od 5 marca 2026 r.; art. 3–5a, 15, 17, 19–21, 61, 68, 70–71',
+    adres: eli(2026, 1603),
+    sprawdzono: '2026-12-24',
   },
   wygaszenieSpecustawy: {
     nazwa: 'Ustawa o wygaszeniu rozwiązań wynikających z ustawy o pomocy obywatelom Ukrainy w związku z konfliktem zbrojnym',
@@ -566,9 +566,9 @@ export const AKTY = {
   pomocUkrainie: {
     nazwa: 'Ustawa o pomocy obywatelom Ukrainy w związku z konfliktem zbrojnym na terytorium tego państwa',
     publikator: 'Dz.U. 2026 poz. 1293',
-    uwaga: 'tekst jednolity, stan prawny na 8 września 2026 r.; art. 42c–42x: karta pobytu dla byłych beneficjentów ochrony czasowej, wniosek do 4 marca 2027 r.',
+    uwaga: 'tekst jednolity, stan prawny na 8 września 2026 r.; art. 42c–42x: karta pobytu dla byłych beneficjentów ochrony czasowej, wniosek do 4 marca 2027 r.; zmiana Dz.U. 2026 poz. 1604 dotyczy tylko gwarancji (art. 21a–21f)',
     adres: eli(2026, 1293),
-    sprawdzono: '2026-11-12',
+    sprawdzono: '2026-12-24',
   },
   oswiadczeniaPanstwa: {
     nazwa: 'Rozporządzenie w sprawie państw, których obywateli mogą dotyczyć oświadczenia o powierzeniu pracy cudzoziemcowi',
@@ -611,6 +611,13 @@ export const AKTY = {
     uwaga: 'zmiana Dz.U. 2026 poz. 1349; bez przepisu o odpisie na ZFŚS (ostatnie zamrożenie podstawy dotyczyło 2023 r.)',
     adres: eli(2025, 1840),
     sprawdzono: '2026-11-12',
+  },
+  okolobudzetowa2027: {
+    nazwa: 'Ustawa o szczególnych rozwiązaniach służących realizacji ustawy budżetowej na rok 2027',
+    publikator: 'Dz.U. 2026 poz. 1747',
+    uwaga: 'od 1 stycznia 2027 r.; bez przepisu o odpisie na ZFŚS, więc podstawa odpisu na 2027 r. wynika wprost z art. 5 ust. 2 ustawy o ZFŚS',
+    adres: eli(2026, 1747),
+    sprawdzono: '2026-12-24',
   },
   dorabianieProgi2026: {
     nazwa: 'Komunikat Prezesa ZUS w sprawie kwot przychodu odpowiadających 70% i 130% przeciętnego miesięcznego wynagrodzenia (zmniejszanie i zawieszanie emerytur i rent)',
@@ -731,6 +738,13 @@ export const AKTY = {
     adres: eli(2026, 477),
     sprawdzono: '2026-11-13',
   },
+  odstepstwaCysterny2026: {
+    nazwa: 'Obwieszczenie w sprawie tymczasowych odstępstw od przepisów o czasie prowadzenia pojazdu, przerwach i odpoczynkach kierowców',
+    publikator: 'M.P. 2026 poz. 1251',
+    uwaga: 'tylko od 18 grudnia 2026 r. do 16 stycznia 2027 r. i tylko krajowe przewozy paliw płynnych w cysternach',
+    adres: 'https://eli.gov.pl/eli/MP/2026/1251/ogl',
+    sprawdzono: '2026-12-24',
+  },
   rozporzadzenie561: {
     nazwa: 'Rozporządzenie (WE) nr 561/2006 w sprawie harmonizacji niektórych przepisów socjalnych odnoszących się do transportu drogowego',
     publikator: 'Dz.Urz. UE L 102 z 11.4.2006, s. 1',
@@ -839,9 +853,37 @@ export const AKTY = {
   zmianaKontroliZwolnien2026: {
     nazwa: 'Ustawa z 18 grudnia 2025 r. o zmianie ustawy o systemie ubezpieczeń społecznych oraz niektórych innych ustaw',
     publikator: 'Dz.U. 2026 poz. 26',
-    uwaga: 'ogłoszona 12 stycznia 2026 r.; art. 13 pkt 2: nowe brzmienie art. 17 ust. 1 ustawy zasiłkowej i definicje pracy zarobkowej i aktywności niezgodnej z celem zwolnienia (ust. 1a–1c) od 13 kwietnia 2026 r., ust. 1d–1e od 1 stycznia 2027 r. (art. 43); art. 13 pkt 8–9: kontrola zwolnień (art. 68–68g) od 13 kwietnia 2026 r.; art. 39 i 42: do postępowań i kontroli wszczętych wcześniej przepisy dotychczasowe',
+    uwaga: 'ogłoszona 12 stycznia 2026 r.; art. 13 pkt 2: nowe brzmienie art. 17 ust. 1 ustawy zasiłkowej i definicje pracy zarobkowej i aktywności niezgodnej z celem zwolnienia (ust. 1a–1c) od 13 kwietnia 2026 r., ust. 1d–1e i art. 9 ust. 4 od 1 stycznia 2027 r. (art. 43); art. 1 pkt 9: orzeczenia i sprzeciw w ZUS (art. 85c–85j ustawy systemowej) od 1 stycznia 2027 r., także w sprawach w toku (art. 38); art. 13 pkt 8–9: kontrola zwolnień (art. 68–68g) od 13 kwietnia 2026 r.; art. 39 i 42: do postępowań i kontroli wszczętych wcześniej przepisy dotychczasowe',
     adres: eli(2026, 26),
-    sprawdzono: '2026-11-15',
+    sprawdzono: '2026-12-24',
+  },
+  zmianaKpcZus2026: {
+    nazwa: 'Ustawa z 8 października 2026 r. o zmianie ustawy – Kodeks postępowania cywilnego',
+    publikator: 'Dz.U. 2026 poz. 1608',
+    uwaga: 'ogłoszona 3 grudnia 2026 r., w mocy od 3 stycznia 2027 r. (art. 3); art. 477¹⁴ § 2¹–2³: uchylenie decyzji ZUS przez sąd; do odwołań wniesionych wcześniej dawny przepis (art. 2)',
+    adres: eli(2026, 1608),
+    sprawdzono: '2026-12-24',
+  },
+  zmianaPitInternet2026: {
+    nazwa: 'Ustawa z 22 października 2026 r. o zmianie ustawy o podatku dochodowym od osób fizycznych i innych ustaw (ulga na internet)',
+    publikator: 'Dz.U. 2026 poz. 1541',
+    uwaga: 'do dochodów od 1 stycznia 2027 r. (art. 4 ust. 1); art. 5 ust. 1: kto pierwszy raz odliczy ulgę w zeznaniu za 2026 r., zachowuje ją za 2027 r.',
+    adres: eli(2026, 1541),
+    sprawdzono: '2026-12-24',
+  },
+  ukladyZbiorowe: {
+    nazwa: 'Ustawa o układach zbiorowych pracy i porozumieniach zbiorowych',
+    publikator: 'Dz.U. 2025 poz. 1661',
+    uwaga: 'art. 18 ust. 1 pkt 2: tekst układu na żądanie, art. 32 ust. 2: treść układu z ewidencji jako informacja publiczna, art. 52 ust. 2: rok na zgłoszenie od utworzenia ewidencji',
+    adres: eli(2025, 1661),
+    sprawdzono: '2026-12-24',
+  },
+  ewidencjaUkladow: {
+    nazwa: 'Komunikat w sprawie terminu utworzenia Krajowej Ewidencji Układów Zbiorowych Pracy',
+    publikator: 'M.P. 2026 poz. 1236',
+    uwaga: 'termin: 1 lutego 2027 r.',
+    adres: 'https://eli.gov.pl/eli/MP/2026/1236/ogl',
+    sprawdzono: '2026-12-24',
   },
   wzoryKontroliZwolnien: {
     nazwa: 'Rozporządzenie w sprawie wzoru upoważnienia do przeprowadzenia kontroli prawidłowości wykorzystywania zwolnień od pracy i wzoru protokołu tej kontroli',
@@ -875,9 +917,9 @@ export const AKTY = {
   okolobudzetowa2025: {
     nazwa: 'Ustawa o szczególnych rozwiązaniach służących realizacji ustawy budżetowej na rok 2025',
     publikator: 'Dz.U. 2024 poz. 1925',
-    uwaga: 'bez przepisu o odpisie na ZFŚS; projekt ustawy okołobudżetowej na 2027 r. (druk sejmowy nr 3154, uchwalony przez Sejm 6 listopada 2026 r.) też go nie ma',
+    uwaga: 'bez przepisu o odpisie na ZFŚS; ostatnie zamrożenie podstawy dotyczyło 2023 r.',
     adres: eli(2024, 1925),
-    sprawdzono: '2026-11-15',
+    sprawdzono: '2026-12-24',
   },
   // Pakiet „luki” (2026-11-15): L4 wstecz i zawiadomienie pracodawcy, odmowa nadgodzin.
   zaswiadczeniaLekarskie: {
@@ -897,9 +939,9 @@ export const AKTY = {
   zasilkowaZaswiadczenia: {
     nazwa: 'Ustawa o świadczeniach pieniężnych z ubezpieczenia społecznego w razie choroby i macierzyństwa',
     publikator: 'Dz.U. 2026 poz. 854',
-    uwaga: 'tekst jednolity (stan prawny na 17 czerwca 2026 r.); art. 55 ust. 1–2 i 4, art. 55a ust. 6, 7 i 9, art. 58 ust. 1 i 5, art. 62 ust. 1: zaświadczenie elektroniczne, wydruk, formularz papierowy, udostępnienie płatnikowi; zmiany Dz.U. 2026 poz. 26, 441 i 1123 tych przepisów nie dotyczą',
+    uwaga: 'tekst jednolity (stan prawny na 17 czerwca 2026 r.); art. 55 ust. 1–2 i 4, art. 55a ust. 6, 7 i 9, art. 58 ust. 1 i 5, art. 62 ust. 1: zaświadczenie elektroniczne, wydruk, formularz papierowy, udostępnienie płatnikowi; zmiany Dz.U. 2026 poz. 26, 441, 1123 i 1752 tych przepisów nie dotyczą',
     adres: eli(2026, 854),
-    sprawdzono: '2026-11-15',
+    sprawdzono: '2026-12-24',
   },
 } as const satisfies Record<string, Akt>;
 

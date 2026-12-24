@@ -1,6 +1,7 @@
 ---
 // Jednorazowe odszkodowanie z ZUS za wypadek przy pracy (art. 11–15 ustawy wypadkowej, kwoty z obwieszczeń ministra).
 // Logika: src/lib/narzedzia/odszkodowanie-wypadek.ts (testy obok).
+import SprzeciwZus from '../../components/narzedzia/SprzeciwZus.astro';
 import StronaNarzedzia from '../../components/narzedzia/StronaNarzedzia.astro';
 import { liczba } from '../../lib/narzedzia/format';
 import { KWOTY_ODSZKODOWAN, kwotyNaDzien, odszkodowanie } from '../../lib/narzedzia/odszkodowanie-wypadek';
@@ -113,6 +114,8 @@ const faq = [
     <p>
       Wynagrodzenie i zasiłek za czas zwolnienia lekarskiego po wypadku policzy <a href="/narzedzia/kalkulator-l4">kalkulator L4</a>.
     </p>
+
+    <SprzeciwZus />
 
     <h2 id="protokol">Protokół powypadkowy: terminy</h2>
     <ul>

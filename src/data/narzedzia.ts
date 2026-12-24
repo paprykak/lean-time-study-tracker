@@ -61,8 +61,8 @@ export const NARZEDZIA: Narzedzie[] = [
     nazwa: 'Odszkodowanie za wypadek przy pracy',
     krotko: 'Ile ZUS płaci za każdy procent uszczerbku na zdrowiu po wypadku przy pracy, zwiększenie i dodatek.',
     kategoria: 'bhp',
-    przepisy: ['wypadkowa', 'odszkodowaniaWypadkowe2026', 'pit', 'kodeksPracy', 'wypadkiUstalanie'],
-    sprawdzono: '2026-11-12',
+    przepisy: ['wypadkowa', 'odszkodowaniaWypadkowe2026', 'pit', 'kodeksPracy', 'wypadkiUstalanie', 'systemUbezpieczen', 'kpc'],
+    sprawdzono: '2026-12-24',
   },
   {
     slug: 'szkolenie-okresowe-bhp',
@@ -317,8 +317,8 @@ export const NARZEDZIA: Narzedzie[] = [
     nazwa: 'Świadczenie rehabilitacyjne',
     krotko: 'Świadczenie rehabilitacyjne po zasiłku chorobowym: 90%, potem 75%, 100% po wypadku przy pracy, do 12 miesięcy.',
     kategoria: 'wynagrodzenie',
-    przepisy: ['zasilkowa', 'wypadkowa', 'waloryzacjaRehabilitacyjnego2026', 'kodeksPracy'],
-    sprawdzono: '2026-11-12',
+    przepisy: ['zasilkowa', 'wypadkowa', 'waloryzacjaRehabilitacyjnego2026', 'kodeksPracy', 'systemUbezpieczen', 'kpc'],
+    sprawdzono: '2026-12-24',
   },
   {
     slug: 'zasilek-opiekunczy',
@@ -398,7 +398,7 @@ export const NARZEDZIA: Narzedzie[] = [
     krotko: 'Czy przysługuje Ci zasiłek, ile na rękę, od kiedy i do kiedy, także po porozumieniu stron.',
     kategoria: 'umowa',
     przepisy: ['rynekPracy', 'zasilekBezrobotni2026', 'swiadczeniaZdrowotne', 'pit', 'systemUbezpieczen'],
-    sprawdzono: '2026-11-12',
+    sprawdzono: '2026-12-24',
   },
   {
     slug: 'ochrona-przedemerytalna',
@@ -526,7 +526,7 @@ export const NARZEDZIA: Narzedzie[] = [
     krotko: 'Ile dni L4 zostało z okresu zasiłkowego: 182 albo 270 dni, przerwa do 60 dni łączy zwolnienia, nowy okres.',
     kategoria: 'wynagrodzenie',
     przepisy: ['zasilkowa', 'kodeksPracy'],
-    sprawdzono: '2026-11-12',
+    sprawdzono: '2026-12-24',
   },
   {
     slug: 'kontrola-trzezwosci',
@@ -774,7 +774,7 @@ export const NARZEDZIA: Narzedzie[] = [
     krotko: 'Ile zarobić bez zmniejszenia renty albo wcześniejszej emerytury, o ile ZUS ją zmniejszy i kiedy zawiesi.',
     kategoria: 'wynagrodzenie',
     przepisy: ['emerytury', 'dorabianieProgi2026', 'dorabianieZmniejszenia2026'],
-    sprawdzono: '2026-11-13',
+    sprawdzono: '2026-11-25',
   },
   {
     slug: 'zwrot-podatku-pit-37',
@@ -782,7 +782,7 @@ export const NARZEDZIA: Narzedzie[] = [
     krotko: 'Przepisz PIT-11 i zobacz, ile odda urząd albo ile dopłacisz. Wspólnie z małżonkiem, ulga na dzieci.',
     kategoria: 'wynagrodzenie',
     przepisy: ['pit', 'pit2025', 'ordynacja'],
-    sprawdzono: '2026-11-13',
+    sprawdzono: '2026-12-24',
   },
   {
     slug: 'ulga-na-dzieci',
@@ -806,7 +806,7 @@ export const NARZEDZIA: Narzedzie[] = [
     krotko: 'Czy choroba jest w wykazie (cieśń nadgarstka, słuch, kręgosłup), do kiedy po pracy w narażeniu, jak zgłosić.',
     kategoria: 'bhp',
     przepisy: ['chorobyZawodowe', 'kodeksPracy', 'wypadkowa', 'odszkodowaniaWypadkowe2026', 'kpa', 'kodeksCywilny'],
-    sprawdzono: '2026-11-13',
+    sprawdzono: '2026-12-24',
   },
   {
     slug: 'praca-na-wysokosci',
@@ -829,8 +829,8 @@ export const NARZEDZIA: Narzedzie[] = [
     nazwa: 'Renta z tytułu niezdolności do pracy',
     krotko: 'Czy masz staż do renty: 1–5 lat zależnie od wieku, 5 z ostatnich 10 lat, termin 18 miesięcy, wypadek.',
     kategoria: 'wynagrodzenie',
-    przepisy: ['emerytury', 'wypadkowa'],
-    sprawdzono: '2026-11-13',
+    przepisy: ['emerytury', 'wypadkowa', 'systemUbezpieczen', 'kpc'],
+    sprawdzono: '2026-12-24',
   },
   {
     slug: 'swiadczenie-przedemerytalne',
@@ -845,8 +845,8 @@ export const NARZEDZIA: Narzedzie[] = [
     nazwa: 'Czas jazdy kierowcy: przerwy i odpoczynki',
     krotko: 'Wpisz jazdę i przerwy: naruszenia, przerwa po 4,5 h, jazda 9/10 h, 56 i 90 h, odpoczynek 11 h i 45 h.',
     kategoria: 'czas-pracy',
-    przepisy: ['rozporzadzenie561', 'czasPracyKierowcow'],
-    sprawdzono: '2026-11-13',
+    przepisy: ['rozporzadzenie561', 'czasPracyKierowcow', 'odstepstwaCysterny2026'],
+    sprawdzono: '2026-12-24',
   },
   {
     slug: 'dyzur-kierowcy',
@@ -951,6 +951,14 @@ export const NARZEDZIA: Narzedzie[] = [
     kategoria: 'czas-pracy',
     przepisy: ['kodeksPracy', 'rehabilitacja', 'ndsNdn'],
     sprawdzono: '2026-11-15',
+  },
+  {
+    slug: 'zmiany-w-prawie-pracy-2027',
+    nazwa: 'Zmiany w prawie pracy 2027',
+    krotko: 'Co się zmienia od stycznia 2027 r. dla Ciebie: płaca minimalna, L4, ZUS, upał, PIT. Lista z datami.',
+    kategoria: 'umowa',
+    przepisy: ['placa2027', 'zmianaKontroliZwolnien2026', 'zasilkowa', 'systemUbezpieczen', 'zmianaKpcZus2026', 'temperatura2026', 'zmianaPitInternet2026', 'ukladyZbiorowe', 'ewidencjaUkladow', 'pomocUkrainie', 'odstepstwaCysterny2026', 'kodeksPracy', 'pit', 'zwolnieniaGrupowe', 'minimalneWynagrodzenie', 'okolobudzetowa2027', 'limitSkladek2027', 'waloryzacjaRehabilitacyjnego2026'],
+    sprawdzono: '2026-12-24',
   },
   {
     slug: 'przerwy-w-pracy',

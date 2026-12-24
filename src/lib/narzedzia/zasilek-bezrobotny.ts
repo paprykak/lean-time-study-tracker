@@ -1,5 +1,5 @@
-// Zasiłek dla bezrobotnych według ustawy o rynku pracy i służbach zatrudnienia (Dz.U. 2025 poz. 620; późniejsze zmiany
-// nie dotyczą art. 218–237). Kwoty z obwieszczeń ministra o waloryzacji z 1 czerwca (art. 228 ust. 4).
+// Zasiłek dla bezrobotnych według ustawy o rynku pracy i służbach zatrudnienia (t.j. Dz.U. 2026 poz. 1575; względem
+// Dz.U. 2025 poz. 620 art. 218–237 bez zmian merytorycznych, porównane 2026-12-24). Kwoty z obwieszczeń ministra o waloryzacji z 1 czerwca (art. 228 ust. 4).
 // - prawo: 365 dni pracy z co najmniej płacą minimalną w 18 miesiącach przed rejestracją (art. 218 ust. 1);
 // - brak prawa po własnym wypowiedzeniu (poza zmianą miejsca zamieszkania i art. 55 § 1 i 1^1 Kp) i po dyscyplinarce
 //   z własnej winy (art. 219 ust. 1 pkt 1–2); po porozumieniu stron z innych przyczyn niż upadłość, likwidacja, zmniejszenie

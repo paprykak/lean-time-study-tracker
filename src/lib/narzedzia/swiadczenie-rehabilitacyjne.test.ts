@@ -30,7 +30,12 @@ describe('świadczenie rehabilitacyjne (art. 18–19 ustawy zasiłkowej)', () =>
     expect(swiadczenieRehabilitacyjne({ start: '2026-11-12', brutto: 6000, przyczyna: 'wypadek', miesiace: 6 })).toMatchObject({ pierwsze: 5198.11, dalej: 5198.11, razem: 31188.66 });
   });
   it('kwartał bez ogłoszonego wskaźnika: bez waloryzacji', () => {
-    expect(swiadczenieRehabilitacyjne({ start: '2027-01-15', brutto: 6000, przyczyna: 'choroba', miesiace: 1 })).toMatchObject({ wskaznik: null, podstawaPoWaloryzacji: 5177.4 });
+    expect(swiadczenieRehabilitacyjne({ start: '2027-04-15', brutto: 6000, przyczyna: 'choroba', miesiace: 1 })).toMatchObject({ wskaznik: null, podstawaPoWaloryzacji: 5177.4 });
+  });
+  it('I kwartał 2027 r.: ogłoszono brak waloryzacji (M.P. 2026 poz. 1159, wskaźnik 97,43%)', () => {
+    const r = swiadczenieRehabilitacyjne({ start: '2027-01-15', brutto: 6000, przyczyna: 'choroba', miesiace: 1 });
+    expect(r).toMatchObject({ podstawaPoWaloryzacji: 5177.4, wskaznik: { wskaznik: 100 } });
+    expect(r.wskaznik?.zrodlo).toContain('M.P. 2026 poz. 1159');
   });
   it('błędy', () => {
     expect(() => swiadczenieRehabilitacyjne({ start: '2026-11-12', brutto: 6000, przyczyna: 'choroba', miesiace: 13 })).toThrow(RangeError);

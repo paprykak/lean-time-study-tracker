@@ -1,5 +1,5 @@
 // Na jakiej podstawie cudzoziemiec może pracować w Polsce i co wtedy musi zrobić pracodawca. Ustawa z 20 marca 2025 r.
-// o warunkach dopuszczalności powierzania pracy cudzoziemcom (Dz.U. 2025 poz. 621, bez tekstu jednolitego; zmiany:
+// o warunkach dopuszczalności powierzania pracy cudzoziemcom (t.j. Dz.U. 2026 poz. 1603, stan prawny na 17 listopada 2026 r.; obejmuje zmiany:
 // Dz.U. 2025 poz. 1794 (art. 3 ust. 1 pkt 18 i ust. 3 pkt 2 od 27 kwietnia 2026 r.), Dz.U. 2026 poz. 203 (art. 5a od 5 marca
 // 2026 r.), poz. 473 (art. 33 i 69 od 8 lipca 2026 r.), poz. 734 (art. 17 i 68 od 20 czerwca 2026 r.)):
 // - art. 1 ust. 4 pkt 6: ustawy nie stosuje się do obywateli UE i EOG (oraz części obywateli Wielkiej Brytanii);

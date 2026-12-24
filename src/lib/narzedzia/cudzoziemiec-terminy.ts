@@ -1,5 +1,5 @@
 // Terminy pracodawcy przy pracy cudzoziemca: ustawa z 20 marca 2025 r. o warunkach dopuszczalności powierzania pracy
-// cudzoziemcom (Dz.U. 2025 poz. 621 ze zm.: 2025 poz. 1794, 2026 poz. 203, 473, 734; bez tekstu jednolitego):
+// cudzoziemcom (t.j. Dz.U. 2026 poz. 1603):
 // - oświadczenie: start najpóźniej 6 miesięcy od złożenia i praca najwyżej 24 miesiące (art. 61 ust. 1 pkt 5–6),
 //   powiadomienie starosty o podjęciu pracy w 7 dni od rozpoczęcia, o niepodjęciu w 14 dni od dnia rozpoczęcia z ewidencji
 //   (art. 70 ust. 1), o wcześniejszym zakończeniu bez terminu w dniach (art. 70 ust. 2), wniosek o zezwolenie przed dniem

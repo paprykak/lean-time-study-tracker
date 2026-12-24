@@ -378,3 +378,12 @@ describe('wyszukiwarka narzędzi: poprawki po weryfikatorze kodu i UX (pakiet �
     expect(szukaj(p, 'Ile m² i m³ na pracownika', 3).map((w) => w.wpis.s)).toEqual(['powierzchnia-na-pracownika']);
   });
 });
+
+describe('wyszukiwarka narzędzi: zmiany 2027 (runda 11)', () => {
+  it('pytania o nowe przepisy prowadzą do listy zmian', () => {
+    for (const q of ['zmiany w prawie pracy 2027', 'nowe prawo pracy 2027', 'zmiany dla pracowników 2027', 'zmiany w L4 2027', 'co się zmienia od stycznia']) expect(pierwszy(q), q).toBe('zmiany-w-prawie-pracy-2027');
+  });
+  it('„zmiana” w grafiku i zmiana umowy zostają przy swoich narzędziach', () => {
+    for (const q of ['nocna zmiana', 'zmiana grafiku', 'wypowiedzenie zmieniające', 'zmiana warunków umowy', 'płaca minimalna 2027', 'L4', '12 godzinna zmiana']) expect(pierwszy(q), q).not.toBe('zmiany-w-prawie-pracy-2027');
+  });
+});

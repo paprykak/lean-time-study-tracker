@@ -2,6 +2,7 @@
 // Renta z tytułu niezdolności do pracy: warunki stażu i okresu powstania niezdolności (art. 5, 12, 57–60 ustawy
 // o emeryturach i rentach z FUS, Dz.U. 2025 poz. 1749; art. 17–18 ustawy wypadkowej, Dz.U. 2025 poz. 1644).
 // Logika i teksty wyniku: src/lib/narzedzia/renta-niezdolnosc.ts (testy obok).
+import SprzeciwZus from '../../components/narzedzia/SprzeciwZus.astro';
 import StronaNarzedzia from '../../components/narzedzia/StronaNarzedzia.astro';
 import { opisRenty } from '../../lib/narzedzia/renta-niezdolnosc';
 import { dzisWPolsce } from '../../lib/narzedzia/terminy';
@@ -134,6 +135,8 @@ const faq = [
       <li>Po wypadku przy pracy albo przy chorobie zawodowej renta z ubezpieczenia wypadkowego przysługuje bez względu na długość ubezpieczenia wypadkowego i datę powstania niezdolności, także osobie z prawem do emerytury (art. 17 ust. 1–2 ustawy wypadkowej); wynosi co najmniej 80% podstawy przy całkowitej i 60% przy częściowej niezdolności, z zastrzeżeniem art. 18 ust. 2. Świadczenia nie przysługują, gdy wyłączną przyczyną wypadku było umyślne albo rażąco niedbałe naruszenie przepisów o ochronie życia i zdrowia albo gdy osoba nietrzeźwa lub pod wpływem środków odurzających w znacznym stopniu przyczyniła się do wypadku (art. 21 ust. 1–2).</li>
       <li>Renta jest stała przy trwałej niezdolności i okresowa przy okresowej (art. 59). Gdy orzeczono celowość przekwalifikowania, przysługuje renta szkoleniowa przez 6 miesięcy, na wniosek starosty przedłużana najwyżej o 30 miesięcy (art. 60).</li>
     </ul>
+
+    <SprzeciwZus />
 
     <h2 id="jak-liczymy">Jak liczymy</h2>
     <p>

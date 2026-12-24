@@ -10,6 +10,8 @@
 // - +1,5 za każde wspólne słowo, gdy jest w nazwie albo adresie choć jednego z dwóch narzędzi, a +1, gdy tylko
 //   w hasłach z hali obu (src/data/sprawy.ts: długie hasła mają słowa ogólne, np. „pracodawca”, „wypłata”);
 // - +1 za tę samą kategorię.
+// Strony przeglądowe (PRZEGLADOWE) powołują akty z wielu niepowiązanych spraw i linkują do wielu narzędzi, więc ich akty
+// się nie liczą, a na liście innego narzędzia pojawiają się tylko wtedy, gdy to ono do nich linkuje.
 // Poniżej progu nic nie pokazujemy: lepiej dwa trafne niż pięć przypadkowych.
 import type { Narzedzie } from '../data/narzedzia';
 import { AKTY, type KluczAktu } from '../data/prawo';
@@ -51,6 +53,9 @@ const slowaNarzedzia = (n: Pick<Narzedzie, 'slug' | 'nazwa'>) => {
   return { nazwa, hasla };
 };
 
+/** Strony, które zbierają wiele spraw naraz. */
+const PRZEGLADOWE = new Set(['zmiany-w-prawie-pracy-2027']);
+
 const ZMIENIAJACY = /o zmianie|zmieniając/i;
 /** Akty narzędzia rozpoznane po publikatorze, bez aktów zmieniających. */
 const aktyNarzedzia = (przepisy: readonly KluczAktu[]) =>
@@ -73,14 +78,14 @@ const LINKI = linkiZeStron(import.meta.glob<string>('../pages/narzedzia/*.astro'
 export function podobne(slug: string, wszystkie: Narzedzie[], ile = 5, linki: Map<string, Set<string>> = LINKI): string[] {
   const ten = wszystkie.find((n) => n.slug === slug);
   if (!ten) return [];
-  const akty = new Map(wszystkie.map((n) => [n.slug, aktyNarzedzia(n.przepisy)]));
+  const akty = new Map(wszystkie.map((n) => [n.slug, PRZEGLADOWE.has(n.slug) ? new Set<string>() : aktyNarzedzia(n.przepisy)]));
   const liczbaAktu = new Map<string, number>();
   for (const a of akty.values()) for (const p of a) liczbaAktu.set(p, (liczbaAktu.get(p) ?? 0) + 1);
   const moje = slowaNarzedzia(ten);
   const mojeAkty = akty.get(slug)!;
   const linkuje = (a: string, b: string) => linki.get(a)?.has(b) ?? false;
   return wszystkie
-    .filter((n) => n.slug !== slug)
+    .filter((n) => n.slug !== slug && (!PRZEGLADOWE.has(n.slug) || linkuje(slug, n.slug)))
     .map((n) => {
       let punkty = 0;
       for (const p of akty.get(n.slug)!) if (mojeAkty.has(p)) punkty += 1 / Math.log(1 + liczbaAktu.get(p)!);
