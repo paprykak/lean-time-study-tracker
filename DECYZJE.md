@@ -375,7 +375,15 @@ Patryk: bez oznaczeń, że tekst powstał z użyciem AI, a teksty mają być nap
 - **Rozstrzygnięcie sprawy pisowni „nie” z 2026-11:** od 1 stycznia 2026 r. „nie” ze stopniem wyższym piszemy łącznie („niewięcej niż”), ale wielu czytelników uzna to za błąd, a samo podwójne przeczenie jest trudniejsze niż „najwyżej”, „co najmniej”, „najpóźniej”. W tekstach narzędzi stoją więc proste odpowiedniki (58 plików, 102 miejsca, sens sprawdzony zdanie po zdaniu).
 - **Bez zmian:** cytaty z przepisów, nazwy grup uprawnień SEP z rozporządzenia i komentarze w kodzie.
 
+## 2026-12-24 — Porównaj dwie oferty pracy
 
+- **Polecenie Patryka:** „dalej” po wdrożeniu kalendarza, czyli kolejny punkt planu. Punkt 2 (pytania UDT) czeka na odpowiedź UDT, punkt 5 (języki) na pierwsze wyniki kalendarza. Prompt: `prompty/04-porownaj-oferty.md`.
+- **Liczymy rok, a nie miesiąc,** żeby urlop miał cenę: etat płaci za wolne dni, zlecenie nie. Główna miara to kwota za godzinę od wyjścia z domu do powrotu.
+- **Główny wynik liczy tylko to, co pewne.** Weryfikator „magazynier z ogłoszeniem” zawetował pierwszą wersję, bo „do 38 zł” brała za stawkę, a przelew wpisany jako „na rękę” dostawał dodatek nocny drugi raz i odwracał odpowiedź. Teraz przy samym „do” liczymy najniższą dopuszczalną stawkę, a górną kwotę i premię bez zapisu pokazujemy osobno.
+- **Przykład nie miesza się z danymi osoby:** strona wymienia pola, w których stoją jeszcze liczby z przykładu, i ma przycisk, który je czyści.
+- **Mediany GUS** (październik 2024 r., tabl. 13, `src/data/zarobki-gus.ts`) z datą i zastrzeżeniem. Pierwszego decyla nie pokazujemy: w 2024 r. była to płaca minimalna, a dzisiejsza jest wyższa.
+- **Nie publikujemy ani nie zbieramy ofert pracy.** Pośredniczenie w ofertach w celu zarobkowym wymaga wpisu do rejestru agencji zatrudnienia.
+- **Znak plus i minus przy rozwijanych szczegółach** (`.rozwin`) we wszystkich narzędziach: układ flex zabierał przeglądarce jej trójkąt i ludzie nie widzieli, że to da się rozwinąć.
 
 ## 2026-12-24 — Szlif formularzy: stary wynik i „Wstecz”
 

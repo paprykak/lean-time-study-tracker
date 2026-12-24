@@ -286,6 +286,9 @@ export function uruchomPorownanie(korzen: HTMLElement) {
     if (!n) return;
     ruszone = true;
     zPrzykladu.delete(n);
+    // Wpisane w szczegółach ma być widać, także po „Wstecz”.
+    const szczegoly = (e.target as HTMLElement).closest('details');
+    if (szczegoly && !szczegoly.open) szczegoly.open = true;
     if (/^[ab]-za$/.test(n)) zDopisku.delete(n[0]);
     if (/^[ab]-kwota$/.test(n)) zmienionaKwota.add(n[0] as Litera);
     // Przy pisaniu liczymy po chwili przerwy: czytnik nie czyta wyniku po każdej cyfrze, a „6” w drodze do „6400” nie miga.
