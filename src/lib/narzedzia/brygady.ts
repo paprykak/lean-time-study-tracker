@@ -17,6 +17,7 @@
 // - wymiar czasu pracy w roku: art. 130 Kp (czas-pracy.ts). Kwoty z paska nie liczymy: zależy od okresu rozliczeniowego,
 //   premii i nieobecności.
 import { minutyNocneZmiany, swieta, wymiarOkresu } from './czas-pracy';
+import type { Zmiany } from './oferta';
 import { dodajDni, dniMiedzy, poprawnaData } from './terminy';
 
 /** Zmiana z cyklu albo wolne. */
@@ -471,3 +472,11 @@ export const kodyDoWyboru = (sys: System): KodDnia[] => KODY_DNIA.filter((k) => 
 
 /** Rok, od którego zaczynamy: w grudniu ludzie szukają już kalendarza na następny rok. */
 export const domyslnyRok = (dzis: string) => Number(dzis.slice(0, 4)) + (dzis.slice(5, 7) === '12' ? 1 : 0);
+
+/** Rodzaj zmian z cyklu, do przejścia z kalendarza do porównania ofert (tutaj, żeby kalendarz nie pobierał rachunku netto). */
+export function zmianyZCyklu(cykl: string, dlugosc: 8 | 12): Zmiany {
+  const noc = cykl.includes('N');
+  const dzien = /[RPD]/.test(cykl);
+  if (dlugosc === 12) return noc && dzien ? 'dn12' : noc ? 'n12' : 'd12';
+  return noc && dzien ? 'trzy' : noc ? 'n8' : cykl.includes('P') ? 'dwie' : 'dzien';
+}

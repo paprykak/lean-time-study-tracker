@@ -23,13 +23,13 @@ export type Za = 'hb' | 'mb' | 'hn' | 'mn';
 export type Wiek = 'zwykle' | 'do26' | 'student';
 export type Zmiany = 'dzien' | 'dwie' | 'trzy' | 'dn12' | 'd12' | 'n8' | 'n12';
 
-export const ZA: Record<Za, string> = { hb: 'zł brutto za godzinę', mb: 'zł brutto na miesiąc', hn: 'zł na rękę za godzinę', mn: 'zł na rękę na miesiąc' };
+export const ZA: Record<Za, string> = { hb: 'brutto za godz.', mb: 'brutto za mies.', hn: 'na rękę za godz.', mn: 'na rękę za mies.' };
 
 /** Rodzaje zmian: długość i jaka część zmian to nocki. */
 export const ZMIANY: Record<Zmiany, { nazwa: string; dlugosc: 8 | 12; nocki: number }> = {
-  dzien: { nazwa: 'jedna zmiana w dzień, 8 h', dlugosc: 8, nocki: 0 },
+  dzien: { nazwa: 'tylko w dzień, 8 h', dlugosc: 8, nocki: 0 },
   dwie: { nazwa: 'rano i popołudnie, 8 h', dlugosc: 8, nocki: 0 },
-  trzy: { nazwa: 'trzy zmiany albo brygady, 8 h', dlugosc: 8, nocki: 1 / 3 },
+  trzy: { nazwa: 'trzy zmiany, 8 h', dlugosc: 8, nocki: 1 / 3 },
   dn12: { nazwa: 'dniówki i nocki, 12 h', dlugosc: 12, nocki: 1 / 2 },
   d12: { nazwa: 'same dniówki, 12 h', dlugosc: 12, nocki: 0 },
   n8: { nazwa: 'same nocki, 8 h', dlugosc: 8, nocki: 1 },
@@ -60,14 +60,6 @@ export interface Oferta {
 export interface Kandydat {
   wiek: Wiek;
   urlop: 20 | 26;
-}
-
-/** Rodzaj zmian z cyklu kalendarza brygadowego (brygady.ts), do przejścia z kalendarza do porównania ofert. */
-export function zmianyZCyklu(cykl: string, dlugosc: 8 | 12): Zmiany {
-  const noc = cykl.includes('N');
-  const dzien = /[RPD]/.test(cykl);
-  if (dlugosc === 12) return noc && dzien ? 'dn12' : noc ? 'n12' : 'd12';
-  return noc && dzien ? 'trzy' : noc ? 'n8' : cykl.includes('P') ? 'dwie' : 'dzien';
 }
 
 /** Kwoty na miesiąc, dla których model jest wiarygodny (od kwoty bliskiej zera do znacznie powyżej progu podatkowego). */

@@ -4,13 +4,12 @@
 import {
   GRUPY, MAKS_CYKL, MAKS_ZMIENIONYCH, NAZWY, ROK_DO, ROK_OD, bezL4, cyklAWymiar, domyslnyRok, dzienCyklu, godzinyZmiany, kodDnia, kodPasuje, kodZCyklu, kodyDoWyboru, miejsceWCiagu, mozliweBrygady,
   najblizszaZmiana, najblizszeSwieta, najblizszeWolne, nazwaMiejsca, nazwyBrygad, oczyscNazwe, odczytajStan, pierwszaMaks, podsumujMiesiac, podsumujRok, pozycjeDnia, pracuje, startBrygady, startZPozycji,
-  swietaOsoby, swieto, systemZId, ustawDni, wlasnySystem, zapiszStan, zegar, zmianaTygodnia, type Dlugosc, type Grupa, type KodDnia, type Osoba, type Stan, type System,
+  swietaOsoby, swieto, systemZId, ustawDni, wlasnySystem, zapiszStan, zegar, zmianaTygodnia, zmianyZCyklu, type Dlugosc, type Grupa, type KodDnia, type Osoba, type Stan, type System,
 } from '../../lib/narzedzia/brygady';
 import { plikZmian } from '../../lib/narzedzia/brygady-ics';
 import { dniWMiesiacu, minuty, nazwaMiesiaca } from '../../lib/narzedzia/czas-pracy';
 import { liczPoPowrocie, pokazBlad } from '../../lib/narzedzia/formularz';
 import { liczba } from '../../lib/narzedzia/format';
-import { zmianyZCyklu } from '../../lib/narzedzia/oferta';
 import { dniMiedzy, dodajDni, dzisWPolsce, poprawnaData } from '../../lib/narzedzia/terminy';
 import { odmiana } from '../../lib/redakcja';
 import { typografia } from '../../lib/typografia.mjs';

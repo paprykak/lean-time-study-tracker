@@ -62,7 +62,7 @@ const faq = [
       <div class="kalkulator-pola">
         <h2 id="kalkulator-tytul" class="tytul-m">Dwie oferty</h2>
         <p class="meta mt-1" data-w="przyklad">W polach jest przykład na zmyślonych danych. Wpisz swoje.</p>
-        <div class="para-pol mt-4">
+        <div class="para-pol para-osoba mt-4">
           <div>
             <label for="o-wiek" class="etykieta-pola">Twój wiek</label>
             <select id="o-wiek" name="wiek" class="pole mt-1">
@@ -100,7 +100,7 @@ const faq = [
               </div>
             </div>
             <div class="mt-3">
-              <label for={`${x}-zmiany`} class="etykieta-pola">Zmiany</label>
+              <label for={`${x}-zmiany`} class="etykieta-pola">Zmiany (4 i 5 brygad to trzy zmiany)</label>
               <select id={`${x}-zmiany`} name={`${x}-zmiany`} class="pole mt-1">
                 {Object.entries(ZMIANY).map(([v, z]) => <option value={v} selected={v === o.zmiany}>{z.nazwa}</option>)}
               </select>
@@ -127,8 +127,8 @@ const faq = [
                   <input id={`${x}-przerwa`} name={`${x}-przerwa`} type="text" inputmode="numeric" class="pole mt-1" value={o.przerwa || ''} aria-describedby={`${x}-blad`} />
                 </div>
                 <div data-w={`noc-${x}`}>
-                  <label for={`${x}-noc`} class="etykieta-pola">Dodatek za noc (zł brutto za godzinę)</label>
-                  <input id={`${x}-noc`} name={`${x}-noc`} type="text" inputmode="decimal" class="pole mt-1" placeholder="nie podano" value={o.noc ?? ''} aria-describedby={`${x}-blad`} />
+                  <label for={`${x}-noc`} class="etykieta-pola">Dodatek za noc, jeśli podano (zł brutto za godz.)</label>
+                  <input id={`${x}-noc`} name={`${x}-noc`} type="text" inputmode="decimal" class="pole mt-1" value={o.noc ?? ''} aria-describedby={`${x}-blad`} />
                 </div>
                 <div>
                   <label for={`${x}-tydzien`} class="etykieta-pola">Godziny na tydzień</label>

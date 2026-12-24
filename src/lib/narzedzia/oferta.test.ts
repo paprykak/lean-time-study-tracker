@@ -1,6 +1,7 @@
 import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
-import { bladOferty, bruttoZNaReke, dodatekUstawowy, godzinyRoku, naReke, oczyscNazweOferty, odczytajPorownanie, policzOferte, porownaj, zapiszPorownanie, zmianyZCyklu, ZMIANY, type Kandydat, type Oferta, type Umowa, type Wiek, type Zmiany } from './oferta';
+import { zmianyZCyklu } from './brygady';
+import { bladOferty, bruttoZNaReke, dodatekUstawowy, godzinyRoku, naReke, oczyscNazweOferty, odczytajPorownanie, policzOferte, porownaj, zapiszPorownanie, ZMIANY, type Kandydat, type Oferta, type Umowa, type Wiek, type Zmiany } from './oferta';
 
 const K: Kandydat = { wiek: 'zwykle', urlop: 20 };
 const oferta = (x: Partial<Oferta> = {}): Oferta => ({ nazwa: 'A', umowa: 'praca', kwota: 5500, za: 'mb', zmiany: 'dzien', tydzien: 40, noc: null, premia: 0, premiaPewna: false, dojazd: 0, koszt: 0, przerwa: 0, ...x });

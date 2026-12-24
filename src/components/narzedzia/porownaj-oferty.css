@@ -23,10 +23,12 @@
   grid-template-columns: minmax(0, 2fr) minmax(0, 3fr);
 }
 @media (max-width: 23.99rem) {
-  .para-pol.para-kwota {
+  .para-pol.para-kwota,
+  .para-pol.para-osoba {
     grid-template-columns: minmax(0, 1fr);
   }
-  .para-kwota .etykieta-pola {
+  .para-kwota .etykieta-pola,
+  .para-osoba .etykieta-pola {
     min-height: 0;
   }
 }
