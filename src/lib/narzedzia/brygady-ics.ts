@@ -35,17 +35,20 @@ export interface OpcjeIcs {
   teraz?: Date;
 }
 
-const TYTUL: Partial<Record<KodDnia, string>> = { R: 'Zmiana: rano', P: 'Zmiana: popołudnie', N: 'Zmiana: noc', D: 'Zmiana: dzień', U: 'Urlop', L: 'L4' };
+const TYTUL: Partial<Record<KodDnia, string>> = { R: 'Zmiana: rano', P: 'Zmiana: popołudnie', N: 'Zmiana: nocka', D: 'Zmiana: dniówka', U: 'Urlop', L: 'L4' };
 
 export function plikZmian(o: Osoba, { od, do: doDnia, przypomnienie = 0, teraz = new Date() }: OpcjeIcs): string {
+  // Każdy rok ma własne serie z rokiem w identyfikatorze: plik na 2027 r. pobrany w grudniu zaczyna się od dziś i nie dubluje
+  // grudniowych zmian z pliku na 2026 r., tylko je poprawia.
+  const lata = Array.from({ length: Number(doDnia.slice(0, 4)) - Number(od.slice(0, 4)) + 1 }, (_, i) => Number(od.slice(0, 4)) + i);
   const stempel = teraz.toISOString().replace(/[-:]/g, '').replace(/\.\d{3}/, '');
   const { sys, start, pierwsza, zmienione } = o;
   const n = sys.cykl.length;
   // Stały identyfikator serii: ten sam cykl i rok daje te same UID, więc ponowne wczytanie poprawia wydarzenia, a nie
   // dubluje ich, a kalendarz drugiej osoby (inna brygada) nie nadpisuje pierwszego.
   const kotwica = ((dniMiedzy('2024-01-01', start) % n) + n) % n;
-  const znacznik = `${sys.id.toLowerCase().replace(/[^a-z0-9-]/g, '')}-${kotwica}-${doDnia.slice(0, 4)}`;
-  const linie: string[] = ['BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//Rytm Hali//Kalendarz brygadowy//PL', 'CALSCALE:GREGORIAN', 'METHOD:PUBLISH', 'X-WR-CALNAME:Moje zmiany'];
+  const znacznik = (rok: number | string) => `${sys.id.toLowerCase().replace(/[^a-z0-9-]/g, '')}-${kotwica}-${rok}`;
+  const linie: string[] = ['BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//Rytm Hali//Kalendarz brygadowy//PL', 'CALSCALE:GREGORIAN', 'X-WR-CALNAME:Moje zmiany'];
 
   const alarm = (tytul: string) =>
     przypomnienie > 0 ? ['BEGIN:VALARM', 'ACTION:DISPLAY', `DESCRIPTION:${tekst(tytul)}`, `TRIGGER;RELATED=START:-PT${przypomnienie}M`, 'END:VALARM'] : [];
@@ -64,29 +67,30 @@ export function plikZmian(o: Osoba, { od, do: doDnia, przypomnienie = 0, teraz =
     );
   };
 
-  const pierwszaPozycja = dzienCyklu(sys, start, od);
-  for (let i = 0; i < Math.min(n, dniMiedzy(od, doDnia) + 1); i++) {
-    const d0 = dodajDni(od, i);
-    const poz = (pierwszaPozycja + i) % n;
-    const kod = sys.cykl[poz] as KodDnia;
-    if (!pracuje(kod)) continue;
-    // Dni serii, w których ta zmiana wypada: święto przy pracy tygodniami albo dzień zmieniony ręcznie.
-    const wyjatki: string[] = [];
-    let ostatni = '';
-    for (let d = d0; d <= doDnia; d = dodajDni(d, n)) {
-      if (kodDnia(sys, start, d, zmienione) === kod) ostatni = d;
-      else wyjatki.push(d);
+  const serie = (rok: number, a: string, b: string) => {
+    const pierwszaPozycja = dzienCyklu(sys, start, a);
+    for (let i = 0; i < Math.min(n, dniMiedzy(a, b) + 1); i++) {
+      const poz = (pierwszaPozycja + i) % n;
+      const kod = sys.cykl[poz] as KodDnia;
+      if (!pracuje(kod)) continue;
+      // Dni serii, w których ta zmiana wypada: święto przy pracy tygodniami albo dzień zmieniony ręcznie. Seria zaczyna się
+      // i kończy dniem, w którym zmiana naprawdę jest, więc wyjątki są tylko w środku.
+      const zmiany: string[] = [];
+      const wyjatki: string[] = [];
+      for (let d = dodajDni(a, i); d <= b; d = dodajDni(d, n)) (kodDnia(sys, start, d, zmienione) === kod ? zmiany : wyjatki).push(d);
+      if (!zmiany.length) continue;
+      const [pierwszy, ostatni] = [zmiany[0], zmiany.at(-1)!];
+      const g = godzinyZmiany(kod, sys, pierwsza)!;
+      wydarzenie(`zmiana-${znacznik(rok)}-${poz}`, pierwszy, kod, [
+        `RRULE:FREQ=DAILY;INTERVAL=${n};UNTIL=${chwila(ostatni, g.od)}`,
+        ...wyjatki.filter((d) => d > pierwszy && d < ostatni).map((d) => `EXDATE:${chwila(d, g.od)}`),
+      ]);
     }
-    if (!ostatni) continue;
-    const g = godzinyZmiany(kod, sys, pierwsza)!;
-    wydarzenie(`zmiana-${znacznik}-${poz}`, d0, kod, [
-      `RRULE:FREQ=DAILY;INTERVAL=${n};UNTIL=${chwila(ostatni, g.od)}`,
-      ...wyjatki.filter((d) => d < ostatni).map((d) => `EXDATE:${chwila(d, g.od)}`),
-    ]);
-  }
+  };
+  for (const rok of lata) serie(rok, od > `${rok}-01-01` ? od : `${rok}-01-01`, doDnia < `${rok}-12-31` ? doDnia : `${rok}-12-31`);
   for (const [d, k] of [...(zmienione ?? [])].sort(([a], [b]) => a.localeCompare(b))) {
     if (d < od || d > doDnia || k === 'W' || k === kodZCyklu(sys, start, d)) continue;
-    wydarzenie(`dzien-${znacznik}-${dzienIcs(d)}`, d, k);
+    wydarzenie(`dzien-${znacznik(d.slice(0, 4))}-${dzienIcs(d)}`, d, k);
   }
   linie.push('END:VCALENDAR');
   return linie.map(zawin).join('\r\n') + '\r\n';

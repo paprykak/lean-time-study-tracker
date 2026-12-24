@@ -2,9 +2,9 @@
 // Jeden stan (Stan z brygady.ts) jest zapisany w adresie po „#”; ekran zawsze rysujemy ze stanu, więc zakładka,
 // „Wstecz”, link od brygady i kod QR pokazują to samo. Wszystkie teksty wstawiamy przez textContent.
 import {
-  GRUPY, NAZWY, PIERWSZA_MAKS, ROK_DO, ROK_OD, cyklAWymiar, domyslnyRok, dzienCyklu, godzinyZmiany, kodDnia, kodZCyklu, kodyDoWyboru, najblizszeWolne, nazwyBrygad, oczyscNazwe, odczytajStan,
-  opisPozycji, podsumujMiesiac, podsumujRok, pozycjeDnia, pracuje, startBrygady, startZPozycji, swietaOsoby, swieto, systemZId, wlasnySystem, zapiszStan, zegar,
-  type Dlugosc, type Grupa, type KodDnia, type Osoba, type Stan, type System,
+  GRUPY, MAKS_CYKL, MAKS_ZMIENIONYCH, NAZWY, ROK_DO, ROK_OD, bezL4, cyklAWymiar, domyslnyRok, dzienCyklu, godzinyZmiany, kodDnia, kodPasuje, kodZCyklu, kodyDoWyboru, miejsceWCiagu, mozliweBrygady,
+  najblizszaZmiana, najblizszeSwieta, najblizszeWolne, nazwaMiejsca, nazwyBrygad, oczyscNazwe, odczytajStan, pierwszaMaks, podsumujMiesiac, podsumujRok, pozycjeDnia, pracuje, startBrygady, startZPozycji,
+  swietaOsoby, swieto, systemZId, ustawDni, wlasnySystem, zapiszStan, zegar, zmianaTygodnia, type Dlugosc, type Grupa, type KodDnia, type Osoba, type Stan, type System,
 } from '../../lib/narzedzia/brygady';
 import { plikZmian } from '../../lib/narzedzia/brygady-ics';
 import { dniWMiesiacu, minuty, nazwaMiesiaca } from '../../lib/narzedzia/czas-pracy';
@@ -15,12 +15,28 @@ import { odmiana } from '../../lib/redakcja';
 import { typografia } from '../../lib/typografia.mjs';
 
 const DNI = ['niedziela', 'poniedziałek', 'wtorek', 'środa', 'czwartek', 'piątek', 'sobota'];
+// Odmiana do zdań: „w środę”, „we wtorek”, „ze środy”, „do piątku”.
+const W_DNIU = ['w niedzielę', 'w poniedziałek', 'we wtorek', 'w środę', 'w czwartek', 'w piątek', 'w sobotę'];
+const Z_DNIA = ['z niedzieli', 'z poniedziałku', 'z wtorku', 'ze środy', 'z czwartku', 'z piątku', 'z soboty'];
+const DO_DNIA = ['do niedzieli', 'do poniedziałku', 'do wtorku', 'do środy', 'do czwartku', 'do piątku', 'do soboty'];
 const DNI_KROTKO = ['nd', 'pn', 'wt', 'śr', 'cz', 'pt', 'so'];
 const MIESIACE = ['stycznia', 'lutego', 'marca', 'kwietnia', 'maja', 'czerwca', 'lipca', 'sierpnia', 'września', 'października', 'listopada', 'grudnia'];
 const dt = (d: string) => new Date(`${d}T00:00:00Z`).getUTCDay();
 const nr = (d: string) => Number(d.slice(8));
+/** „24 grudnia”. */
+const dzienIMiesiac = (d: string) => `${nr(d)} ${MIESIACE[Number(d.slice(5, 7)) - 1]}`;
 /** „czwartek 24 grudnia”. */
-const dzienSlownie = (d: string) => `${DNI[dt(d)]} ${nr(d)} ${MIESIACE[Number(d.slice(5, 7)) - 1]}`;
+const dzienSlownie = (d: string) => `${DNI[dt(d)]} ${dzienIMiesiac(d)}`;
+/** Święta tak, jak się o nich mówi (w ustawie „Święto Państwowe” to 1 maja). */
+const SWIETO_POTOCZNIE: Record<string, string> = { 'Wigilia Bożego Narodzenia': 'Wigilia', 'Święto Państwowe': 'Święto Pracy', 'Święto Narodowe Trzeciego Maja': 'Święto Konstytucji 3 Maja', 'Wniebowzięcie Najświętszej Maryi Panny': 'Wniebowzięcie NMP', 'Narodowe Święto Niepodległości': 'Święto Niepodległości' };
+const potocznie = (nazwa: string) => SWIETO_POTOCZNIE[nazwa] ?? nazwa;
+/** Minuty od północy w Polsce. */
+const minutyTeraz = () => {
+  const [g, m] = new Intl.DateTimeFormat('pl-PL', { timeZone: 'Europe/Warsaw', hour: '2-digit', minute: '2-digit', hourCycle: 'h23' }).format(new Date()).split(':').map(Number);
+  return g * 60 + m;
+};
+/** Ile po końcu nocki pytamy jeszcze, czy ktoś z niej nie schodzi. */
+const PO_NOCCE = 120;
 const wielka = (t: string) => t.charAt(0).toUpperCase() + t.slice(1);
 const data = (rok: number, m: number, d: number) => `${rok}-${String(m).padStart(2, '0')}-${String(d).padStart(2, '0')}`;
 
@@ -48,8 +64,13 @@ export function uruchomKalendarz(korzen: HTMLElement) {
   /** Stan kalendarza; null, dopóki nie wiadomo, gdzie w cyklu jest osoba. */
   let stan: Stan | null = null;
   let dzis = dzisWPolsce();
-  /** Litery własnego cyklu w trakcie układania. */
-  let wlasny = '';
+  /** Grafik sprzed zmiany cyklu: wraca, gdy dotkniesz starego cyklu, a wpisane dni przechodzą do nowego. */
+  let odlozony: Stan | null = null;
+  /** Wybór cyklu i miejsca: otwarty na początku, zwinięty, gdy grafik przyszedł z adresu (zakładka, link, „Wstecz”). */
+  let kreator = true;
+  /** Litery własnego cyklu w trakcie układania, osobno dla zmian 8 h i 12 h. */
+  const wlasne: Record<Dlugosc, string> = { 8: '', 12: '' };
+  const dlugoscWlasna = () => Number(new FormData(form).get('dlugosc')) as Dlugosc;
 
   const osoba = (st: Stan): Osoba => ({ sys: st.sys, start: startBrygady(st.sys, st.start, st.moja), pierwsza: st.pierwsza, zmienione: st.zmienione });
   const godziny = (k: KodDnia, st: Pick<Stan, 'sys' | 'pierwsza'>) => {
@@ -61,14 +82,15 @@ export function uruchomKalendarz(korzen: HTMLElement) {
   // --- Formularz ---------------------------------------------------------------------------------------------------
 
   const systemZFormularza = (): System | null => {
-    if (grupa() === 'wlasny') return wlasnySystem(wlasny, Number(new FormData(form).get('dlugosc')) as Dlugosc);
+    if (grupa() === 'wlasny') return wlasnySystem(wlasne[dlugoscWlasna()], dlugoscWlasna(), Number(new FormData(form).get('ile') ?? 1));
     return systemZId(String(new FormData(form).get('system') ?? ''));
   };
+  const dlugoscZFormularza = (): Dlugosc => (grupa() === 'wlasny' ? dlugoscWlasna() : grupa() === '12h' ? 12 : 8);
   /** Dzień, który osoba wskazuje (zwykle dziś); null przy złej dacie. */
   const wskazywanyDzien = () => (poprawnaData(poleDnia.value) && poleDnia.value >= '2025-01-01' && poleDnia.value <= '2029-12-31' ? poleDnia.value : null);
   const pierwszaZFormularza = () => {
     const m = minuty(polePierwszej.value);
-    return m !== null && m <= PIERWSZA_MAKS ? m : null;
+    return m !== null && m <= pierwszaMaks(dlugoscZFormularza()) ? m : null;
   };
 
   const pokazGrupe = () => {
@@ -83,15 +105,30 @@ export function uruchomKalendarz(korzen: HTMLElement) {
   };
 
   const pokazWlasny = () => {
-    const dl = Number(new FormData(form).get('dlugosc'));
+    const dl = dlugoscWlasna();
+    const cykl = wlasne[dl];
     const litery: KodDnia[] = dl === 12 ? ['D', 'N', 'W'] : ['R', 'P', 'N', 'W'];
     w('dodaj-dni').replaceChildren(
       ...litery.map((k) => el('button', { klasa: 'dodaj-dzien', atrybuty: { type: 'button', 'data-dodaj': k } }, [el('span', { klasa: 'znak', tekst: k, z: k, atrybuty: { 'aria-hidden': 'true' } }), el('span', { tekst: NAZWY[k] })])),
-      el('button', { klasa: 'dodaj-dzien', tekst: 'Usuń ostatni', atrybuty: { type: 'button', 'data-usun': '', ...(wlasny ? {} : { disabled: '' }) } }),
+      el('button', { klasa: 'dodaj-dzien', tekst: 'Usuń ostatni', atrybuty: { type: 'button', 'data-usun': '', ...(cykl ? {} : { disabled: '' }) } }),
     );
-    w('wlasny-pasek').replaceChildren(...[...wlasny].map((k) => el('span', { tekst: k, z: k })));
-    w('wlasny-opis').textContent = typografia(wlasny ? `Cykl ma ${odmiana(wlasny.length, ['dzień', 'dni', 'dni'])}: ${[...wlasny].map((k) => NAZWY[k as KodDnia]).join(', ')}.` : 'Cykl jest jeszcze pusty.');
+    // Dotknięcie litery w pasku zmienia ją na następną: pomyłki w środku cyklu nie trzeba kasować od końca.
+    w('wlasny-pasek').replaceChildren(
+      ...[...cykl].map((k, i) => el('button', { klasa: 'litera', tekst: k, z: k, atrybuty: { type: 'button', 'data-litera': String(i), 'aria-label': `Dzień ${i + 1}: ${NAZWY[k as KodDnia]}. Zmień` } })),
+    );
+    w('wlasny-opis').textContent = typografia(cykl ? `Cykl ma ${odmiana(cykl.length, ['dzień', 'dni', 'dni'])}, ostatni to ${NAZWY[cykl.at(-1) as KodDnia]}.` : 'Cykl jest jeszcze pusty.');
+    w('wlasny-pomoc').hidden = !cykl;
+    // Ile brygad idzie tym cyklem: bez tego nie da się zrobić linku i kartki dla wszystkich.
+    const ile = w<HTMLSelectElement>('ile');
+    const mozliwe = wlasnySystem(cykl, dl) ? mozliweBrygady(cykl) : [1];
+    const bylo = ile.value;
+    ile.replaceChildren(...mozliwe.map((x) => el('option', { tekst: x === 1 ? 'Nie wiem, układam tylko swój' : `${odmiana(x, ['brygada', 'brygady', 'brygad'])}, kolejna wchodzi co ${odmiana(cykl.length / x, ['dzień', 'dni', 'dni'])}`, atrybuty: { value: String(x) } })));
+    ile.value = mozliwe.includes(Number(bylo)) ? bylo : '1';
+    w('ile-brygad').hidden = mozliwe.length < 2;
   };
+
+  /** Nad ranem człowiek na nocce mówi „dziś” o wczoraj: nocka należy do dnia, w którym się zaczęła. */
+  const nadRanem = (pierwsza: number) => minutyTeraz() < pierwsza + PO_NOCCE;
 
   /** Krok 3: miejsca w cyklu jako duże kafelki (jedna grupa pól wyboru, więc działa klawiatura i czytnik). */
   const pokazMiejsca = () => {
@@ -99,26 +136,46 @@ export function uruchomKalendarz(korzen: HTMLElement) {
     const d = wskazywanyDzien();
     const krok = form.querySelector<HTMLElement>('[data-krok="miejsce"]')!;
     krok.hidden = !sys || !d;
+    w('litery').textContent = typografia(dlugoscZFormularza() === 12 ? 'D dniówka, N nocka, W wolne' : 'R rano, P popołudnie, N nocka, W wolne');
+    const pierwsza = pierwszaZFormularza();
+    if (pierwsza !== null) {
+      const godzinyZ = Array.from({ length: 24 / dlugoscZFormularza() }, (_, i) => zegar(pierwsza + i * dlugoscZFormularza() * 60));
+      w('szczegoly-tytul').textContent = typografia(`Zmiany od ${godzinyZ.slice(0, -1).join(', ')} i ${godzinyZ.at(-1)}. Inne godziny albo inny dzień?`);
+    }
     if (!sys || !d) return;
     const dzisiaj = d === dzis;
-    w('miejsce-tytul').textContent = typografia(sys.tygodniami ? `3. Którą zmianę masz w ${dzisiaj ? 'tym tygodniu' : 'tygodniu tego dnia'}?` : `3. Dotknij miejsca, w którym ${dzisiaj ? 'jesteś dziś' : 'jesteś w tym dniu'}`);
-    w('miejsce-dzien').textContent = typografia(`${dzisiaj ? 'Dziś: ' : ''}${dzienSlownie(d)}${dzisiaj ? '' : ` ${d.slice(0, 4)} r.`}. Nocka liczy się w dniu, w którym się zaczyna.`);
+    const kiedy = `${dzisiaj ? 'dziś, ' : ''}${W_DNIU[dt(d)]} ${dzienIMiesiac(d)}${dzisiaj ? '' : ` ${d.slice(0, 4)}`}`;
+    const pozycje = pozycjeDnia(sys, d);
+    const weekend = !!sys.tygodniami && zmianaTygodnia(sys, pozycje[0]).nastepny;
+    w('miejsce-tytul').textContent = typografia(sys.tygodniami ? `3. Którą zmianę masz ${weekend ? `w tygodniu od ${dzienIMiesiac(dodajDni(d, (8 - dt(d)) % 7))}` : dzisiaj ? 'w tym tygodniu' : `w tygodniu z dniem ${dzienIMiesiac(d)} ${d.slice(0, 4)}`}?` : `3. Którą zmianę zaczynasz ${kiedy}?`);
+    w('miejsce-dzien').textContent = typografia(sys.tygodniami ? '' : `Cyfra mówi, który to dzień z rzędu. Masz wtedy wolne? Dotknij właściwego W.`);
+    // Pytanie o nockę: pierwszy błąd, który przesuwa cały rok o dzień.
+    const nocka = !sys.tygodniami && dzisiaj && sys.cykl.includes('N') && nadRanem(pierwsza ?? 360);
+    const wczoraj = dodajDni(dzis, -1);
+    w('nocka').hidden = !nocka;
+    if (nocka) {
+      w('nocka-tekst').textContent = typografia(`Jesteś teraz na nocce albo właśnie z niej schodzisz? To jeszcze nocka ${Z_DNIA[dt(wczoraj)]}.`);
+      w('nocka-przycisk').textContent = typografia(`Tak, wskażę zmianę ${Z_DNIA[dt(wczoraj)]}`);
+    }
+    w('do-dzis').hidden = dzisiaj;
     const wybrane = stan && stan.sys.id === sys.id ? dzienCyklu(sys, startBrygady(sys, stan.start, stan.moja), d) : -1;
+    const kafel = (poz: number) => {
+      const pole = el('input', { klasa: 'sr-only', atrybuty: { type: 'radio', name: 'miejsce', value: String(poz), autocomplete: 'off', 'aria-label': typografia(nazwaMiejsca(sys, poz)) } });
+      pole.checked = poz === wybrane;
+      const znak = sys.tygodniami ? zmianaTygodnia(sys, poz).kod : (sys.cykl[poz] as KodDnia);
+      const { ktory, z } = miejsceWCiagu(sys.cykl, poz);
+      return el('label', { klasa: 'miejsce', z: znak }, [
+        pole,
+        el('span', { klasa: 'znak', tekst: znak, atrybuty: { 'aria-hidden': 'true' } }),
+        ...(sys.tygodniami ? [el('span', { tekst: NAZWY[znak], atrybuty: { 'aria-hidden': 'true' } })] : z > 1 ? [el('span', { klasa: 'ktory', tekst: String(ktory), atrybuty: { 'aria-hidden': 'true' } })] : []),
+      ]);
+    };
     w('miejsca').classList.toggle('miejsca-tygodnie', !!sys.tygodniami);
-    w('miejsca').replaceChildren(
-      ...pozycjeDnia(sys, d).map((poz) => {
-        const kod = sys.cykl[poz] as KodDnia;
-        const pole = el('input', { klasa: 'sr-only', atrybuty: { type: 'radio', name: 'miejsce', value: String(poz), autocomplete: 'off' } });
-        pole.checked = poz === wybrane;
-        const tydzien = sys.cykl[Math.floor(poz / 7) * 7] as KodDnia;
-        const znak = sys.tygodniami ? tydzien : kod;
-        return el('label', { klasa: 'miejsce', z: znak }, [
-          pole,
-          el('span', { klasa: 'znak', tekst: znak, atrybuty: { 'aria-hidden': 'true' } }),
-          el('span', { klasa: sys.tygodniami ? '' : 'sr-only', tekst: sys.tygodniami ? NAZWY[tydzien] : opisPozycji(sys, poz) }),
-        ]);
-      }),
-    );
+    if (sys.tygodniami) return w('miejsca').replaceChildren(...pozycje.map(kafel));
+    // Dni z tą samą literą trzymamy razem, żeby cztery nocki nie łamały się na dwa rzędy.
+    const ciagi: number[][] = [];
+    for (const poz of pozycje) (poz && sys.cykl[poz] === sys.cykl[poz - 1] ? ciagi.at(-1)! : (ciagi.push([]), ciagi.at(-1)!)).push(poz);
+    w('miejsca').replaceChildren(...ciagi.map((c) => el('div', { klasa: 'ciag' }, c.map(kafel))));
   };
 
   const sprawdzPola = () => {
@@ -126,7 +183,13 @@ export function uruchomKalendarz(korzen: HTMLElement) {
     const bladGodziny = pierwszaZFormularza() === null;
     pokazBlad(
       blad,
-      bladDnia ? 'Wpisz dzień od 2025 do 2029 roku.' : bladGodziny ? 'Wpisz początek pierwszej zmiany: godzinę przed południem, na przykład 6:00.' : null,
+      bladDnia
+        ? 'Wpisz dzień od 2025 do 2029 roku.'
+        : bladGodziny
+          ? dlugoscZFormularza() === 12
+            ? 'Wpisz początek dniówki: godzinę przed południem, na przykład 7:00.'
+            : 'Wpisz początek zmiany rannej, najpóźniej 7:59, na przykład 6:00. Przy późniejszym nocka zaczynałaby się dopiero następnego dnia.'
+          : null,
       bladDnia ? poleDnia : bladGodziny ? polePierwszej : undefined,
     );
     return !bladDnia && !bladGodziny;
@@ -141,41 +204,59 @@ export function uruchomKalendarz(korzen: HTMLElement) {
     };
     zaznacz('grupa', stan.sys.grupa);
     if (stan.sys.grupa === 'wlasny') {
-      wlasny = stan.sys.cykl;
+      wlasne[stan.sys.dlugosc] = stan.sys.cykl;
       zaznacz('dlugosc', String(stan.sys.dlugosc));
+      pokazWlasny();
+      w<HTMLSelectElement>('ile').value = String(stan.sys.brygady);
     } else zaznacz('system', stan.sys.id);
     polePierwszej.value = zegar(stan.pierwsza).padStart(5, '0');
   };
 
   // --- Kalendarz ---------------------------------------------------------------------------------------------------
 
-  const zapiszAdres = () => {
+  /** `nowy`: osobny wpis w historii, więc „Wstecz” wraca do poprzedniego ekranu (wybór brygady). */
+  const zapiszAdres = (nowy = false) => {
     if (!stan) return;
     const cel = `#${zapiszStan(stan, stan.dlaBrygady)}`;
-    if (location.hash !== cel) history.replaceState(history.state, '', cel);
+    if (location.hash === cel) return;
+    if (nowy) history.pushState(null, '', cel);
+    else history.replaceState(history.state, '', cel);
   };
-  const linkOsobisty = (st: Stan) => {
-    // L4 to dane o zdrowiu: w wysyłanym linku jest zwykłym dniem wolnym.
-    const bezL4 = new Map([...st.zmienione].map(([d, k]) => [d, k === 'L' ? ('W' as KodDnia) : k]));
-    return `${location.origin}${location.pathname}#${zapiszStan({ ...st, zmienione: bezL4 })}`;
-  };
+  const linkOsobisty = (st: Stan) => `${location.origin}${location.pathname}#${zapiszStan({ ...st, zmienione: bezL4(osoba(st)) })}`;
   const linkBrygady = (st: Stan) => `${location.origin}${location.pathname}#${zapiszStan(st, true)}`;
+
+  /** Co i od której: „nocka od 22:00”, „wolne”. */
+  const zPoczatkiem = (k: KodDnia, st: Stan) => {
+    const g = godzinyZmiany(k, st.sys, st.pierwsza);
+    return g ? `${NAZWY[k]} od\u00a0${zegar(g.od)}` : NAZWY[k];
+  };
 
   const rysujDzis = (st: Stan) => {
     const o = osoba(st);
     const kod = (d: string) => kodDnia(o.sys, o.start, d, o.zmienione);
-    w('dzis').textContent = typografia(wielka(zGodzinami(kod(dzis), st)));
+    const dzisiaj = kod(dzis);
+    w('wynik-tytul').textContent = typografia(`Dziś, ${dzienSlownie(dzis)}`);
+    const wczoraj = dodajDni(dzis, -1);
+    const naNocce = kod(wczoraj) === 'N' && minutyTeraz() < st.pierwsza;
+    w('teraz').textContent = typografia(naNocce ? `Teraz: nocka ${Z_DNIA[dt(wczoraj)]}, do ${zegar(st.pierwsza)}.` : '');
+    w('dzis').textContent = typografia(wielka(zGodzinami(dzisiaj, st)));
     const jutro = dodajDni(dzis, 1);
     w('jutro').textContent = typografia(`Jutro (${DNI[dt(jutro)]}): ${zGodzinami(kod(jutro), st)}.`);
-    const wolne = najblizszeWolne(o, pracuje(kod(dzis)) ? jutro : dzis);
-    const ile = wolne ? dniMiedzy(dzis, wolne.od) : 0;
+    const wolne = najblizszeWolne(o, pracuje(dzisiaj) ? jutro : dzis);
+    const praca = najblizszaZmiana(o, jutro);
+    // Zwolnienie kończy się swoim dniem, nawet gdy zaraz po nim jest wolne z cyklu.
+    let koniecL4 = dzis;
+    while (kod(koniecL4) === 'L' && kod(dodajDni(koniecL4, 1)) === 'L') koniecL4 = dodajDni(koniecL4, 1);
+    const koniec = dzisiaj === 'L' ? koniecL4 : wolne?.do;
+    const doKiedy = !koniec ? '' : koniec === dzis ? (dzisiaj === 'L' ? 'L4 kończy się dziś.' : 'Wolne tylko dziś.') : `${dzisiaj === 'L' ? 'L4' : 'Wolne'} ${DO_DNIA[dt(koniec)]} ${dzienIMiesiac(koniec)} włącznie.`;
     w('wolne').textContent = typografia(
-      !wolne
-        ? ''
-        : ile === 0
-          ? `Wolne ${wolne.dni === 1 ? 'tylko dziś' : `do końca dnia ${dzienSlownie(wolne.do)}`}.`
-          : `Najbliższe wolne: ${ile === 1 ? 'jutro' : `za ${ile} dni`}, ${dzienSlownie(wolne.od)}${wolne.dni > 1 ? ` (${odmiana(wolne.dni, ['dzień', 'dni', 'dni'])})` : ''}.`,
+      !pracuje(dzisiaj)
+        ? `${doKiedy}${praca ? ` Potem ${W_DNIU[dt(praca.data)]}${dniMiedzy(dzis, praca.data) > 6 ? ` ${dzienIMiesiac(praca.data)}` : ''} ${zPoczatkiem(praca.kod, st)}.` : ''}`
+        : wolne
+          ? `Najbliższe wolne: ${wolne.od === jutro ? 'jutro' : dzienSlownie(wolne.od)}, ${wolne.dni === 1 ? '1 dzień' : `${wolne.dni} dni`}.`
+          : '',
     );
+    w('swieta-blisko').replaceChildren(...najblizszeSwieta(o, dzis).map((x) => wierszSwieta(x, st)));
     w('dwa-tygodnie').replaceChildren(
       ...Array.from({ length: 14 }, (_, i) => {
         const d = dodajDni(dzis, i);
@@ -194,36 +275,37 @@ export function uruchomKalendarz(korzen: HTMLElement) {
   let aktywny = '';
   /** Rok, dla którego miesiące są już narysowane: przy zmianie dnia zostajemy na oglądanym miesiącu. */
   const miesiace = { rok: 0 };
-  const rysujMiesiace = (st: Stan) => {
+  const miesiac = (st: Stan, m: number) => {
     const o = osoba(st);
-    if (!aktywny.startsWith(String(st.rok))) aktywny = dzis.startsWith(String(st.rok)) ? dzis : `${st.rok}-01-01`;
-    w('miesiace').replaceChildren(
-      ...Array.from({ length: 12 }, (_, i) => {
-        const m = i + 1;
-        const siatka = el('div', { klasa: 'siatka' }, [
-          ...['pn', 'wt', 'śr', 'cz', 'pt', 'so', 'nd'].map((x) => el('span', { klasa: 'naglowek-dnia', tekst: x, atrybuty: { 'aria-hidden': 'true' } })),
-          ...Array.from({ length: (dt(data(st.rok, m, 1)) + 6) % 7 }, () => el('span', { atrybuty: { 'aria-hidden': 'true' } })),
-          ...Array.from({ length: dniWMiesiacu(st.rok, m) }, (_, j) => {
-            const d = data(st.rok, m, j + 1);
-            const k = kodDnia(o.sys, o.start, d, o.zmienione);
-            const s = swieto(d);
-            const b = el('button', { klasa: 'dzien', z: k, atrybuty: { type: 'button', 'data-dzien': d, 'aria-label': typografia(`${dzienSlownie(d)}: ${zGodzinami(k, st)}${s ? `, ${s}` : ''}${st.zmienione.has(d) ? ', zmienione' : ''}`), tabindex: d === aktywny ? '0' : '-1' } }, [
-              el('span', { klasa: 'nr', tekst: String(j + 1) }),
-              el('span', { klasa: 'znak', tekst: k === 'L' ? 'L4' : k }),
-            ]);
-            if (d === dzis) b.setAttribute('aria-current', 'date');
-            if (s || dt(d) === 0) b.classList.add('swieto');
-            if (st.zmienione.has(d)) b.classList.add('zmieniony');
-            return b;
-          }),
+    const siatka = el('div', { klasa: 'siatka' }, [
+      ...['pn', 'wt', 'śr', 'cz', 'pt', 'so', 'nd'].map((x) => el('span', { klasa: 'naglowek-dnia', tekst: x, atrybuty: { 'aria-hidden': 'true' } })),
+      ...Array.from({ length: (dt(data(st.rok, m, 1)) + 6) % 7 }, () => el('span', { atrybuty: { 'aria-hidden': 'true' } })),
+      ...Array.from({ length: dniWMiesiacu(st.rok, m) }, (_, j) => {
+        const d = data(st.rok, m, j + 1);
+        const k = kodDnia(o.sys, o.start, d, o.zmienione);
+        const s = swieto(d);
+        const b = el('button', { klasa: 'dzien', z: k, atrybuty: { type: 'button', 'data-dzien': d, 'aria-label': typografia(`${dzienSlownie(d)}: ${zGodzinami(k, st)}${s ? `, ${potocznie(s)}` : ''}${st.zmienione.has(d) ? ', wpisane ręcznie' : ''}`), tabindex: d === aktywny ? '0' : '-1' } }, [
+          el('span', { klasa: 'nr', tekst: String(j + 1) }),
+          el('span', { klasa: 'znak', tekst: k === 'L' ? 'L4' : k }),
         ]);
-        const p = podsumujMiesiac(o, st.rok, m);
-        return el('section', { klasa: 'miesiac', atrybuty: { 'aria-label': `${nazwaMiesiaca(m)} ${st.rok}` } }, [
-          el('h3', { klasa: 'miesiac-nazwa' }, [el('span', { tekst: wielka(nazwaMiesiaca(m)) }), el('span', { klasa: 'miesiac-suma', tekst: `${liczba(p.godziny)} h, ${odmiana(p.nocki, ['nocka', 'nocki', 'nocek'])}` })]),
-          siatka,
-        ]);
+        if (d === dzis) b.setAttribute('aria-current', 'date');
+        if (s || dt(d) === 0) b.classList.add('swieto');
+        if (st.zmienione.has(d)) b.classList.add('zmieniony');
+        return b;
       }),
-    );
+    ]);
+    const p = podsumujMiesiac(o, st.rok, m);
+    return el('section', { klasa: 'miesiac', atrybuty: { 'aria-label': `${nazwaMiesiaca(m)} ${st.rok}` } }, [
+      el('h3', { klasa: 'miesiac-nazwa' }, [el('span', { tekst: wielka(nazwaMiesiaca(m)) }), el('span', { klasa: 'miesiac-suma', tekst: `${liczba(p.godziny)} h, ${odmiana(p.nocki, ['nocka', 'nocki', 'nocek'])}` })]),
+      siatka,
+    ]);
+  };
+  /** Cały rok albo tylko miesiące, w których coś się zmieniło (na słabym telefonie różnica jest wyraźna). */
+  const rysujMiesiace = (st: Stan, tylko?: Set<number>) => {
+    if (!aktywny.startsWith(String(st.rok))) aktywny = dzis.startsWith(String(st.rok)) ? dzis : `${st.rok}-01-01`;
+    const rzad = w('miesiace');
+    if (tylko && rzad.children.length === 12) for (const m of tylko) rzad.children[m - 1].replaceWith(miesiac(st, m));
+    else rzad.replaceChildren(...Array.from({ length: 12 }, (_, i) => miesiac(st, i + 1)));
   };
 
   /** Telefon: miesiące w jednym rzędzie, przesuwane palcem albo strzałkami; pokazany ma być bieżący (albo styczeń). */
@@ -251,19 +333,25 @@ export function uruchomKalendarz(korzen: HTMLElement) {
       ['Niedziele w pracy', String(r.niedziele)],
       ['Święta w pracy', String(r.swieta)],
       ['Wolne weekendy', String(r.wolneWeekendy)],
-      ...(r.urlop ? ([['Dni urlopu', String(r.urlop)]] as [string, string][]) : []),
+      ...(r.urlop ? ([['Zmiany na urlopie', String(r.urlop)]] as [string, string][]) : []),
       ...(r.l4 ? ([['Dni L4', String(r.l4)]] as [string, string][]) : []),
     ];
     w('kafle').replaceChildren(...kafle.map(([n, v]) => el('div', {}, [el('dt', { tekst: n }), el('dd', { tekst: v })])));
 
     const c = cyklAWymiar(st.sys, o.start, st.rok);
     const zmian = Math.round(Math.abs(c.roznica) / st.sys.dlugosc);
+    const dolozyc = c.wolneNalezne - c.wolneWCyklu;
+    const etat = `pełny etat (${liczba(c.wymiar)} h)`;
+    const wpisane = [...st.zmienione].filter(([d, k]) => k === 'W' && d.startsWith(String(st.rok)) && pracuje(kodZCyklu(st.sys, o.start, d))).length;
+    const wpisaneOpis = wpisane ? ` W kalendarzu masz ich wpisane ${wpisane}.` : '';
     w('wymiar').textContent = typografia(
-      c.roznica >= st.sys.dlugosc
-        ? `Sam cykl daje w ${st.rok} r. ${liczba(c.godziny)} h, a pełny etat to ${liczba(c.wymiar)} h. Różnica ${liczba(c.roznica)} h to ok. ${odmiana(zmian, ['zmiana', 'zmiany', 'zmian'])}: na tyle dodatkowych dni wolnych od pracodawcy możesz liczyć w ciągu roku, a praca ponad wymiar to nadgodziny (art. 129–130 i 151 Kodeksu pracy). W ruchu ciągłym wymiar może być wyższy (art. 138).`
-        : c.roznica <= -st.sys.dlugosc
-          ? `Sam cykl daje w ${st.rok} r. ${liczba(c.godziny)} h, a pełny etat to ${liczba(c.wymiar)} h. Brakuje ${liczba(-c.roznica)} h, czyli ok. ${odmiana(zmian, ['zmiany', 'zmian', 'zmian'])}: pracodawca dopisuje dodatkowe zmiany albo w zakładzie obowiązuje krótszy tydzień pracy.`
-          : `Sam cykl daje w ${st.rok} r. ${liczba(c.godziny)} h, prawie tyle co pełny etat (${liczba(c.wymiar)} h).`,
+      st.sys.dlugosc === 8 && dolozyc > 0
+        ? `Sam cykl ma w ${st.rok} roku ${odmiana(c.wolneWCyklu, ['wolny dzień', 'wolne dni', 'wolnych dni'])}. Wolnych musi być co najmniej tyle, ile jest niedziel, świąt i wolnych dni z pięciodniowego tygodnia: ${c.wolneNalezne}. Dlatego zakład dokłada wolne do cyklu, przy pełnym etacie przez cały rok ok. ${odmiana(dolozyc, ['dzień', 'dni', 'dni'])}.${wpisaneOpis} Dokładną liczbę podadzą kadry, bo liczy się ją w okresach rozliczeniowych. Urlop to osobne dni.`
+        : c.roznica >= st.sys.dlugosc
+          ? `Sam cykl ma w ${st.rok} roku ${liczba(c.godziny)} h, o ${liczba(c.roznica)} h więcej niż ${etat}. Zakład zwykle wyrównuje to wolnymi, przy pełnym etacie przez cały rok ok. ${odmiana(zmian, ['dzień', 'dni', 'dni'])}.${wpisaneOpis} Dokładną liczbę podadzą kadry, bo liczy się ją w okresach rozliczeniowych. Urlop to osobne dni.`
+          : c.roznica <= -st.sys.dlugosc
+            ? `Sam cykl ma w ${st.rok} roku ${liczba(c.godziny)} h, o ${liczba(-c.roznica)} h mniej niż ${etat}. Zakład dopisuje wtedy dodatkowe zmiany albo ma krótszy tydzień pracy. Jak jest u Ciebie, powiedzą kadry.`
+            : `Sam cykl ma w ${st.rok} roku ${liczba(c.godziny)} h, prawie tyle co ${etat}.`,
     );
     w('miesiace-tabela').replaceChildren(
       ...Array.from({ length: 12 }, (_, i) => {
@@ -274,12 +362,14 @@ export function uruchomKalendarz(korzen: HTMLElement) {
         ]);
       }),
     );
-    w('swieta').replaceChildren(
-      ...swietaOsoby(o, st.rok).map((x) =>
-        el('li', {}, [el('span', { klasa: 'znak', tekst: x.kod === 'L' ? 'L4' : x.kod, z: x.kod, atrybuty: { 'aria-hidden': 'true' } }), el('span', { tekst: `${wielka(x.nazwa)}, ${dzienSlownie(x.data)}: ${NAZWY[x.kod]}` })]),
-      ),
-    );
+    w('swieta-tytul').textContent = typografia(`Święta w ${st.rok} roku`);
+    w('swieta').replaceChildren(...swietaOsoby(o, st.rok).map((x) => wierszSwieta(x, st)));
   };
+  const wierszSwieta = (x: { nazwa: string; data: string; kod: KodDnia }, st: Stan) =>
+    el('li', {}, [
+      el('span', { klasa: 'znak', tekst: x.kod === 'L' ? 'L4' : x.kod, z: x.kod, atrybuty: { 'aria-hidden': 'true' } }),
+      el('span', { tekst: `${wielka(potocznie(x.nazwa))}, ${dzienSlownie(x.data)}: ${zPoczatkiem(x.kod, st)}` }),
+    ]);
 
   const rysujLegende = (st: Stan) => {
     const o = osoba(st);
@@ -287,14 +377,28 @@ export function uruchomKalendarz(korzen: HTMLElement) {
     w('legenda').replaceChildren(...kody.map((k) => el('li', {}, [el('span', { klasa: 'znak', tekst: k === 'L' ? 'L4' : k, z: k, atrybuty: { 'aria-hidden': 'true' } }), el('span', { tekst: k === 'L' ? 'zwolnienie' : zGodzinami(k, o) })])));
   };
 
-  const kodyBrygad = (st: Stan, d: string) => st.nazwy.map((_, i) => kodZCyklu(st.sys, startBrygady(st.sys, st.start, i), d));
+  /**
+   * Co ma brygada, tak żeby każdy znalazł swoją: przy pracy tygodniami zmiana tygodnia, a gdy brygada ma dziś wolne, także
+   * jej następna zmiana (przy 5 brygadach i przy 12 h wolne mają dziś dwie naraz).
+   */
+  const coMaBrygada = (st: Stan, i: number): { kod: KodDnia; opis: string } => {
+    const start = startBrygady(st.sys, st.start, i);
+    if (st.sys.tygodniami) {
+      const t = zmianaTygodnia(st.sys, dzienCyklu(st.sys, start, dzis));
+      return { kod: t.kod, opis: `${t.kiedy} ${NAZWY[t.kod]}` };
+    }
+    const kod = kodZCyklu(st.sys, start, dzis);
+    if (pracuje(kod)) return { kod, opis: `dziś ${NAZWY[kod]}` };
+    const dalej = najblizszaZmiana({ sys: st.sys, start, pierwsza: st.pierwsza }, dzis);
+    const kiedy = dalej && (dniMiedzy(dzis, dalej.data) === 1 ? 'jutro' : `${W_DNIU[dt(dalej.data)]}${dniMiedzy(dzis, dalej.data) > 6 ? ` ${dzienIMiesiac(dalej.data)}` : ''}`);
+    return { kod, opis: `dziś wolne${dalej ? `, ${kiedy} ${NAZWY[dalej.kod]}` : ''}` };
+  };
 
   const rysujBrygady = (st: Stan) => {
     for (const e of korzen.querySelectorAll<HTMLElement>('[data-tylko-brygady]')) e.hidden = st.sys.brygady < 2;
     if (st.sys.brygady < 2) return;
     // Pól nazw nie budujemy od nowa podczas pisania: zostaje fokus i kursor.
     const pola = [...w('nazwy').querySelectorAll('input')];
-    const dzisiaj = kodyBrygad(st, dzis);
     if (pola.length !== st.sys.brygady) {
       w('nazwy').replaceChildren(
         ...st.nazwy.map((n, i) => {
@@ -304,7 +408,7 @@ export function uruchomKalendarz(korzen: HTMLElement) {
         }),
       );
     } else pola.forEach((p, i) => document.activeElement !== p && (p.value = st.nazwy[i]));
-    w('nazwy').querySelectorAll('label').forEach((l, i) => (l.textContent = typografia(`${i === st.moja ? 'Moja, dziś' : 'Dziś'} ${NAZWY[dzisiaj[i]]}`)));
+    w('nazwy').querySelectorAll('label').forEach((l, i) => (l.textContent = typografia(i === st.moja ? `Moja: ${coMaBrygada(st, i).opis}` : wielka(coMaBrygada(st, i).opis))));
 
     const m = Number(w<HTMLSelectElement>('miesiac').value) || 1;
     const dni = Array.from({ length: dniWMiesiacu(st.rok, m) }, (_, i) => data(st.rok, m, i + 1));
@@ -338,11 +442,25 @@ export function uruchomKalendarz(korzen: HTMLElement) {
     }
   };
 
-  const rysuj = () => {
+  /** Pola formularza, adres i dzień, dla których ekran jest już narysowany (pageshow przychodzi też przy zwykłym wejściu). */
+  const klucz = () => JSON.stringify([[...new FormData(form)], location.hash, dzis]);
+  let narysowany = '';
+  const rysuj = (tylko?: Set<number>) => {
+    rysujEkran(tylko);
+    narysowany = klucz();
+  };
+  const rysujEkran = (tylko?: Set<number>) => {
     const dlaBrygady = !!stan?.dlaBrygady;
     panelBrygady.hidden = !dlaBrygady;
     form.hidden = dlaBrygady;
     const gotowe = !!stan && !dlaBrygady;
+    // Kto wraca z zakładki albo otwiera cudzy grafik, widzi od razu „Dziś”, a nie ustawienia.
+    const zwiniety = gotowe && !kreator;
+    w('pola').hidden = zwiniety;
+    form.classList.toggle('kalkulator-zwiniety', zwiniety);
+    w('zmien').hidden = !zwiniety;
+    w('zmien-brygade').hidden = !stan?.wspolny;
+    w('po-zmianie').hidden = !(kreator && !stan && odlozony?.zmienione.size);
     for (const e of korzen.querySelectorAll<HTMLElement>('[data-gotowe]')) e.hidden = !gotowe;
     // Druk z menu przeglądarki daje kartkę z grafikiem, a przed ułożeniem grafiku zwykłą stronę.
     document.body.classList.toggle('druk-grafiku', gotowe);
@@ -352,6 +470,8 @@ export function uruchomKalendarz(korzen: HTMLElement) {
     ustawListy(stan?.rok ?? domyslnyRok(dzis));
     if (dlaBrygady) return rysujWyborBrygady(stan!);
     if (!stan) {
+      w('wynik-tytul').textContent = 'Dziś';
+      w('teraz').textContent = '';
       w('dzis').textContent = 'Wskaż swoje miejsce w cyklu';
       w('jutro').textContent = typografia('Jedno dotknięcie i masz kalendarz na cały rok.');
       w('wolne').textContent = '';
@@ -360,25 +480,31 @@ export function uruchomKalendarz(korzen: HTMLElement) {
     rysujDzis(stan);
     rysujLegende(stan);
     const miesiac = miesiace.rok === stan.rok ? widocznyMiesiac() : stan.rok === Number(dzis.slice(0, 4)) ? Number(dzis.slice(5, 7)) : 1;
-    rysujMiesiace(stan);
-    pokazMiesiac(miesiac);
+    rysujMiesiace(stan, tylko);
+    if (!tylko) pokazMiesiac(miesiac);
     miesiace.rok = stan.rok;
     rysujLiczby(stan);
-    rysujBrygady(stan);
-    rysujKartke(kartkaBrygad);
+    if (!tylko) rysujBrygady(stan);
     zapiszAdres();
+    // Kod QR ma zadziałać także na hali przy słabym zasięgu: moduł pobieramy zawczasu.
+    if (stan.sys.brygady > 1) setTimeout(() => void modulQr().catch(() => {}), 1500);
   };
 
   const rysujWyborBrygady = (st: Stan) => {
-    w('brygada-opis').textContent = typografia(`${GRUPY[st.sys.grupa]}: ${st.sys.opis}. Dziś jest ${dzienSlownie(dzis)}. Znajdź brygadę z Twoją dzisiejszą zmianą.`);
-    const kody = kodyBrygad(st, dzis);
+    const weekend = !!st.sys.tygodniami && [0, 6].includes(dt(dzis));
+    w('brygada-opis').textContent = typografia(
+      `${GRUPY[st.sys.grupa]}: ${st.sys.opis}. Dziś jest ${dzienSlownie(dzis)}. ${st.sys.tygodniami ? `Znajdź brygadę, która ${weekend ? 'w następnym tygodniu' : 'w tym tygodniu'} ma Twoją zmianę.` : 'Znajdź brygadę z Twoją dzisiejszą zmianą. Masz dziś wolne? Sprawdź, kiedy wracasz.'}`,
+    );
     w('brygady-przyciski').replaceChildren(
-      ...st.nazwy.map((n, i) =>
-        el('button', { klasa: 'brygada', atrybuty: { type: 'button', 'data-brygada': String(i) } }, [
-          el('span', { klasa: 'znak', tekst: kody[i], z: kody[i], atrybuty: { 'aria-hidden': 'true' } }),
-          el('span', {}, [el('strong', { tekst: `Brygada ${n}` }), el('span', { klasa: 'block', tekst: `dziś ${zGodzinami(kody[i], st)}` })]),
-        ]),
-      ),
+      ...st.nazwy.map((n, i) => {
+        const { kod, opis } = coMaBrygada(st, i);
+        const wczoraj = kodZCyklu(st.sys, startBrygady(st.sys, st.start, i), dodajDni(dzis, -1));
+        const naNocce = wczoraj === 'N' && minutyTeraz() < st.pierwsza ? `teraz na nocce do ${zegar(st.pierwsza)}, ` : '';
+        return el('button', { klasa: 'brygada', atrybuty: { type: 'button', 'data-brygada': String(i) } }, [
+          el('span', { klasa: 'znak', tekst: kod, z: kod, atrybuty: { 'aria-hidden': 'true' } }),
+          el('span', {}, [el('strong', { tekst: `Brygada ${n}` }), el('span', { klasa: 'block', tekst: `${naNocce}${opis}${pracuje(kod) ? ` ${godziny(kod, st)}` : ''}` })]),
+        ]);
+      }),
     );
   };
 
@@ -388,8 +514,9 @@ export function uruchomKalendarz(korzen: HTMLElement) {
   document.body.append(kartka);
   let kartkaBrygad = false;
 
+  /** Kartkę budujemy dopiero do druku: to kilkaset pól, a na ekranie jej nie widać. */
   const rysujKartke = (brygady: boolean, kod?: SVGElement) => {
-    if (!stan || stan.dlaBrygady) return;
+    if (!stan || stan.dlaBrygady) return kartka.replaceChildren();
     const st = stan;
     const o = osoba(st);
     kartka.classList.toggle('kartka-brygad', brygady);
@@ -398,7 +525,7 @@ export function uruchomKalendarz(korzen: HTMLElement) {
       el('div', {}, [el('p', { klasa: 'kartka-tytul', tekst: brygady ? `Grafik brygad ${st.rok}` : `Mój grafik ${st.rok}` }), el('p', { tekst: `${GRUPY[st.sys.grupa]}: ${st.sys.opis}. ${godzinyOpis} · W wolne` })]),
       ...(kod ? [el('div', { klasa: 'kartka-kod' }, [el('p', { tekst: 'Zeskanuj i wybierz swoją brygadę: masz grafik w telefonie' }), kod])] : []),
     ]);
-    const stopka = el('p', { klasa: 'kartka-stopka', tekst: 'rytmhali.pl/grafik · Kalendarz pokazuje cykl. Wiąże grafik od pracodawcy (art. 129 § 3 Kodeksu pracy). Święta i niedziele są podkreślone.' });
+    const stopka = el('p', { klasa: 'kartka-stopka', tekst: `Ważny jest grafik z zakładu. Ta kartka pokazuje ${brygady ? 'sam cykl, bez dodatkowych wolnych i urlopów' : 'cykl i dni wpisane ręcznie'}. Niedziele i święta są podkreślone. Kalendarz: rytmhali.pl/grafik` });
     if (!brygady) {
       kartka.replaceChildren(
         naglowek,
@@ -432,7 +559,7 @@ export function uruchomKalendarz(korzen: HTMLElement) {
           el('tr', { klasa: 'kartka-dni' }, [el('th', { tekst: nazwaMiesiaca(m) }), ...Array.from({ length: 31 }, (_, j) => {
             if (j >= ile) return el('td', { klasa: 'pusty' });
             const d = data(st.rok, m, j + 1);
-            const td = el('td', { tekst: String(j + 1) });
+            const td = el('td', {}, [el('span', { tekst: String(j + 1) }), el('small', { tekst: DNI_KROTKO[dt(d)] })]);
             if (swieto(d) || dt(d) === 0) td.classList.add('swieto');
             return td;
           })]),
@@ -451,20 +578,38 @@ export function uruchomKalendarz(korzen: HTMLElement) {
 
   const drukuj = async (brygady: boolean) => {
     if (!stan) return;
+    const gdzie = brygady ? 'komunikat-brygady' : 'komunikat';
+    let kod: SVGElement | undefined;
+    if (brygady) {
+      try {
+        kod = await kodQr(linkBrygady(stan));
+      } catch {
+        if (oknoKodu.open) oknoKodu.close();
+        return komunikat(gdzie, BRAK_KODU);
+      }
+    }
     kartkaBrygad = brygady;
-    rysujKartke(brygady, brygady ? await kodQr(linkBrygady(stan)) : undefined);
+    rysujKartke(brygady, kod);
     if (oknoKodu.open) oknoKodu.close();
+    komunikat(gdzie, wAplikacji ? RADA_APLIKACJA : '');
     window.print();
   };
-  window.addEventListener('afterprint', () => {
-    kartkaBrygad = false;
-    rysujKartke(false);
+  // Druk z menu przeglądarki: kartka osoby. Po „Drukuj kartkę na tablicę” zostaje kartka brygad aż do następnego dotknięcia
+  // strony, bo telefon potrafi zgłosić koniec druku, zanim naprawdę przygotuje podgląd.
+  window.addEventListener('beforeprint', () => {
+    if (!kartkaBrygad) rysujKartke(false);
   });
+  for (const zdarzenie of ['pointerdown', 'keydown'] as const) document.addEventListener(zdarzenie, () => (kartkaBrygad = false), { capture: true });
 
   // --- Kod QR, link, plik ----------------------------------------------------------------------------------------------
 
+  const BRAK_KODU = 'Kod QR się nie wczytał. Sprawdź internet i spróbuj jeszcze raz.';
+  // Link od brygady przychodzi zwykle przez komunikator, a jego wbudowana przeglądarka często nie drukuje i nie pobiera.
+  const wAplikacji = /FBAN|FBAV|FB_IAB|Instagram/.test(navigator.userAgent);
+  const RADA_APLIKACJA = 'Nic się nie dzieje? Otwórz tę stronę w Chrome albo Safari (menu w rogu ekranu): przeglądarka w komunikatorze często nie drukuje i nie pobiera plików.';
+  const modulQr = () => import('uqr');
   const kodQr = async (tekst: string) => {
-    const { encode } = await import('uqr');
+    const { encode } = await modulQr();
     const { data: pola, size } = encode(tekst, { ecc: 'M', border: 4 });
     const NS = 'http://www.w3.org/2000/svg';
     const svg = document.createElementNS(NS, 'svg');
@@ -509,82 +654,145 @@ export function uruchomKalendarz(korzen: HTMLElement) {
     const a = el('a', { atrybuty: { href: URL.createObjectURL(new Blob([tresc], { type: 'text/calendar;charset=utf-8' })), download: `moje-zmiany-${st.rok}.ics` } });
     a.click();
     setTimeout(() => URL.revokeObjectURL(a.href), 10_000);
-    komunikat('komunikat', `Plik ma Twoje zmiany od ${od === dzis ? 'dziś' : '1 stycznia'} do końca ${st.rok} r. iPhone: otwórz plik i dodaj wydarzenia. Android: otwórz go w kalendarzu telefonu; Kalendarz Google wczytuje pliki na komputerze.`);
+    komunikat(
+      'komunikat',
+      `${wAplikacji ? `${RADA_APLIKACJA} ` : ''}Plik ma Twoje zmiany od ${od === dzis ? 'dziś' : '1 stycznia'} do końca ${st.rok} roku. iPhone: otwórz plik i dodaj wydarzenia. Android: otwórz go w kalendarzu telefonu; Kalendarz Google wczytuje pliki na komputerze. Dodajesz grafik drugi raz? Najpierw usuń stare zmiany.`,
+    );
   };
 
   // --- Zmiana jednego dnia -----------------------------------------------------------------------------------------------
 
   let edytowany = '';
+  const poleDo = oknoDnia.querySelector<HTMLInputElement>('#k-do')!;
+  const bladDo = oknoDnia.querySelector<HTMLElement>('#k-do-blad')!;
+  const najdalej = (d: string) => (dodajDni(d, MAKS_ZMIENIONYCH - 1) < `${ROK_DO}-12-31` ? dodajDni(d, MAKS_ZMIENIONYCH - 1) : `${ROK_DO}-12-31`);
   const otworzDzien = (d: string) => {
     if (!stan) return;
     edytowany = d;
     const o = osoba(stan);
     const zCyklu = kodZCyklu(o.sys, o.start, d);
     const teraz = kodDnia(o.sys, o.start, d, o.zmienione);
-    w('okno-dzien-tytul').textContent = typografia(wielka(dzienSlownie(d)));
+    w('okno-dzien-tytul').textContent = typografia(`${wielka(dzienSlownie(d))} ${d.slice(0, 4)}`);
     const s = swieto(d);
-    w('okno-dzien-opis').textContent = typografia(`Według cyklu: ${zGodzinami(zCyklu, stan)}.${s ? ` ${s}.` : ''} Co masz naprawdę?`);
+    w('okno-dzien-opis').textContent = typografia(`Z cyklu: ${zGodzinami(zCyklu, stan)}.${s ? ` ${wielka(potocznie(s))}.` : ''} Co masz naprawdę?`);
+    poleDo.value = d;
+    poleDo.min = d;
+    poleDo.max = najdalej(d);
+    pokazBlad(bladDo, null, poleDo);
     w('wybor-dnia').replaceChildren(
       ...kodyDoWyboru(o.sys).map((k) =>
-        el('button', { klasa: 'wybor', atrybuty: { type: 'button', 'data-kod': k, 'aria-pressed': String(k === teraz) } }, [el('span', { klasa: 'znak', tekst: k === 'L' ? 'L4' : k, z: k, atrybuty: { 'aria-hidden': 'true' } }), el('span', { tekst: k === 'L' ? 'zwolnienie L4' : NAZWY[k] })]),
+        el('button', { klasa: 'wybor', atrybuty: { type: 'button', 'data-kod': k, 'aria-pressed': String(k === teraz), ...(k === teraz ? { autofocus: '' } : {}) } }, [el('span', { klasa: 'znak', tekst: k === 'L' ? 'L4' : k, z: k, atrybuty: { 'aria-hidden': 'true' } }), el('span', { klasa: k === 'L' ? 'sr-only' : '', tekst: NAZWY[k] })]),
       ),
     );
     oknoDnia.showModal();
   };
   const ustawDzien = (k: KodDnia | null) => {
-    if (!stan || !edytowany) return;
-    const o = osoba(stan);
-    if (k === null || k === kodZCyklu(o.sys, o.start, edytowany)) stan.zmienione.delete(edytowany);
-    else stan.zmienione.set(edytowany, k);
+    // Okno mogło zostać otwarte przy innym systemie (link otwarty w tle): „rano” nie ma sensu przy zmianach 12 h.
+    if (!stan || !edytowany || (k && !kodPasuje(stan.sys, k))) return;
+    const doDnia = poleDo.value;
+    if (!poprawnaData(doDnia) || doDnia < edytowany || doDnia > najdalej(edytowany)) return pokazBlad(bladDo, `Wpisz dzień od ${dzienIMiesiac(edytowany)} ${edytowany.slice(0, 4)}, najdalej rok później.`, poleDo);
+    const { zmienione, dni } = ustawDni(osoba(stan), edytowany, doDnia, k);
+    if (zmienione.size > MAKS_ZMIENIONYCH) return pokazBlad(bladDo, `Kalendarz pamięta do ${MAKS_ZMIENIONYCH} wpisanych dni.`, poleDo);
+    stan.zmienione = zmienione;
     aktywny = edytowany;
     oknoDnia.close();
-    rysuj();
-    w('miesiace').querySelector<HTMLElement>(`[data-dzien="${aktywny}"]`)?.focus();
+    const miesiaceZakresu = new Set<number>();
+    for (let d = edytowany; d <= doDnia; d = dodajDni(d, 1)) if (d.startsWith(String(stan.rok))) miesiaceZakresu.add(Number(d.slice(5, 7)));
+    for (const b of w('miesiace').querySelectorAll<HTMLElement>('.dzien[tabindex="0"]')) b.tabIndex = -1;
+    rysuj(miesiaceZakresu);
+    const dzien = w('miesiace').querySelector<HTMLElement>(`[data-dzien="${aktywny}"]`);
+    if (dzien) {
+      dzien.tabIndex = 0;
+      dzien.focus();
+    }
+    const zakres = edytowany === doDnia ? dzienSlownie(edytowany) : `od ${dzienIMiesiac(edytowany)} do ${dzienIMiesiac(doDnia)}`;
+    const co = k === null ? 'z powrotem według cyklu' : NAZWY[k];
+    const ile = edytowany === doDnia || k === null ? '' : k === 'L' ? ` (${odmiana(dni, ['dzień', 'dni', 'dni'])})` : ` (${odmiana(dni, ['zmiana', 'zmiany', 'zmian'])})`;
+    w('komunikat-dnia').textContent = typografia(`${wielka(zakres)}: ${co}${ile}. Zmiana jest już w adresie strony. Masz tę stronę w zakładkach? Dodaj ją jeszcze raz, bo stara zakładka jej nie zna.`);
   };
 
   // --- Zdarzenia -----------------------------------------------------------------------------------------------------------
 
-  /** Formularz zmienił system albo dzień: dawne miejsce w cyklu przestaje obowiązywać. */
-  const zacznijOdMiejsca = () => {
-    stan = null;
-    history.replaceState(history.state, '', location.pathname + location.search);
+  /**
+   * Formularz wskazuje inny cykl: dawne miejsce w cyklu przestaje obowiązywać. Grafik odkładamy, a adres zostaje stary, aż ktoś
+   * wskaże nowe miejsce: przypadkowe dotknięcie innego cyklu niczego nie kasuje, a powrót do swojego przywraca wszystko.
+   */
+  const zmienCykl = () => {
+    if (stan) odlozony = stan;
+    const sys = systemZFormularza();
+    stan = odlozony && sys && sys.id === odlozony.sys.id ? odlozony : null;
     rysuj();
+  };
+  const fokus = (id: string) => {
+    const e = korzen.querySelector<HTMLElement>(id)!;
+    e.focus({ preventScroll: true });
+    e.scrollIntoView({ block: 'start' });
+  };
+  const otworzKreator = () => {
+    kreator = true;
+    rysuj();
+    fokus('#kalkulator-tytul');
+  };
+  const odNowa = () => {
+    stan = odlozony = null;
+    // Osobny wpis w historii: „Wstecz” oddaje grafik, gdy ktoś dotknął tego przez pomyłkę.
+    history.pushState(null, '', location.pathname + location.search);
+    otworzKreator();
+  };
+  const wskazDzien = (d: string) => {
+    poleDnia.value = d;
+    sprawdzPola();
+    pokazMiejsca();
+    (form.querySelector<HTMLElement>('[name="miejsce"]:checked') ?? form.querySelector<HTMLElement>('[name="miejsce"]'))?.focus({ preventScroll: true });
+  };
+
+  const wskazMiejsce = (poz: number) => {
+    const sys = systemZFormularza();
+    const d = wskazywanyDzien();
+    const pierwsza = pierwszaZFormularza();
+    if (!sys || !d || pierwsza === null) return;
+    const poprzedni = stan ?? odlozony;
+    const ten = poprzedni?.sys.id === sys.id ? poprzedni : null;
+    const moj = startZPozycji(sys, d, poz);
+    // Grafik z linku brygady: wskazane miejsce to inna brygada z tego samego grafiku, a nie przesunięcie wszystkich brygad.
+    const nr_ = ten?.wspolny ? ten.nazwy.findIndex((_, i) => dzienCyklu(sys, startBrygady(sys, ten.start, i), d) === poz) : -1;
+    const wspolny = nr_ >= 0;
+    const moja = wspolny ? nr_ : ten && !ten.wspolny ? ten.moja : 0;
+    stan = {
+      sys,
+      // Początek pierwszej brygady, tak żeby moja miała cykl, który właśnie wskazano.
+      start: wspolny ? ten!.start : dodajDni(moj, moja * sys.przesuniecie),
+      moja,
+      nazwy: ten && (wspolny || !ten.wspolny) ? ten.nazwy : nazwyBrygad(sys),
+      pierwsza,
+      rok: poprzedni?.rok ?? domyslnyRok(dzis),
+      // Urlop, L4 i zamiany zostają po zmianie cyklu albo miejsca; znika tylko to, co zgadza się już z nowym cyklem.
+      zmienione: new Map([...(poprzedni?.zmienione ?? [])].filter(([dzien, k]) => kodPasuje(sys, k) && k !== kodZCyklu(sys, moj, dzien))),
+      dlaBrygady: false,
+      wspolny,
+    };
+    odlozony = null;
+    rysuj();
+    form.querySelector<HTMLInputElement>('[name="miejsce"]:checked')?.focus({ preventScroll: true });
   };
 
   form.addEventListener('change', (e) => {
     const pole = e.target as HTMLInputElement;
     const ok = sprawdzPola();
-    if (['grupa', 'system', 'dlugosc'].includes(pole.name)) {
-      if (pole.name === 'dlugosc') wlasny = '';
-      return zacznijOdMiejsca();
+    if (pierwszaZFormularza() === null || !wskazywanyDzien()) form.querySelector<HTMLDetailsElement>('[data-szczegoly]')!.open = true;
+    if (['grupa', 'system', 'dlugosc'].includes(pole.name)) return zmienCykl();
+    if (pole.name === 'ile') {
+      const sys = systemZFormularza();
+      // Ten sam cykl, inna liczba brygad: moje miejsce zostaje.
+      if (stan && sys) stan = { ...stan, sys, start: startBrygady(stan.sys, stan.start, stan.moja), moja: 0, nazwy: nazwyBrygad(sys), wspolny: false };
+      return rysuj();
     }
     if (pole.name === 'dzien') return pokazMiejsca();
     if (pole.name === 'pierwsza') {
       if (ok && stan) stan.pierwsza = pierwszaZFormularza()!;
       return ok ? rysuj() : undefined;
     }
-    if (pole.name === 'miejsce') {
-      const sys = systemZFormularza();
-      const d = wskazywanyDzien();
-      const pierwsza = pierwszaZFormularza();
-      if (!sys || !d || pierwsza === null) return;
-      const moj = startZPozycji(sys, d, Number(pole.value));
-      const poprzedni = stan && stan.sys.id === sys.id ? stan : null;
-      const moja = poprzedni?.moja ?? 0;
-      stan = {
-        sys,
-        // Początek pierwszej brygady, tak żeby moja miała cykl, który właśnie wskazano.
-        start: dodajDni(moj, moja * sys.przesuniecie),
-        moja,
-        nazwy: poprzedni?.nazwy ?? nazwyBrygad(sys),
-        pierwsza,
-        rok: poprzedni?.rok ?? domyslnyRok(dzis),
-        zmienione: poprzedni?.zmienione ?? new Map(),
-        dlaBrygady: false,
-      };
-      rysuj();
-      form.querySelector<HTMLInputElement>('[name="miejsce"]:checked')?.focus({ preventScroll: true });
-    }
+    if (pole.name === 'miejsce') wskazMiejsce(Number(pole.value));
   });
   form.addEventListener('input', (e) => {
     if (['dzien', 'pierwsza'].includes((e.target as HTMLInputElement).name)) sprawdzPola();
@@ -594,27 +802,45 @@ export function uruchomKalendarz(korzen: HTMLElement) {
   korzen.addEventListener('click', (e) => {
     const cel = (e.target as HTMLElement).closest<HTMLElement>('button');
     if (!cel) return;
+    const dl = dlugoscWlasna();
     if (cel.dataset.dodaj || cel.hasAttribute('data-usun')) {
       const co = cel.dataset.dodaj;
-      if (co && wlasny.length >= 56) return;
-      wlasny = co ? wlasny + co : wlasny.slice(0, -1);
-      zacznijOdMiejsca();
+      if (co && wlasne[dl].length >= MAKS_CYKL) return;
+      wlasne[dl] = co ? wlasne[dl] + co : wlasne[dl].slice(0, -1);
+      zmienCykl();
       return (form.querySelector<HTMLElement>(co ? `[data-dodaj="${co}"]` : '[data-usun]:not([disabled])') ?? form.querySelector<HTMLElement>('[data-dodaj]'))?.focus();
     }
-    if (cel.dataset.brygada && stan) {
-      stan = { ...stan, moja: Number(cel.dataset.brygada), dlaBrygady: false, rok: stan.rok };
-      ustawFormularz();
-      rysuj();
-      korzen.querySelector<HTMLElement>('#wynik-tytul')!.scrollIntoView({ block: 'center' });
-      return;
+    if (cel.dataset.litera) {
+      const i = Number(cel.dataset.litera);
+      const litery = dl === 12 ? 'DNW' : 'RPNW';
+      wlasne[dl] = wlasne[dl].slice(0, i) + litery[(litery.indexOf(wlasne[dl][i]) + 1) % litery.length] + wlasne[dl].slice(i + 1);
+      zmienCykl();
+      return form.querySelector<HTMLElement>(`[data-litera="${i}"]`)?.focus();
     }
-    if (cel.hasAttribute('data-od-nowa')) return zacznijOdMiejsca();
+    if (cel.dataset.brygada && stan) {
+      stan = { ...stan, moja: Number(cel.dataset.brygada), dlaBrygady: false, wspolny: true };
+      kreator = false;
+      ustawFormularz();
+      // „Wstecz” wraca do wyboru brygady, gdy ktoś dotknął nie tej.
+      zapiszAdres(true);
+      rysuj();
+      return fokus('#wynik-tytul');
+    }
+    if (cel.hasAttribute('data-od-nowa')) return odNowa();
+    if (cel.hasAttribute('data-kreator')) return otworzKreator();
+    if (cel.dataset.wskaz) return wskazDzien(cel.dataset.wskaz === 'wczoraj' ? dodajDni(dzis, -1) : dzis);
     if (cel.dataset.krokMiesiaca) return przesunMiesiac(Number(cel.dataset.krokMiesiaca));
     if (cel.dataset.dzien) return otworzDzien(cel.dataset.dzien);
     if (cel.dataset.kod) return ustawDzien(cel.dataset.kod as KodDnia);
     if (cel.hasAttribute('data-dzien-cykl')) return ustawDzien(null);
     if (cel.hasAttribute('data-zamknij')) return cel.closest('dialog')?.close();
     if (!stan) return;
+    if (cel.hasAttribute('data-zmien-brygade')) {
+      stan = { ...stan, dlaBrygady: true };
+      zapiszAdres(true);
+      rysuj();
+      return fokus('#brygada-tytul');
+    }
     const gdzie = cel.closest('form') ? 'komunikat' : 'komunikat-brygady';
     switch (cel.dataset.akcja) {
       case 'ics':
@@ -628,10 +854,13 @@ export function uruchomKalendarz(korzen: HTMLElement) {
       case 'druk-brygady':
         return void drukuj(true);
       case 'kod':
-        return void kodQr(linkBrygady(stan)).then((svg) => {
-          w('kod').replaceChildren(svg);
-          oknoKodu.showModal();
-        });
+        return void kodQr(linkBrygady(stan)).then(
+          (svg) => {
+            w('kod').replaceChildren(svg);
+            oknoKodu.showModal();
+          },
+          () => komunikat('komunikat-brygady', BRAK_KODU),
+        );
     }
   });
   // Dotknięcie tła zamyka okno, jak w aplikacjach telefonu.
@@ -663,33 +892,50 @@ export function uruchomKalendarz(korzen: HTMLElement) {
     const i = Number(p.dataset.nazwa);
     stan.nazwy = stan.nazwy.map((n, j) => (j === i ? oczyscNazwe(p.value) || nazwyBrygad(stan!.sys)[i] : n));
     rysujBrygady(stan);
-    rysujKartke(kartkaBrygad);
     zapiszAdres();
   });
 
+  // --- Adres, historia i upływ czasu ---------------------------------------------------------------------------------------
+
+  /** Zakładka z zeszłego roku otwiera bieżący: grafik idzie dalej tym samym cyklem. */
+  const rokNaDzis = (rok: number) => (Number.isNaN(rok) ? domyslnyRok(dzis) : Math.max(rok, Number(dzis.slice(0, 4))));
   const zAdresu = () => {
     const z = odczytajStan(location.hash);
     if (!z) return false;
-    stan = Number.isNaN(z.rok) ? { ...z, rok: domyslnyRok(dzis) } : z;
+    stan = { ...z, rok: rokNaDzis(z.rok) };
+    odlozony = null;
+    kreator = false;
     ustawFormularz();
     return true;
   };
   window.addEventListener('hashchange', () => {
-    if (zAdresu()) rysuj();
+    for (const okno of [oknoDnia, oknoKodu]) if (okno.open) okno.close();
+    if (zAdresu()) return rysuj();
+    // „Przejdź do treści” i spis treści zmieniają adres: grafik wraca do niego od razu, żeby nie zginął przy odświeżeniu.
+    if (location.hash.length > 1) return zapiszAdres();
+    stan = odlozony = null;
+    kreator = true;
+    rysuj();
   });
   // Kalendarz dodany do ekranu telefonu bywa otwarty całą dobę: po północy „dziś” to już następny dzień.
   const nowyDzien = () => {
     const teraz = dzisWPolsce();
-    if (teraz === dzis) return;
-    if (poleDnia.value === dzis) poleDnia.value = teraz;
-    dzis = teraz;
-    rysuj();
+    if (teraz !== dzis) {
+      if (poleDnia.value === dzis) poleDnia.value = teraz;
+      dzis = teraz;
+      if (stan) stan.rok = rokNaDzis(stan.rok);
+      return rysuj();
+    }
+    // Ten sam dzień, inna godzina: nocka mogła się skończyć.
+    if (stan?.dlaBrygady) rysujWyborBrygady(stan);
+    else if (stan) rysujDzis(stan);
   };
   document.addEventListener('visibilitychange', () => document.visibilityState === 'visible' && nowyDzien());
   // „Wstecz”: przeglądarka przywraca pola po swojemu. Prawdą jest adres, a gdy go jeszcze nie ma, wybrany cykl.
   liczPoPowrocie(() => {
     if (!poprawnaData(poleDnia.value)) poleDnia.value = dzis;
     nowyDzien();
+    if (klucz() === narysowany) return;
     zAdresu();
     rysuj();
   });

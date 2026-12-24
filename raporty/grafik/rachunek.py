@@ -10,6 +10,7 @@ SYSTEMY = {
     '4d': ('RRRRWNNNNWPPPPWW', 8, False), '4e': ('RRPPNNWW', 8, False), '4f': ('RRPPNNNWWRRPPPNNWWRRRPPNNWWW', 8, False),
     '4g': ('RRRRRRWWPPPPPPWWNNNNNNWW', 8, False), '5a': ('RRPPNNWWWW', 8, False), '12a': ('DNWW', 12, False),
     '12b': ('DDNNWWWW', 12, False), 't3': ('RRRRRWWPPPPPWWNNNNNWW', 8, True), 't3w': ('NNNNNWWPPPPPWWRRRRRWW', 8, True),
+    't3n': ('RRRRRWWPPPPPWNNNNNWWW', 8, True), 't3wn': ('NNNNWWWPPPPPWWRRRRRWN', 8, True),
     't2': ('RRRRRWWPPPPPWW', 8, True), 'x8-RRWNNNW': ('RRWNNNW', 8, False), 'x12-DDWWNNWWW': ('DDWWNNWWW', 12, False),
 }
 
@@ -49,7 +50,7 @@ for nr in range(60):
     start = date(2026, 1, 1) + timedelta(losowe.randrange(700))
     if tyg:
         start -= timedelta(start.weekday())
-    pierwsza = losowe.choice([360, 360, 330, 345, 420, 390, 0])
+    pierwsza = losowe.choice([360, 360, 330, 345, 420, 390, 0, 479] + ([719] if dl == 12 else []))
     rok = losowe.choice([2026, 2027, 2028])
     zm = {}
     for _ in range(losowe.choice([0, 0, 3, 12])):
@@ -57,8 +58,9 @@ for nr in range(60):
         zm[d] = losowe.choice('WUL' + ('DN' if dl == 12 else 'RPN'))
 
     def kod(d):
-        if d in zm:
-            return zm[d]
+        return zm[d] if d in zm else zcyklu(d)
+
+    def zcyklu(d):
         if tyg and d in swieta(d.year):
             return 'W'
         return cykl[(d - start).days % len(cykl)]
@@ -69,7 +71,7 @@ for nr in range(60):
         while d <= b:
             k = kod(d)
             praca = k in 'RPND'
-            o['urlop'] += k == 'U'
+            o['urlop'] += k == 'U' and zcyklu(d) in 'RPND'
             o['l4'] += k == 'L'
             if d.weekday() == 5 and not praca and kod(d + timedelta(1)) not in 'RPND':
                 o['wolneWeekendy'] += 1

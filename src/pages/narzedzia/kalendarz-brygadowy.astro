@@ -17,11 +17,11 @@ const cztery = cyklAWymiar(SYSTEMY[0], `${rok}-01-04`, rok);
 const faq = [
   {
     pytanie: 'Ile godzin pracuje się w systemie czterobrygadowym?',
-    odpowiedz: `Sam cykl daje przeciętnie 42 godziny tygodniowo: 12 zmian po 8 godzin na 16 dni. Norma to przeciętnie 40 godzin w okresie rozliczeniowym (art. 129 § 1 Kodeksu pracy), a w ruchu ciągłym najwyżej 43 godziny przy okresie do 4 tygodni (art. 138 § 1). Dlatego do cyklu brygady każdy dostaje w swoim grafiku dodatkowe dni wolne. W kalendarzu wpiszesz je, dotykając dnia.`,
+    odpowiedz: 'Sam cykl daje przeciętnie 42 godziny na tydzień: 12 zmian po 8 godzin w 16 dni. Norma to przeciętnie 40 godzin w okresie rozliczeniowym (art. 129 § 1 Kodeksu pracy), a w ruchu ciągłym do 43 godzin przy okresie do 4 tygodni (art. 138 § 1). Do cyklu dochodzą dodatkowe wolne, bo dni wolnych musi być co najmniej tyle, ile niedziel, świąt i wolnych dni z pięciodniowego tygodnia (art. 147). W kalendarzu wpiszesz je, dotykając dnia.',
   },
   {
     pytanie: 'Czy grafik z tego kalendarza jest wiążący?',
-    odpowiedz: 'Nie. Wiąże Cię rozkład czasu pracy od pracodawcy. Masz go dostać co najmniej na tydzień przed początkiem okresu, na który został ułożony, a układa się go co najmniej na miesiąc (art. 129 § 3 Kodeksu pracy). Kalendarz pokazuje, jak wypada cykl Twojej brygady, więc przydaje się do planowania dalej niż sięga grafik z zakładu.',
+    odpowiedz: 'Nie. Ważny jest grafik z zakładu. Pracodawca układa go co najmniej na miesiąc i przekazuje najpóźniej tydzień przed początkiem tego okresu (art. 129 § 3 Kodeksu pracy), chyba że godziny pracy wynikają już z regulaminu, obwieszczenia albo umowy (art. 129 § 4). Ten kalendarz pokazuje sam cykl brygady, więc pomaga planować dalej, niż sięga grafik z zakładu.',
   },
   {
     pytanie: 'Czy w systemie brygadowym święta są wolne?',
@@ -29,7 +29,7 @@ const faq = [
   },
   {
     pytanie: 'Jak dodać zmiany do kalendarza w telefonie?',
-    odpowiedz: 'Wybierz „Do kalendarza w telefonie”. Na iPhonie otwórz pobrany plik i dodaj wydarzenia. Na Androidzie otwórz plik w aplikacji kalendarza, która wczytuje pliki .ics. Kalendarz Google wczytuje je na komputerze: Ustawienia, potem Importuj i eksportuj. Zmiany są w pliku seriami, więc usuniesz je kilkunastoma ruchami.',
+    odpowiedz: 'Wybierz „Do kalendarza w telefonie”. Na iPhonie otwórz pobrany plik i dodaj wydarzenia. Na Androidzie otwórz plik w aplikacji kalendarza, która wczytuje pliki .ics. Kalendarz Google wczytuje je na komputerze: Ustawienia, potem Importuj i eksportuj. Grafik się zmienił? Najpierw usuń stare zmiany z telefonu, potem dodaj nowy plik. Zmiany są w nim seriami, więc usuwa się ich od razu wiele.',
   },
   {
     pytanie: 'Dlaczego kalendarz nie podaje kwoty na pasku wypłaty?',
@@ -47,15 +47,15 @@ const faq = [
 >
   <div data-grafik-brygady data-rok={rok}>
     <section class="wybor-brygady" data-panel="brygada" aria-labelledby="brygada-tytul" hidden>
-      <h2 id="brygada-tytul" class="tytul-m">Wybierz swoją brygadę</h2>
+      <h2 id="brygada-tytul" class="tytul-m" tabindex="-1">Wybierz swoją brygadę</h2>
       <p class="mt-2" data-w="brygada-opis"></p>
       <div class="brygady-przyciski mt-4" data-w="brygady-przyciski"></div>
       <p class="mt-3"><button type="button" class="link inline-flex min-h-11 items-center" data-od-nowa>To nie mój grafik, ustawię własny</button></p>
     </section>
 
     <form class="kalkulator" data-panel="kreator" novalidate aria-labelledby="kalkulator-tytul">
-      <div class="kalkulator-pola">
-        <h2 id="kalkulator-tytul" class="tytul-m">Jak pracujesz?</h2>
+      <div class="kalkulator-pola" data-w="pola">
+        <h2 id="kalkulator-tytul" class="tytul-m" tabindex="-1">Jak pracujesz?</h2>
         <fieldset class="mt-4">
           <legend class="etykieta">1. Rodzaj zmian</legend>
           <div class="przelacznik mt-2">
@@ -64,7 +64,7 @@ const faq = [
         </fieldset>
 
         <fieldset class="mt-6" data-krok="cykl">
-          <legend class="etykieta">2. Cykl <span class="normal-case">(R rano, P popołudnie, N noc, W wolne)</span></legend>
+          <legend class="etykieta">2. Cykl <span class="normal-case">(<span data-w="litery">R rano, P popołudnie, N nocka, W wolne</span>)</span></legend>
           {grupyZCyklem.map(([g], nr) => (
             <div class="cykle mt-2" data-cykle={g} hidden={nr !== 0}>
               {SYSTEMY.filter((x) => x.grupa === g).map((x, i) => (
@@ -88,25 +88,36 @@ const faq = [
           </div>
           <p class="meta mt-3">Dodawaj kolejne dni tak, jak idą po sobie, aż cykl zacznie się powtarzać.</p>
           <div class="dodaj-dni mt-2" data-w="dodaj-dni"></div>
-          <div class="pasek pasek-dlugi mt-3" data-w="wlasny-pasek" aria-hidden="true"></div>
+          <div class="wlasny-pasek mt-3" data-w="wlasny-pasek" role="group" aria-label="Ułożony cykl"></div>
           <p class="meta mt-2" data-w="wlasny-opis" aria-live="polite">Cykl jest jeszcze pusty.</p>
+          <p class="meta" data-w="wlasny-pomoc" hidden>Pomyłka? Dotknij litery w pasku, a zmieni się na następną.</p>
+          <div class="mt-3" data-w="ile-brygad" hidden>
+            <label for="k-ile" class="etykieta-pola">Ile brygad pracuje tym cyklem?</label>
+            <select id="k-ile" name="ile" class="pole mt-1" data-w="ile"><option value="1">Nie wiem, układam tylko swój</option></select>
+          </div>
         </fieldset>
 
         <fieldset class="mt-6" data-krok="miejsce">
-          <legend class="etykieta" data-w="miejsce-tytul">3. Dotknij miejsca, w którym jesteś dziś</legend>
+          <legend class="etykieta miejsce-tytul" data-w="miejsce-tytul">3. Którą zmianę zaczynasz dziś?</legend>
+          <p class="meta mt-1" data-w="po-zmianie" hidden>Wpisane dni (urlop, L4, zamiany) przejdą do nowego cyklu.</p>
+          <div class="nocka mt-2" data-w="nocka" hidden>
+            <p data-w="nocka-tekst"></p>
+            <button type="button" class="link inline-flex min-h-11 items-center" data-w="nocka-przycisk" data-wskaz="wczoraj"></button>
+          </div>
           <p class="meta mt-1" data-w="miejsce-dzien"></p>
           <div class="miejsca mt-2" data-w="miejsca"></div>
+          <p data-w="do-dzis" hidden><button type="button" class="link inline-flex min-h-11 items-center" data-wskaz="dzis">Wróć do dzisiejszego dnia</button></p>
         </fieldset>
 
         <details class="mt-5 border-t border-linia pt-2" data-szczegoly>
-          <summary class="rozwin text-[0.9375rem] font-semibold">Inny dzień albo inne godziny zmian</summary>
+          <summary class="rozwin text-[0.9375rem] font-semibold" data-w="szczegoly-tytul">Inne godziny albo inny dzień?</summary>
           <div class="mt-2 grid gap-4 min-[24rem]:grid-cols-2">
             <div>
               <label for="k-dzien" class="etykieta-pola">Dzień, który wskazujesz</label>
               <input id="k-dzien" name="dzien" type="date" class="pole mt-1" value={dzis} min="2025-01-01" max="2029-12-31" aria-describedby="k-blad" />
             </div>
             <div>
-              <label for="k-pierwsza" class="etykieta-pola">Początek pierwszej zmiany</label>
+              <label for="k-pierwsza" class="etykieta-pola">Początek zmiany rannej</label>
               <input id="k-pierwsza" name="pierwsza" type="time" class="pole mt-1" value="06:00" aria-describedby="k-pierwsza-opis k-blad" />
             </div>
           </div>
@@ -116,8 +127,9 @@ const faq = [
       </div>
 
       <div class="kalkulator-wynik" aria-labelledby="wynik-tytul">
-        <h2 id="wynik-tytul" class="etykieta">Dziś</h2>
+        <h2 id="wynik-tytul" class="etykieta" data-w="wynik-tytul" tabindex="-1">Dziś</h2>
         <div aria-live="polite" aria-atomic="true">
+          <p class="font-semibold" data-w="teraz"></p>
           <p class="wynik-data" data-w="dzis">Wskaż swoje miejsce w cyklu</p>
           <p class="mt-2" data-w="jutro">Jedno dotknięcie i masz kalendarz na cały rok.</p>
           <p class="mt-1 font-semibold" data-w="wolne"></p>
@@ -125,6 +137,8 @@ const faq = [
         <div data-gotowe hidden>
           <h3 class="etykieta mt-6">Najbliższe dwa tygodnie</h3>
           <ol class="dwa-tygodnie mt-2" data-w="dwa-tygodnie"></ol>
+          <h3 class="etykieta mt-6">Najbliższe święta</h3>
+          <ul class="swieta-lista swieta-blisko mt-2" data-w="swieta-blisko"></ul>
           <div class="akcje mt-6">
             <button type="button" class="przycisk przycisk-glowny" data-akcja="ics">Do kalendarza w telefonie</button>
             <button type="button" class="przycisk przycisk-obrys" data-akcja="brygada" data-tylko-brygady>Wyślij brygadzie</button>
@@ -132,8 +146,12 @@ const faq = [
             <button type="button" class="przycisk przycisk-obrys" data-akcja="druk">Drukuj rok na kartce</button>
           </div>
           <p class="meta mt-2" data-w="komunikat" role="status"></p>
-          <p class="meta mt-3">Adres tej strony pamięta Twój grafik. Dodaj ją do zakładek albo do ekranu głównego telefonu, a otworzy się od razu z Twoim kalendarzem.</p>
+          <p class="meta mt-3">Adres tej strony pamięta Twój grafik. Dodaj ją do zakładek albo do ekranu głównego telefonu, a otworzy się od razu z Twoim kalendarzem. Wpiszesz potem urlop albo zamianę? Dodaj ją jeszcze raz.</p>
         </div>
+        <p class="zmien mt-3" data-w="zmien" hidden>
+          <button type="button" class="link inline-flex min-h-11 items-center" data-kreator>Zmień cykl albo miejsce w cyklu</button>
+          <button type="button" class="link inline-flex min-h-11 items-center" data-w="zmien-brygade" data-zmien-brygade hidden>Zmień brygadę</button>
+        </p>
         <noscript><p class="wynik-uwaga">Kalendarz układa się w przeglądarce i potrzebuje JavaScriptu. Cykle i godziny znajdziesz w tabeli poniżej.</p></noscript>
       </div>
     </form>
@@ -149,10 +167,11 @@ const faq = [
             <select id="k-rok" class="pole w-auto" data-w="rok"></select>
           </div>
         </div>
-        <p class="mt-2">Dotknij dnia, żeby wpisać dodatkowe wolne, urlop, L4 albo zamianę.</p>
+        <p class="mt-2">Dotknij dnia, żeby wpisać dodatkowe wolne, urlop, L4 albo zamianę. Urlop wpiszesz od razu od–do.</p>
         <ul class="legenda mt-3" data-w="legenda"></ul>
         <p id="k-klawisze" class="sr-only">Po dniach poruszasz się strzałkami, Enter otwiera zmianę dnia.</p>
         <div class="miesiace mt-5" data-w="miesiace"></div>
+        <p class="meta mt-2" data-w="komunikat-dnia" role="status"></p>
       </section>
 
       <section class="mt-10" aria-labelledby="liczby-tytul">
@@ -168,7 +187,7 @@ const faq = [
             </table>
           </div>
         </details>
-        <h3 class="mt-8 font-display text-[1.125rem] font-bold text-tekst">Co masz w święta</h3>
+        <h3 class="mt-8 font-display text-[1.125rem] font-bold text-tekst" data-w="swieta-tytul">Święta w roku</h3>
         <ul class="swieta-lista mt-3" data-w="swieta"></ul>
       </section>
 
@@ -198,6 +217,12 @@ const faq = [
     <dialog class="okno" data-okno="dzien" aria-labelledby="okno-dzien-tytul">
       <h2 id="okno-dzien-tytul" class="tytul-m" data-w="okno-dzien-tytul"></h2>
       <p class="mt-1" data-w="okno-dzien-opis"></p>
+      <div class="zakres-dni mt-4">
+        <label for="k-do" class="etykieta-pola">Do którego dnia?</label>
+        <input id="k-do" type="date" class="pole mt-1" aria-describedby="k-do-opis k-do-blad" />
+        <p id="k-do-opis" class="meta mt-1">Jeden dzień? Zostaw. Dłuższy urlop? Wpisz ostatni dzień: zmienimy tylko dni, w które masz zmianę.</p>
+        <p id="k-do-blad" class="blad-pola" role="alert" hidden></p>
+      </div>
       <div class="wybor-dnia mt-4" data-w="wybor-dnia"></div>
       <p class="mt-4 flex flex-wrap gap-3">
         <button type="button" class="przycisk przycisk-obrys" data-dzien-cykl>Wróć do cyklu</button>
@@ -218,7 +243,7 @@ const faq = [
   <Fragment slot="wyjasnienie">
     <h2 id="cykle">Systemy brygadowe: cykle i godziny</h2>
     <p>
-      R to zmiana ranna, P popołudniowa, N nocna, D dzienna 12-godzinna, a W dzień wolny. Kolejne brygady idą tym samym
+      R to zmiana ranna, P popołudniowa, N nocna, D dzienna 12-godzinna (dniówka), a W dzień wolny. Kolejne brygady idą tym samym
       cyklem z przesunięciem, więc w systemach brygadowych każdą zmianę każdego dnia ma dokładnie jedna brygada.
     </p>
     <div class="tabela">
@@ -235,17 +260,18 @@ const faq = [
 
     <h2 id="dodatkowe-wolne">Skąd biorą się dodatkowe dni wolne w czterobrygadówce</h2>
     <p>
-      W {rok} r. cykl czterech brygad po 8 godzin daje ok. {liczba(cztery.godziny)} godzin, a pełny etat to {liczba(cztery.wymiar)} godzin. Godziny
-      w grafiku nie powinny przekraczać wymiaru w okresie rozliczeniowym (art. 129 § 1 i art. 130 Kodeksu pracy), a dni wolnych
-      ma być co najmniej tyle, ile w okresie jest niedziel, świąt i wolnych dni z pięciodniowego tygodnia (art. 147). Pracodawca
-      dokłada więc do cyklu dni wolne, każdej osobie w innym terminie. W ruchu ciągłym może stosować system z przeciętnie
-      43 godzinami tygodniowo w okresie do 4 tygodni (art. 138 § 1). Czy konkretny miesiąc jest ułożony zgodnie z przepisami,
+      W {rok} roku cykl czterech brygad po 8 godzin ma ok. {cztery.wolneWCyklu} dni wolnych. Dni wolnych musi być co najmniej tyle, ile w okresie
+      rozliczeniowym jest niedziel, świąt i wolnych dni z pięciodniowego tygodnia pracy (art. 147 Kodeksu pracy): przez cały {rok} rok to {cztery.wolneNalezne}.
+      Pracodawca dokłada więc do cyklu dni wolne, przy pełnym etacie ok. {cztery.wolneNalezne - cztery.wolneWCyklu} w roku, każdej osobie w innym terminie.
+      Obowiązuje to także w ruchu ciągłym, w którym godzin może być więcej: przeciętnie do 43 na tydzień w okresie do 4 tygodni (art. 138 § 1).
+      Nieobecności i okres rozliczeniowy zmieniają ten rachunek, więc dokładną liczbę podadzą kadry. Czy konkretny miesiąc jest ułożony zgodnie z przepisami,
       sprawdzi <a href="/narzedzia/kontrola-grafiku">kontrola grafiku zmian</a>, a wymiar w Twoim okresie policzy <a href="/narzedzia/wymiar-czasu-pracy">kalkulator wymiaru czasu pracy</a>.
     </p>
 
     <h2 id="jak-liczymy">Jak liczymy</h2>
     <ul>
       <li>Zmiana należy do dnia, w którym się zaczyna. Nocka z soboty na niedzielę to zmiana sobotnia.</li>
+      <li>Zmiany na urlopie to dni, w które z cyklu wypadała zmiana. Dni L4 to wszystkie dni zwolnienia, także wolne.</li>
       <li>Niedziela i święto w pracy to zmiana, która zaczyna się w tym dniu. Przy pierwszej zmianie o 6:00 zgadza się to z dobą od 6:00 do 6:00 z art. 151<sup>9</sup> § 2 Kodeksu pracy; pracodawca może ustalić inną godzinę.</li>
       <li>Godziny nocne liczymy dla pory nocnej od 22:00 do 6:00. U Ciebie może to być inne 8 godzin między 21:00 a 7:00 (art. 151<sup>7</sup> § 1).</li>
       <li>Wolny weekend to sobota i niedziela, w których nie zaczyna się żadna zmiana.</li>
@@ -255,7 +281,8 @@ const faq = [
     <p>
       Pieniądze za zmiany z kalendarza policzysz osobno: <a href="/narzedzia/wyplata-z-nadgodzinami">wypłata z nadgodzinami i nockami</a>, <a href="/narzedzia/dodatek-za-prace-w-nocy">dodatek za pracę w nocy</a>, a urlop przy zmianach 12 h <a href="/narzedzia/urlop-w-godzinach">kalkulator urlopu w godzinach</a>.
       Kalendarza nie zapisujemy: siedzi w adresie strony, po znaku #, którego przeglądarka nie wysyła na serwer. Kto ma Twój
-      link, widzi Twój grafik, więc wysyłaj go tylko tym, którym chcesz go pokazać.
+      link, widzi Twój grafik, więc wysyłaj go tylko tym, którym chcesz go pokazać. L4 ukrywa przycisk „Wyślij mój grafik”:
+      odbiorca widzi zwykłe wolne. Adres skopiowany z paska przeglądarki pokazuje je wprost.
     </p>
   </Fragment>
 </StronaNarzedzia>

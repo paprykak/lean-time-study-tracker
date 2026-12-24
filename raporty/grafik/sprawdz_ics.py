@@ -6,7 +6,7 @@ from datetime import date, datetime, timedelta
 from pathlib import Path
 import icalendar, recurring_ical_events
 
-TYTUL = dict(R='Zmiana: rano', P='Zmiana: popołudnie', N='Zmiana: noc', D='Zmiana: dzień', U='Urlop', L='L4')
+TYTUL = dict(R='Zmiana: rano', P='Zmiana: popołudnie', N='Zmiana: nocka', D='Zmiana: dniówka', U='Urlop', L='L4')
 bledy = 0
 for plik in sorted(Path(sys.argv[1]).glob('*.ics')):
     kal = icalendar.Calendar.from_ical(plik.read_bytes())
