@@ -1,0 +1,472 @@
+---
+// Odsetki ustawowe za opóźnienie w wypłacie wynagrodzenia (art. 481 KC przez art. 300 Kp, dzień wypłaty z art. 85 Kp):
+// kilka zaległych wypłat, wpłaty częściowe, tabela okresów stóp i wzór wezwania do zapłaty.
+// Logika: src/lib/narzedzia/odsetki.ts (testy obok), stopy: src/data/stopy-odsetek.ts (następna stopa to jedna linijka).
+import StronaNarzedzia from '../../components/narzedzia/StronaNarzedzia.astro';
+import { grupyTabeli, policzOdsetki, procent, stopaNaDzien, tekstyWyniku, wezwanie, zGroszy, type Wejscie } from '../../lib/narzedzia/odsetki';
+import { STOPY_ODSETEK, STOPY_SPRAWDZONO, stopaSetne } from '../../data/stopy-odsetek';
+import { dataPoPolsku, dodajDni, dzisWPolsce } from '../../lib/narzedzia/terminy';
+
+const dzis = dzisWPolsce();
+const start: Wejscie = { wyplaty: [{ grosze: 500000, dzien: dodajDni(dzis, -30) }], doDnia: dzis };
+const r = policzOdsetki(start);
+const t = tekstyWyniku(r, start, 'brutto', dzis);
+const stopa = procent(stopaNaDzien(STOPY_SPRAWDZONO));
+const rok = policzOdsetki({ wyplaty: [{ grosze: 500000, dzien: '2025-12-10' }], doDnia: '2026-12-10' });
+const stopy = [...STOPY_ODSETEK].reverse();
+const adresMp = ([r, p]: readonly [number, number]) => `https://eli.gov.pl/eli/MP/${r}/${p}/ogl`;
+
+const faq = [
+  {
+    pytanie: 'Ile wynoszą odsetki za spóźnioną wypłatę?',
+    odpowiedz: `Tyle co odsetki ustawowe za opóźnienie: stopa referencyjna NBP i 5,5 punktu procentowego, od 5 marca 2026 r. razem ${stopa} rocznie (sprawdzone ${dataPoPolsku(STOPY_SPRAWDZONO)}). Od 5000 zł to około 1,27 zł za każdy dzień. Należą się także wtedy, gdy opóźnienie nie jest winą pracodawcy i gdy nie masz żadnej szkody (art. 481 § 1 Kodeksu cywilnego).`,
+  },
+  {
+    pytanie: 'Od którego dnia liczyć odsetki od niezapłaconej pensji?',
+    odpowiedz: 'Od dnia po terminie wypłaty do dnia zapłaty włącznie. Termin wynika z regulaminu albo umowy i przypada najpóźniej 10. dnia następnego miesiąca (art. 85 § 2 Kodeksu pracy). Gdy ustalony dzień jest wolny od pracy, wypłata powinna przyjść w dniu poprzedzającym (§ 3), więc opóźnienie zaczyna się wcześniej.',
+  },
+  {
+    pytanie: 'Czy odsetki od pensji liczy się od brutto czy netto?',
+    odpowiedz: 'Sąd Najwyższy w uchwale z 19 września 2002 r. (III PZP 18/02) uznał, że odsetki należą się także od części, z której pracodawca odprowadził składki i podatek, czyli od kwoty brutto. Nie wszystkie sądy tak liczą: gdy składki i podatek są już odprowadzone, zdarzają się wyroki z odsetkami od kwoty na rękę. Kalkulator pokaże oba warianty.',
+  },
+  {
+    pytanie: 'Czy od odsetek za spóźnioną wypłatę płaci się podatek?',
+    odpowiedz: 'Nie. Odsetki z tytułu nieterminowej wypłaty wynagrodzenia ze stosunku pracy są wolne od PIT (art. 21 ust. 1 pkt 95 ustawy o podatku dochodowym od osób fizycznych). Sama zaległa pensja jest opodatkowana i oskładkowana jak zwykle.',
+  },
+  {
+    pytanie: 'Czy pracodawca musi sam doliczyć odsetki do spóźnionej wypłaty?',
+    odpowiedz: 'Przepis mówi, że wierzyciel może żądać odsetek (art. 481 § 1 Kodeksu cywilnego), dlatego najlepiej upomnieć się o nie na piśmie. Pod wynikiem jest wzór wezwania do zapłaty z kwotami i datami. Gdy wypłata już przyszła, możesz żądać samych odsetek.',
+  },
+  {
+    pytanie: 'Czy można odejść z pracy bez wypowiedzenia, gdy pracodawca nie płaci?',
+    odpowiedz: 'Tak, gdy to ciężkie naruszenie podstawowych obowiązków wobec pracownika (art. 55 § 1¹ Kodeksu pracy). Masz na to miesiąc od dnia, w którym wiesz o naruszeniu, a oświadczenie musi być na piśmie i podawać przyczynę. Przysługuje też odszkodowanie. Uwaga: gdy sąd uzna takie odejście za nieuzasadnione, odszkodowania może żądać pracodawca (art. 61¹).',
+  },
+];
+---
+<StronaNarzedzia
+  slug="odsetki-za-spozniona-wyplate"
+  tytul="Odsetki za spóźnioną wypłatę: kalkulator"
+  opis="Policz odsetki za spóźnioną albo niezapłaconą pensję: kilka wypłat naraz, wpłaty częściowe, stopy od 2016 r. i wzór wezwania do zapłaty."
+  h1="Odsetki za spóźnioną wypłatę"
+  lead="Pracodawca spóźnia się z pensją albo nie zapłacił wcale? Wpisz kwotę i dzień wypłaty, a policzymy odsetki do dziś i przygotujemy tekst wezwania do zapłaty."
+  faq={faq}
+>
+  <form class="kalkulator" data-odsetki novalidate aria-labelledby="kalkulator-tytul">
+    <div class="kalkulator-pola">
+      <h2 id="kalkulator-tytul" class="tytul-m">Zaległa wypłata</h2>
+      <div class="mt-4">
+        <label for="o-stan" class="etykieta-pola">Co z wypłatą</label>
+        <select id="o-stan" name="stan" class="pole mt-1">
+          <option value="brak" selected>Nadal nie przyszła</option>
+          <option value="spozniona">Przyszła po terminie</option>
+        </select>
+      </div>
+      <div class="mt-4">
+        <label for="o-rodzaj" class="etykieta-pola">Kwoty wpisuję</label>
+        <select id="o-rodzaj" name="rodzaj" class="pole mt-1" aria-describedby="o-rodzaj-opis">
+          <option value="brutto" selected>Brutto</option>
+          <option value="netto">Na rękę</option>
+        </select>
+        <p id="o-rodzaj-opis" class="meta mt-1">Kwota brutto jest w umowie i na pasku wypłaty.</p>
+      </div>
+
+      <div data-lista="wyplaty">
+        <fieldset class="odsetki-pozycja" data-pozycja>
+          <legend class="etykieta-pola" data-nr tabindex="-1">Wypłata 1</legend>
+          <div class="odsetki-pola">
+            <div>
+              <label for="o-wyplaty-kwota-1" class="meta">Kwota (zł)</label>
+              <input id="o-wyplaty-kwota-1" data-pole="kwota" class="pole mt-1" type="text" inputmode="decimal" autocomplete="off" value="5000" aria-describedby="o-blad-wyplaty" />
+            </div>
+            <div>
+              <label for="o-wyplaty-dzien-1" class="meta">Dzień wypłaty</label>
+              <input id="o-wyplaty-dzien-1" data-pole="dzien" type="date" class="pole mt-1" min="2016-01-02" max="2100-12-31" value={start.wyplaty[0].dzien} data-dzis="-30" aria-describedby="o-dzien-opis o-blad-wyplaty" />
+            </div>
+          </div>
+        </fieldset>
+      </div>
+      <p id="o-dzien-opis" class="meta mt-1">Dzień z regulaminu albo umowy, najpóźniej 10. dnia następnego miesiąca. Gdy jest wolny od pracy, sami go cofniemy.</p>
+      <p id="o-blad-wyplaty" class="blad-pola mt-2" data-blad="wyplaty" role="alert" hidden></p>
+      <button type="button" class="przycisk przycisk-obrys mt-3" data-dodaj="wyplaty">Dodaj kolejną wypłatę</button>
+
+      <label class="mt-4 flex items-start gap-3 text-[0.9375rem]">
+        <input type="checkbox" name="soboty" class="mt-1 size-[1.125rem] flex-none accent-[var(--color-akcent-tekst)]" />
+        <span>Soboty są u mnie dniami pracy</span>
+      </label>
+
+      <div class="mt-4">
+        <label for="o-do" class="etykieta-pola" data-w="etykieta-do">Policz do dnia</label>
+        <input id="o-do" name="doDnia" type="date" data-dzis class="pole mt-1 max-w-56" min="2016-01-02" max="2100-12-31" value={dzis} aria-describedby="o-blad-dzien" />
+        <p id="o-blad-dzien" class="blad-pola" data-blad="dzien" role="alert" hidden></p>
+      </div>
+
+      <fieldset class="mt-5">
+        <legend class="etykieta">Wpłaty częściowe</legend>
+        <p id="o-wplaty-opis" class="meta mt-1">Tylko gdy pracodawca zapłacił po terminie część kwoty. Wpisz ją tak samo jak wypłatę: brutto albo na rękę.</p>
+        <div data-lista="wplaty"></div>
+        <p id="o-blad-wplaty" class="blad-pola mt-2" data-blad="wplaty" role="alert" hidden></p>
+        <button type="button" class="przycisk przycisk-obrys mt-3" data-dodaj="wplaty">Dodaj wpłatę</button>
+        <div class="mt-4" data-blok="zaliczanie" hidden>
+          <label for="o-zaliczanie" class="etykieta-pola">Wpłatę zaliczamy</label>
+          <select id="o-zaliczanie" name="zaliczanie" class="pole mt-1" aria-describedby="o-zaliczanie-opis">
+            <option value="wyplata" selected>Najpierw na wypłatę</option>
+            <option value="odsetki">Najpierw na odsetki</option>
+          </select>
+          <p id="o-zaliczanie-opis" class="meta mt-1">Masz prawo zaliczyć wpłatę najpierw na zaległe odsetki (art. 451 § 1 Kodeksu cywilnego). Powiadom o tym pracodawcę.</p>
+        </div>
+      </fieldset>
+    </div>
+
+    <div class="kalkulator-wynik" aria-labelledby="wynik-tytul">
+      <h2 id="wynik-tytul" class="etykieta">Odsetki do zapłaty</h2>
+      <div aria-live="polite" aria-atomic="true">
+        <p class="wynik-kwota" data-w="odsetki">{t.odsetki}</p>
+        <p class="meta" data-w="opis">{t.opis}</p>
+      </div>
+      <dl class="wynik-lista">
+        <div><dt>Niezapłacona wypłata</dt><dd data-w="zostalo">{t.zostalo}</dd></div>
+        <div data-wiersz="razem"><dt>Razem z odsetkami</dt><dd data-w="razem">{t.razem}</dd></div>
+        <div data-wiersz="dziennie"><dt>Za każdy następny dzień</dt><dd data-w="dziennie">{t.dziennie}</dd></div>
+        <div data-wiersz="odsetkiZaplacone" hidden><dt>Odsetki pokryte z wpłat</dt><dd data-w="odsetkiZaplacone"></dd></div>
+      </dl>
+      <p class="meta mt-3" data-w="przesuniecia" hidden={!t.przesuniecia}>{t.przesuniecia}</p>
+      <p class="wynik-uwaga" data-w="przedawnienie" hidden={!t.przedawnienie}>{t.przedawnienie}</p>
+
+      <div data-blok="tabela">
+        <h3 id="okresy-tytul" class="etykieta mt-5">Okresy i stopy</h3>
+        <table class="odsetki-tabela" aria-labelledby="okresy-tytul">
+          <thead><tr><th scope="col">Okres</th><th scope="col">Stopa</th><th scope="col">Odsetki</th></tr></thead>
+          {grupyTabeli(r).map((g) => (
+            <tbody>
+              <tr><th scope="rowgroup" colspan="3">{g.naglowek}</th></tr>
+              {g.okresy.map((o) => (
+                <tr><td>{o.okres}<span class="wynik-opis">{o.opis}</span></td><td>{o.stopa}</td><td>{o.odsetki}</td></tr>
+              ))}
+            </tbody>
+          ))}
+        </table>
+      </div>
+      <p class="wynik-uwaga" data-w="podstawa">{t.podstawa}</p>
+      <p class="meta mt-3">Stopę {stopa} sprawdziliśmy {dataPoPolsku(STOPY_SPRAWDZONO)} Zmienia się razem ze stopą referencyjną NBP.</p>
+      <noscript><p class="wynik-uwaga">Kalkulator liczy w przeglądarce i potrzebuje JavaScriptu. Wynik pokazuje 5000 zł spóźnione o miesiąc.</p></noscript>
+    </div>
+  </form>
+
+  <section class="odsetki-wezwanie" data-wezwanie aria-labelledby="wezwanie-tytul">
+    <h2 id="wezwanie-tytul" class="tytul-m">Wezwanie do zapłaty: tekst do skopiowania</h2>
+    <p class="meta mt-1">Kwoty i daty są z wyniku. Miejsca w nawiasach uzupełnij u siebie: ta strona nie zbiera danych i niczego nie wysyła.</p>
+    <p class="odsetki-tekst" data-w="wezwanie">{wezwanie(r, start, 'brutto')}</p>
+    <div class="mt-3 flex flex-wrap items-center gap-3">
+      <button type="button" class="przycisk przycisk-glowny" data-kopiuj>Kopiuj tekst</button>
+      <p class="meta" role="status" data-w="skopiowano"></p>
+    </div>
+  </section>
+
+  <template data-wzor>
+    <fieldset class="odsetki-pozycja" data-pozycja>
+      <legend class="etykieta-pola" data-nr tabindex="-1"></legend>
+      <div class="odsetki-pola">
+        <div>
+          <label class="meta" data-etykieta="kwota">Kwota (zł)</label>
+          <input data-pole="kwota" class="pole mt-1" type="text" inputmode="decimal" autocomplete="off" />
+        </div>
+        <div>
+          <label class="meta" data-etykieta="dzien"></label>
+          <input data-pole="dzien" type="date" class="pole mt-1" min="2016-01-02" max="2100-12-31" />
+        </div>
+      </div>
+      <button type="button" class="link inline-flex min-h-11 items-center text-[0.9375rem]" data-usun></button>
+    </fieldset>
+  </template>
+
+  <Fragment slot="wyjasnienie">
+    <h2 id="co-dalej">Co możesz zrobić</h2>
+    <ol>
+      <li><strong>Wezwij do zapłaty na piśmie.</strong> Zostaw sobie kopię z datą wręczenia albo potwierdzenie nadania. Możesz też żądać wglądu w dokumenty, na podstawie których obliczono wynagrodzenie (art. 85 § 5 Kodeksu pracy).</li>
+      <li><strong>Zawiadom Państwową Inspekcję Pracy.</strong> Inspektor może nakazać wypłatę należnego wynagrodzenia, a taki nakaz podlega natychmiastowemu wykonaniu (art. 11 ustawy o PIP). Niewypłacenie pensji w terminie to wykroczenie zagrożone grzywną od 2000 do 60 000 zł (art. 282 § 1 pkt 1 Kodeksu pracy).</li>
+      <li><strong>Idź do sądu pracy.</strong> Gdy pracodawca kwestionuje dług, rozstrzyga sąd. Co wybrać, ile to kosztuje i który sąd jest właściwy, podpowie <a href="/narzedzia/sad-pracy-czy-pip">sąd pracy czy PIP</a>.</li>
+      <li><strong>Pilnuj 3 lat.</strong> Każda wypłata przedawnia się osobno (art. 291 § 1 Kodeksu pracy), a samo wezwanie do zapłaty nie przerywa biegu tego terminu. Daty policzy <a href="/narzedzia/przedawnienie-wynagrodzenia">kalkulator przedawnienia</a>.</li>
+    </ol>
+
+    <h2 id="odejscie">Odejście bez wypowiedzenia z winy pracodawcy</h2>
+    <p>
+      Gdy pracodawca ciężko narusza podstawowe obowiązki wobec pracownika, możesz rozwiązać umowę bez wypowiedzenia
+      i żądać odszkodowania w wysokości wynagrodzenia za okres wypowiedzenia (art. 55 § 1<sup>1</sup> Kodeksu pracy).
+      Sąd Najwyższy uznał, że robi tak pracodawca, który nie wypłaca w terminie całości wynagrodzenia, nawet gdy
+      bez swojej winy nie ma na to pieniędzy (<a href="https://www.saos.org.pl/judgments/79612" rel="noopener">wyrok z 4 kwietnia 2000 r., I PKN 516/99</a>).
+      Każdą sprawę sąd ocenia jednak osobno, a krótkie jednorazowe spóźnienie może nie wystarczyć.
+    </p>
+    <p>
+      Oświadczenie składasz na piśmie, z podaniem przyczyny, w ciągu miesiąca od dnia, w którym wiesz o naruszeniu
+      (art. 55 § 2 w związku z art. 52 § 2). Gdy sąd uzna takie odejście za nieuzasadnione, odszkodowania może żądać
+      pracodawca (art. 61<sup>1</sup>). Zanim złożysz takie pismo, skonsultuj sprawę, na przykład w bezpłatnej poradzie PIP.
+    </p>
+
+    <h2 id="niewyplacalnosc">Gdy pracodawca jest niewypłacalny</h2>
+    <p>
+      Po ogłoszeniu upadłości i w innych przypadkach niewypłacalności z ustawy zaległe pensje może wypłacić Fundusz
+      Gwarantowanych Świadczeń Pracowniczych: za okres do 3 miesięcy, za każdy miesiąc najwyżej przeciętne miesięczne
+      wynagrodzenie z poprzedniego kwartału (art. 12 ust. 3 i art. 14 ust. 1 ustawy). Fundusz pokrywa należności
+      główne, więc odsetek nie wypłaci (art. 12 ust. 2).
+    </p>
+    <p>
+      Wykaz zaległości składa marszałkowi województwa pracodawca, syndyk albo zarządca w ciągu miesiąca od daty
+      niewypłacalności. Gdy tego nie zrobi, możesz złożyć własny wniosek, ale nie wcześniej niż 2 tygodnie po tym
+      terminie (art. 15 ust. 1 i art. 16). Jeśli firma faktycznie przestała działać na dłużej niż 2 miesiące, można
+      wnioskować o zaliczkę do wysokości płacy minimalnej (art. 12a).
+    </p>
+
+    <h2 id="jak-liczymy">Jak liczymy</h2>
+    <p>
+      Odsetki = kwota × stopa roczna × liczba dni : 365, osobno dla każdego okresu stopy. Przykład: 5000 zł z terminem
+      10 grudnia 2025 r. to do 10 grudnia 2026 r. {rok.wyplaty[0].okresy.map((o) => `${o.dni} dni po ${procent(o.stopa)} (${zGroszy(o.odsetki)})`).join(' i ')}, razem {zGroszy(rok.odsetki)}.
+    </p>
+    <ul>
+      <li><strong>Podstawa.</strong> Kodeks pracy nie mówi o odsetkach za spóźnioną pensję, dlatego stosuje się art. 481 Kodeksu cywilnego przez art. 300 Kodeksu pracy. Gdy umowa albo regulamin dają wyższą stopę, możesz żądać wyższej, najwyżej dwa razy tyle co odsetki ustawowe za opóźnienie (art. 481 § 2 i 2<sup>1</sup>).</li>
+      <li><strong>Dni.</strong> Liczymy od dnia po terminie wypłaty do dnia zapłaty włącznie. Gdy ustalony dzień jest wolny od pracy, bierzemy najbliższy wcześniejszy dzień pracy: art. 85 § 3 Kodeksu pracy mówi o dniu poprzedzającym i nie rozstrzyga, co gdy i on jest wolny.</li>
+      <li><strong>Rok przestępny.</strong> Przepis podaje stopę roczną, ale nie mówi, przez ile dni ją dzielić. Dzielimy zawsze przez 365. Gdyby w roku przestępnym dzielić przez 366, odsetki byłyby niższe o około 0,3%.</li>
+      <li><strong>Grosze.</strong> Przepis nie mówi też o zaokrąglaniu. Zaokrąglamy każdy wiersz tabeli do grosza i dodajemy wiersze, więc inny kalkulator może się różnić o kilka groszy.</li>
+      <li><strong>Brutto czy na rękę.</strong> Według <a href="https://www.saos.org.pl/judgments/81569" rel="noopener">uchwały Sądu Najwyższego z 19 września 2002 r., III PZP 18/02</a>, odsetki „przysługują pracownikowi za czas opóźnienia także w części, od której pracodawca odprowadził składki na ubezpieczenie społeczne i zdrowotne oraz zaliczkę na podatek dochodowy”. Inaczej orzekł na przykład <a href="https://www.saos.org.pl/judgments/256879" rel="noopener">Sąd Okręgowy w Gliwicach (IX Pa 64/16)</a>: gdy składki i podatek zostały odprowadzone, policzył odsetki od kwoty na rękę. Nie przesądzamy, jak zdecyduje sąd w Twojej sprawie, dlatego możesz policzyć oba warianty.</li>
+      <li><strong>Wpłaty częściowe.</strong> Zaliczamy je na najstarszą zaległą wypłatę (art. 451 § 3 Kodeksu cywilnego), a niższą kwotę liczymy od następnego dnia. Gdy pracodawca wskaże, za który miesiąc płaci, decyduje jego wskazanie (§ 1). W ramach tego długu możesz zaliczyć wpłatę najpierw na odsetki; Sąd Najwyższy potwierdził to przy spóźnionym wynagrodzeniu (<a href="https://www.saos.org.pl/judgments/78290" rel="noopener">wyrok z 7 maja 1998 r., I PKN 88/98</a>).</li>
+      <li><strong>Odsetki od odsetek.</strong> Nie liczymy ich. Można ich żądać dopiero od wniesienia pozwu o zaległe odsetki, chyba że po powstaniu zaległości obie strony zgodzą się doliczyć je do długu (art. 482 § 1 Kodeksu cywilnego).</li>
+      <li><strong>Podatek.</strong> Odsetki od spóźnionej pensji z umowy o pracę są wolne od PIT (art. 21 ust. 1 pkt 95 ustawy o PIT).</li>
+      <li><strong>Przedawnienie.</strong> Odsetki przedawniają się za każdy dzień osobno, więc po 3 latach od terminu wypłaty zaczyna przepadać ich najstarsza część.</li>
+    </ul>
+    <p>
+      Nie wiesz, kiedy dokładnie miała przyjść wypłata? Sprawdź <a href="/narzedzia/termin-wyplaty-wynagrodzenia">terminy wypłaty w każdym miesiącu</a>.
+    </p>
+
+    <h2 id="stopy">Odsetki ustawowe za opóźnienie od 2016 r.</h2>
+    <p>
+      Stopa to suma stopy referencyjnej NBP i 5,5 punktu procentowego (art. 481 § 2 Kodeksu cywilnego). Zmienia się
+      w dniu zmiany stopy NBP, a Minister Sprawiedliwości ogłasza ją w Monitorze Polskim (§ 2<sup>4</sup>).
+    </p>
+    <div class="tabela">
+      <table>
+        <caption class="sr-only">Stopy odsetek ustawowych za opóźnienie z datą początku i publikatorem</caption>
+        <thead><tr><th scope="col">Od dnia</th><th scope="col">Stopa roczna</th><th scope="col">Monitor Polski</th></tr></thead>
+        <tbody>
+          {stopy.map((s) => (
+            <tr><th scope="row">{dataPoPolsku(s.od)}</th><td>{procent(stopaSetne(s))}</td><td>{s.mp ? <a href={adresMp(s.mp)} rel="noopener">{s.mp[0]} poz. {s.mp[1]}</a> : 'jeszcze nieogłoszona'}</td></tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
+  </Fragment>
+</StronaNarzedzia>
+
+<style is:global>
+  .odsetki-pozycja {
+    margin-top: 1rem;
+  }
+  .odsetki-pola {
+    display: grid;
+    gap: 0.75rem;
+    margin-top: 0.25rem;
+  }
+  @media (min-width: 24rem) {
+    .odsetki-pola {
+      grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    }
+  }
+  .odsetki-tabela {
+    width: 100%;
+    margin-top: 0.5rem;
+    border-collapse: collapse;
+    font-size: 0.875rem;
+    font-variant-numeric: tabular-nums;
+  }
+  .odsetki-tabela th,
+  .odsetki-tabela td {
+    padding: 0.5rem 0.5rem 0.5rem 0;
+    border-bottom: 1px solid var(--color-linia);
+    text-align: left;
+    vertical-align: top;
+  }
+  .odsetki-tabela :is(th, td):nth-child(n + 2) {
+    padding-right: 0;
+    padding-left: 0.5rem;
+    text-align: right;
+    white-space: nowrap;
+  }
+  .odsetki-wezwanie {
+    margin-top: 1.5rem;
+    padding: 1.25rem;
+    border: 1px solid var(--color-linia);
+  }
+  .odsetki-tekst {
+    margin-top: 1rem;
+    max-width: 46rem;
+    padding: 1rem;
+    background: var(--color-tlo-szare);
+    font-size: 0.9375rem;
+    line-height: 1.6;
+    white-space: pre-line;
+    overflow-wrap: anywhere;
+  }
+</style>
+
+<script>
+  import { liczPoPowrocie, pokazBlad } from '../../lib/narzedzia/formularz';
+  import { ustawDzisiejszeWartosci } from '../../lib/narzedzia/dzis-w-formularzu';
+  import { BladDanych, NAJWIECEJ_POZYCJI, grupyTabeli, kwotaNaGrosze, policzOdsetki, tekstyWyniku, wezwanie, type Pozycja, type RodzajKwoty, type Wejscie, type Zaliczanie } from '../../lib/narzedzia/odsetki';
+  import { dzisWPolsce } from '../../lib/narzedzia/terminy';
+  import { typografia } from '../../lib/typografia.mjs';
+
+  const form = document.querySelector<HTMLFormElement>('[data-odsetki]');
+  const pismo = document.querySelector<HTMLElement>('[data-wezwanie]');
+  const wzor = document.querySelector<HTMLTemplateElement>('template[data-wzor]');
+  if (form && pismo && wzor) {
+    type Grupa = 'wyplaty' | 'wplaty';
+    const TEKSTY = {
+      wyplaty: { nazwa: 'Wypłata', dzien: 'Dzień wypłaty', usun: 'Usuń wypłatę', opis: 'o-dzien-opis o-blad-wyplaty' },
+      wplaty: { nazwa: 'Wpłata', dzien: 'Dzień wpłaty', usun: 'Usuń wpłatę', opis: 'o-wplaty-opis o-blad-wplaty' },
+    } as const;
+    const w = (k: string) => (form.querySelector<HTMLElement>(`[data-w="${k}"]`) ?? pismo.querySelector<HTMLElement>(`[data-w="${k}"]`))!;
+    const pisz = (k: string, tekst: string) => {
+      w(k).textContent = typografia(tekst);
+    };
+    const wartosc = (n: string) => (form.elements.namedItem(n) as HTMLInputElement | HTMLSelectElement).value;
+    const lista = (g: Grupa) => form.querySelector<HTMLElement>(`[data-lista="${g}"]`)!;
+    const pozycje = (g: Grupa) => [...lista(g).querySelectorAll<HTMLFieldSetElement>('[data-pozycja]')];
+    const pole = (f: HTMLElement, p: 'kwota' | 'dzien') => f.querySelector<HTMLInputElement>(`[data-pole="${p}"]`)!;
+    const przyciskDodaj = (g: Grupa) => form.querySelector<HTMLButtonElement>(`[data-dodaj="${g}"]`)!;
+    const komunikat = (g: Grupa | 'dzien') => form.querySelector<HTMLElement>(`[data-blad="${g}"]`)!;
+    let tekstPisma = '';
+    let numerPola = 1;
+
+    const ponumeruj = (g: Grupa) => {
+      pozycje(g).forEach((f, i) => {
+        f.querySelector('[data-nr]')!.textContent = `${TEKSTY[g].nazwa} ${i + 1}`;
+        const usun = f.querySelector('[data-usun]');
+        if (usun) usun.textContent = `${TEKSTY[g].usun} ${i + 1}`;
+      });
+      przyciskDodaj(g).disabled = pozycje(g).length >= NAJWIECEJ_POZYCJI;
+      form.querySelector<HTMLElement>('[data-blok="zaliczanie"]')!.hidden = !pozycje('wplaty').length;
+    };
+
+    const dodaj = (g: Grupa) => {
+      if (pozycje(g).length >= NAJWIECEJ_POZYCJI) return;
+      const f = (wzor.content.firstElementChild as HTMLFieldSetElement).cloneNode(true) as HTMLFieldSetElement;
+      numerPola += 1;
+      for (const p of ['kwota', 'dzien'] as const) {
+        const id = `o-${g}-${p}-${numerPola}`;
+        pole(f, p).id = id;
+        pole(f, p).setAttribute('aria-describedby', p === 'dzien' || g === 'wplaty' ? TEKSTY[g].opis : 'o-blad-wyplaty');
+        f.querySelector<HTMLLabelElement>(`[data-etykieta="${p}"]`)!.htmlFor = id;
+      }
+      f.querySelector('[data-etykieta="dzien"]')!.textContent = TEKSTY[g].dzien;
+      f.querySelector('[data-usun]')!.addEventListener('click', () => {
+        const poprzednia = pozycje(g)[pozycje(g).indexOf(f) - 1];
+        f.remove();
+        ponumeruj(g);
+        (poprzednia ? pole(poprzednia, 'kwota') : przyciskDodaj(g)).focus();
+        przelicz();
+      });
+      lista(g).append(f);
+      ponumeruj(g);
+      pole(f, 'kwota').focus();
+      przelicz();
+    };
+
+    /** Pusty dopisany wiersz to jeszcze nie błąd: pomijamy go, dopóki nic w nim nie ma. Pierwsza wypłata liczy się zawsze. */
+    const zbierz = (g: Grupa) =>
+      pozycje(g)
+        .filter((f, i) => (g === 'wyplaty' && i === 0) || pole(f, 'kwota').value.trim() || pole(f, 'dzien').value)
+        .map((f) => ({ f, p: { grosze: kwotaNaGrosze(pole(f, 'kwota').value), dzien: pole(f, 'dzien').value } satisfies Pozycja }));
+
+    const komorka = (znacznik: 'td' | 'th', tekst: string) => {
+      const c = document.createElement(znacznik);
+      c.textContent = typografia(tekst);
+      return c;
+    };
+
+    const przelicz = () => {
+      const zaplacona = wartosc('stan') === 'spozniona';
+      const rodzaj = wartosc('rodzaj') as RodzajKwoty;
+      pisz('etykieta-do', zaplacona ? 'Dzień zapłaty' : 'Policz do dnia');
+      const wyplaty = zbierz('wyplaty');
+      const wplaty = zbierz('wplaty');
+      const dane: Wejscie = {
+        wyplaty: wyplaty.map((x) => x.p),
+        wplaty: wplaty.map((x) => x.p),
+        doDnia: wartosc('doDnia'),
+        zaplacona,
+        zaliczanie: wartosc('zaliczanie') as Zaliczanie,
+        sobotaWolna: !(form.elements.namedItem('soboty') as HTMLInputElement).checked,
+      };
+      let blad: BladDanych | null = null;
+      let wynik: ReturnType<typeof policzOdsetki> | null = null;
+      try {
+        wynik = policzOdsetki(dane);
+      } catch (e) {
+        if (!(e instanceof BladDanych)) throw e;
+        blad = e;
+      }
+      for (const g of ['wyplaty', 'wplaty', 'dzien'] as const) {
+        const gdzie = blad?.gdzie;
+        if (!blad || gdzie?.grupa !== g) pokazBlad(komunikat(g), null);
+        else if (gdzie.grupa === 'dzien') pokazBlad(komunikat(g), blad.message, form.elements.namedItem('doDnia') as HTMLInputElement);
+        else {
+          const { f } = (gdzie.grupa === 'wyplaty' ? wyplaty : wplaty)[gdzie.indeks];
+          const ile = pozycje(gdzie.grupa).length;
+          const nr = ile > 1 ? `${TEKSTY[gdzie.grupa].nazwa} ${pozycje(gdzie.grupa).indexOf(f) + 1}: ` : '';
+          pokazBlad(komunikat(g), `${nr}${blad.message}`, pole(f, gdzie.pole));
+        }
+      }
+      w('skopiowano').textContent = '';
+      form.querySelector<HTMLElement>('[data-blok="tabela"]')!.hidden = !wynik;
+      pismo.hidden = !wynik || wynik.odsetki + wynik.zostalo === 0;
+      if (!wynik) {
+        for (const k of ['odsetki', 'zostalo', 'razem', 'dziennie']) w(k).textContent = '—';
+        w('opis').textContent = '';
+        for (const k of ['przesuniecia', 'przedawnienie', 'podstawa']) w(k).hidden = true;
+        form.querySelector<HTMLElement>('[data-wiersz="odsetkiZaplacone"]')!.hidden = true;
+        return;
+      }
+      const t = tekstyWyniku(wynik, dane, rodzaj, dzisWPolsce());
+      for (const k of ['odsetki', 'opis', 'zostalo', 'razem', 'dziennie', 'odsetkiZaplacone', 'przesuniecia', 'przedawnienie', 'podstawa'] as const) pisz(k, t[k]);
+      for (const k of ['przesuniecia', 'przedawnienie', 'podstawa'] as const) w(k).hidden = !t[k];
+      for (const k of ['dziennie', 'odsetkiZaplacone'] as const) form.querySelector<HTMLElement>(`[data-wiersz="${k}"]`)!.hidden = !t[k];
+      form.querySelector<HTMLElement>('[data-wiersz="razem"]')!.hidden = !wynik.zostalo;
+      const tabela = form.querySelector<HTMLTableElement>('.odsetki-tabela')!;
+      tabela.querySelectorAll('tbody').forEach((b) => b.remove());
+      for (const g of grupyTabeli(wynik)) {
+        const cialo = document.createElement('tbody');
+        const naglowek = komorka('th', g.naglowek) as HTMLTableCellElement;
+        naglowek.scope = 'rowgroup';
+        naglowek.colSpan = 3;
+        cialo.insertRow().append(naglowek);
+        for (const o of g.okresy) {
+          const okres = komorka('td', o.okres);
+          const opis = document.createElement('span');
+          opis.className = 'wynik-opis';
+          opis.textContent = typografia(o.opis);
+          okres.append(opis);
+          cialo.insertRow().append(okres, komorka('td', o.stopa), komorka('td', o.odsetki));
+        }
+        tabela.append(cialo);
+      }
+      tekstPisma = wezwanie(wynik, dane, rodzaj);
+      pisz('wezwanie', tekstPisma);
+    };
+
+    for (const g of ['wyplaty', 'wplaty'] as const) przyciskDodaj(g).addEventListener('click', () => dodaj(g));
+    pismo.querySelector('[data-kopiuj]')!.addEventListener('click', async () => {
+      try {
+        await navigator.clipboard.writeText(tekstPisma.replace(/\u00a0/g, ' '));
+        w('skopiowano').textContent = 'Skopiowano.';
+      } catch {
+        // Bez dostępu do schowka zaznaczamy tekst, żeby wystarczyło „Kopiuj” z menu telefonu.
+        getSelection()?.selectAllChildren(w('wezwanie'));
+        w('skopiowano').textContent = typografia('Zaznaczyliśmy tekst: skopiuj go z menu przeglądarki.');
+      }
+    });
+    form.addEventListener('input', przelicz);
+    form.addEventListener('change', przelicz);
+    form.addEventListener('submit', (e) => e.preventDefault());
+    ustawDzisiejszeWartosci(form);
+    liczPoPowrocie(przelicz);
+    przelicz();
+  }
+</script>
