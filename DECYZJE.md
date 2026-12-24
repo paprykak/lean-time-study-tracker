@@ -347,3 +347,21 @@ Patryk: bez oznaczeń, że tekst powstał z użyciem AI, a teksty mają być nap
 - **Wspólny fragment o sprzeciwie od orzeczenia ZUS** (`src/components/narzedzia/SprzeciwZus.astro`) na stronach o rencie, świadczeniu rehabilitacyjnym i odszkodowaniu powypadkowym, z ostrzeżeniem o art. 477⁹ § 3¹ KPC (bez sprzeciwu sąd odrzuci odwołanie oparte tylko na zarzutach do orzeczenia). Osobne narzędzie z terminami sprzeciwu: następny kandydat.
 - **Weryfikacja nowej strony (dwóch niezależnych recenzentów, 2026-12-24):** prawo: żadnej błędnej kwoty ani daty, jeden zły numer ustępu, dziewięć uproszczeń i dwa braki. Przegląd aktów ogłoszonych w latach 2025 i 2026 nie wychwycił starszych ustaw, których część zaczyna działać w 2027 r.: ponownych wpłat do PPK od 1 kwietnia (art. 23 ust. 5–9 ustawy o PPK) i renty wdowiej 25% zamiast 15% (art. 13 ustawy Dz.U. 2024 poz. 1243). Oba dopisane, w kalkulatorze PPK nowa sekcja o rezygnacji. Kod i UX: podsumowanie gubiło terminy końcowe, a tytuł „L4 tylko z jednej z dwóch prac” można było odczytać jako nową regułę; poprawione z testami.
 - **Pisownia „nie” w stopniu wyższym:** według komunikatu Rady Języka Polskiego od 1 stycznia 2026 r. łącznie („nielepiej, nieprędzej”), tak piszą też teksty jednolite Kodeksu pracy i ustawy zasiłkowej („niepóźniej”, „niewięcej”). Serwis przejdzie na nową pisownię jednym przebiegiem po scaleniu gałęzi rundy 11.
+
+## 2026-12-24 — Runda 11b i 11c: audyt 6 i pięć narzędzi
+
+- **Scalone i wdrożone:** służba i komisja BHP, odsetki za spóźnioną wypłatę, sprzeciw od orzeczenia ZUS, potrącenia z wypłaty (komornik), nieobecność nieusprawiedliwiona; audyt jakości 6 (fundusz socjalny, L4 wstecz, odmowa nadgodzin, terminy).
+- **Test „nowy rok”** (`tests/e2e/nowy-rok.spec.ts`, z audytu 6) otwiera każde narzędzie z zegarem na 2.01.2027, 1.03.2027 i 2.01.2028 r. Od razu po scaleniu złapał cztery nowe strony: kalkulator potrąceń zostałby po Nowym Roku przy 2026 r., a trzy strony mówiły o minionej dacie w czasie przyszłym.
+- **Imienne zezwolenia na wózki** (§ 18 rozporządzenia, t.j. Dz.U. 2020 poz. 852): wystawione od 2005 do 2014 r. tracą ważność 31.12.2026, od 2015 r. 31.12.2027. Serwis tego nie mówił; dopisane do „Ważność uprawnień UDT” z datą, statusem i tym, co dalej.
+- **Scalanie rejestrów:** przy konfliktach w `prawo.ts` zasada „zostają obie strony” zdublowała pola tego samego aktu. Po każdym scaleniu szukamy powtórzonych kluczy i pól, zanim uruchomimy testy.
+
+## 2026-12-24 — Kalendarz brygadowy
+
+- **Polecenie Patryka (2026-12-24):** po badaniu zastosowań domeny wdrożyć najlepsze bez dalszych pytań, ale najpierw ułożyć prompt, który to zaplanuje, zaprojektuje i wdroży. Prompt: `prompty/03-grafik-brygady.md`.
+- **Dlaczego kalendarz:** pozostałe narzędzia odpowiadają na jedno pytanie i człowiek nie ma po co wracać. Grafik ogląda się co tydzień, a jedna osoba może przynieść go całej brygadzie.
+- **Stan w adresie, po znaku #:** zakładka, link i kod QR to ten sam kalendarz. Nic nie zapisujemy w telefonie i nic nie wysyłamy, więc zdanie w nagłówku narzędzi i polityka prywatności zostają prawdziwe. L4 wpisane przez osobę wychodzi w wysłanym linku jako zwykłe wolne, a link i kartka dla brygady nie mają żadnych zmian osoby.
+- **Bez kwoty z paska:** zależy od okresu rozliczeniowego, premii i nieobecności. Kalendarz podaje godziny, nocki, niedziele i święta i prowadzi do kalkulatorów.
+- **Cykle:** 13 gotowych (4 i 5 brygad po 8 h, 12 h, tygodniami) i dowolny własny. Test własności: każdą zmianę każdego dnia ma dokładnie jedna brygada. Liczby zgodne z niezależnym rachunkiem w Pythonie (60 losowych przykładów), plik .ics z biblioteką `recurring-ical-events` (5 kalendarzy po 373 dni).
+- **Nowa zależność `uqr`** (MIT, bez zależności): kod QR powstaje w przeglądarce, ładuje się dopiero po dotknięciu. `jsqr` tylko w testach.
+- **Krótki adres `/grafik`** (301 w workerze) do powiedzenia i na kartkę; wyróżnienie na stronie głównej.
+
