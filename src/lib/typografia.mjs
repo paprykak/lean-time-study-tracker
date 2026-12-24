@@ -8,25 +8,34 @@ export const NBSP = ' ';
 /** Klasa elementu, który nie łamie się w środku (src/styles/global.css). */
 export const NIEROZDZIELNIE = 'nierozdzielnie';
 
+// Bez wyrażeń „(?<=” i „(?<!”: ten plik ładują skrypty wszystkich narzędzi, a Safari starsze niż 16.4 (iPhone 6s, 7, 8 bez
+// nowszego systemu) odrzuca cały plik z takim wyrażeniem i żaden kalkulator nie działa. Znak przed dopasowaniem sprawdza
+// funkcja `po` albo pierwsza grupa. Pilnuje tego src/lib/stare-telefony.test.ts.
 const ODSTEP = '[ \\t\\n\\u00A0]+';
-const JEDNOLITEROWE = new RegExp(`(?<=^|[\\s(„"'‚])([aiouwzAIOUWZ])${ODSTEP}(?=\\S)`, 'g');
-const JEDNOLITEROWE_NA_KONCU = new RegExp(`(?<=^|[\\s(„"'‚])([aiouwzAIOUWZ])${ODSTEP}$`);
-const SKROTY = new RegExp(`(?<=(?:^|[\\s(„])(?:np\\.|tzw\\.|m\\.in\\.|[Ll]p\\.|nr|art\\.|ust\\.|pkt|poz\\.|prof\\.|dr|mgr|inż\\.|§))${ODSTEP}(?=\\S)`, 'g');
-const TYSIACE = /(?<=(?<![\d.,])\d{1,3}(?:[  ]\d{3})*) (?=\d{3}(?!\d))/g;
+const PRZED_LITERA = /[\s(„"'‚]/;
+const PRZED_SKROTEM = /[\s(„]/;
+/** Zamiana tylko tam, gdzie dopasowanie stoi na początku tekstu albo po znaku pasującym do `przed`. */
+const po = (przed) => (calosc, slowo, miejsce, tekst) => (miejsce === 0 || przed.test(tekst[miejsce - 1]) ? `${slowo}${NBSP}` : calosc);
+const JEDNOLITEROWE = new RegExp(`([aiouwzAIOUWZ])${ODSTEP}(?=\\S)`, 'g');
+const JEDNOLITEROWE_NA_KONCU = new RegExp(`([aiouwzAIOUWZ])${ODSTEP}$`);
+const SKROTY = new RegExp(`(np\\.|tzw\\.|m\\.in\\.|[Ll]p\\.|nr|art\\.|ust\\.|pkt|poz\\.|prof\\.|dr|mgr|inż\\.|§)${ODSTEP}(?=\\S)`, 'g');
+const TYSIACE = /[ \u00A0](?=\d{3}(?!\d))/g;
+/** Liczba, po której może stać kolejna grupa trzech cyfr: „12”, „12 500”, ale nie „1234” ani „0,12”. */
+const GRUPA_CYFR = /(?:^|[^\d.,])\d{1,3}(?:[ \u00A0]\d{3})*$/;
 const JEDNOSTKI = new RegExp(
-  `(?<=\\d)${ODSTEP}(?=(?:r\\.|zł|gr|min|godz\\.|h|s|kg|t|m|mm|cm|km|m²|m³|°C|V|kV|dB|Hz|lx|%|‰|proc\\.|tys\\.|mln|mld|szt\\.|pkt|osób|osoby|dni|dzień|dnia|lat|lata|rok|roku|tydzień|tygodnia|miesiąc|miesiąca|zmian|palet|tygodni|tygodnie|miesięcy|miesiące|godzin|godziny|sztuk|sztuki|okresów|okresy|EUR|USD|PLN)(?![\\p{L}]))`,
+  `(\\d)${ODSTEP}(?=(?:r\\.|zł|gr|min|godz\\.|h|s|kg|t|m|mm|cm|km|m²|m³|°C|V|kV|dB|Hz|lx|%|‰|proc\\.|tys\\.|mln|mld|szt\\.|pkt|osób|osoby|dni|dzień|dnia|lat|lata|rok|roku|tydzień|tygodnia|miesiąc|miesiąca|zmian|palet|tygodni|tygodnie|miesięcy|miesiące|godzin|godziny|sztuk|sztuki|okresów|okresy|EUR|USD|PLN)(?![\\p{L}]))`,
   'gu',
 );
 /** Sygnatura orzeczenia („II PK 340/12”, „III CZP 8/03”) nie łamie się w środku. */
-const SYGNATURA = /(?<![\p{L}\p{N}])((?:I{1,3}|IV|VI{0,3}|IX|X))[ \t\n\u00A0]+([A-Z][A-Za-z]{0,5})[ \t\n\u00A0]+(?=\d{1,5}\/\d{2}(?!\d))/gu;
+const SYGNATURA = /(^|[^\p{L}\p{N}])(I{1,3}|IV|VI{0,3}|IX|X)[ \t\n\u00A0]+([A-Z][A-Za-z]{0,5})[ \t\n\u00A0]+(?=\d{1,5}\/\d{2}(?!\d))/gu;
 /** Dzień miesiąca z nazwą miesiąca: „13 listopada”, „1 stycznia 2027 r.”. */
 const DZIEN_MIESIACA = new RegExp(
-  `(?<=(?<![\\d.,])\\d{1,2})${ODSTEP}(?=(?:stycznia|lutego|marca|kwietnia|maja|czerwca|lipca|sierpnia|września|października|listopada|grudnia)(?![\\p{L}]))`,
+  `(^|[^\\d.,])(\\d{1,2})${ODSTEP}(?=(?:stycznia|lutego|marca|kwietnia|maja|czerwca|lipca|sierpnia|września|października|listopada|grudnia)(?![\\p{L}]))`,
   'gu',
 );
 const PAUZA = new RegExp(`${ODSTEP}(?=[–—](?:\\s|$))`, 'g');
-/** Krótki człon (1–2 znaki) z dywizem i resztą słowa: „e-commerce”, „50-osobowym”. */
-export const DYWIZ = /(?<![\p{L}\p{N}-])[\p{L}\p{N}]{1,2}-[\p{L}\p{N}]+(?:-[\p{L}\p{N}]+)*/gu;
+/** Krótki człon (1–2 znaki) z dywizem i resztą słowa: „e-commerce”, „50-osobowym”. Grupa 1: znak przed słowem, 2: słowo. */
+const DYWIZ = /(^|[^\p{L}\p{N}-])([\p{L}\p{N}]{1,2}-[\p{L}\p{N}]+(?:-[\p{L}\p{N}]+)*)/gu;
 
 /**
  * Twarde spacje w tekście (bez HTML). `ciagDalszy`: po tym tekście stoi jeszcze inny węzeł (np. link), więc
@@ -36,16 +45,16 @@ export const DYWIZ = /(?<![\p{L}\p{N}-])[\p{L}\p{N}]{1,2}-[\p{L}\p{N}]+(?:-[\p{L
  */
 export function typografia(tekst, { ciagDalszy = false } = {}) {
   let t = tekst
-    .replace(JEDNOLITEROWE, `$1${NBSP}`)
-    .replace(SKROTY, NBSP)
-    .replace(TYSIACE, NBSP)
-    .replace(JEDNOSTKI, NBSP)
-    .replace(DZIEN_MIESIACA, NBSP)
-    .replace(SYGNATURA, `$1${NBSP}$2${NBSP}`)
+    .replace(JEDNOLITEROWE, po(PRZED_LITERA))
+    .replace(SKROTY, po(PRZED_SKROTEM))
+    .replace(TYSIACE, (odstep, miejsce, s) => (GRUPA_CYFR.test(s.slice(0, miejsce)) ? NBSP : odstep))
+    .replace(JEDNOSTKI, `$1${NBSP}`)
+    .replace(DZIEN_MIESIACA, `$1$2${NBSP}`)
+    .replace(SYGNATURA, `$1$2${NBSP}$3${NBSP}`)
     .replace(PAUZA, NBSP);
   // Dwa jednoliterowe słowa z rzędu („a w Faraone”): drugi przebieg łapie to, co pierwszy pominął.
-  t = t.replace(JEDNOLITEROWE, `$1${NBSP}`);
-  if (ciagDalszy) t = t.replace(JEDNOLITEROWE_NA_KONCU, `$1${NBSP}`);
+  t = t.replace(JEDNOLITEROWE, po(PRZED_LITERA));
+  if (ciagDalszy) t = t.replace(JEDNOLITEROWE_NA_KONCU, po(PRZED_LITERA));
   return t;
 }
 
@@ -58,7 +67,7 @@ const ucieczka = (t) => t.replace(/[&<>"']/g, (z) => ENCJE[z]);
  * @param {string} tekst
  */
 export function typografiaHtml(tekst) {
-  return ucieczka(typografia(tekst)).replace(DYWIZ, (slowo) => `<span class="${NIEROZDZIELNIE}">${slowo}</span>`);
+  return ucieczka(typografia(tekst)).replace(DYWIZ, (_, przed, slowo) => `${przed}<span class="${NIEROZDZIELNIE}">${slowo}</span>`);
 }
 
 /**
@@ -73,8 +82,9 @@ export function czesciTypografii(tekst, opcje) {
   const czesci = [];
   let ostatni = 0;
   for (const m of t.matchAll(DYWIZ)) {
-    if (m.index > ostatni) czesci.push({ type: 'text', value: t.slice(ostatni, m.index) });
-    czesci.push({ type: 'element', tagName: 'span', properties: { className: [NIEROZDZIELNIE] }, children: [{ type: 'text', value: m[0] }] });
+    const poczatek = m.index + m[1].length;
+    if (poczatek > ostatni) czesci.push({ type: 'text', value: t.slice(ostatni, poczatek) });
+    czesci.push({ type: 'element', tagName: 'span', properties: { className: [NIEROZDZIELNIE] }, children: [{ type: 'text', value: m[2] }] });
     ostatni = m.index + m[0].length;
   }
   if (ostatni < t.length || !czesci.length) czesci.push({ type: 'text', value: t.slice(ostatni) });

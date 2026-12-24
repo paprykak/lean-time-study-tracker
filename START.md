@@ -24,7 +24,7 @@ Szczegóły kont i sekretów: STAN.md („Do zrobienia przez Patryka”).
 |---|---|---|
 | 1 | Bramka: co najmniej 12 opublikowanych artykułów w co najmniej 4 działach, każdy przeczytany i zatwierdzony przez Patryka (kontrola redakcyjna) | Patryk i skill `/artykul` |
 | 2 | Strony zaufania zatwierdzone (O nas, zasady, korekty, oznaczanie reklam, jak używamy AI, kontakt, stopka redakcyjna): kontrola SEO po starcie blokuje projekt | Patryk |
-| 3 | Umami: identyfikator witryny, skrypt i CSP, opis w polityce prywatności | Patryk (konto), Claude (wdrożenie) |
+| 3 | Umami: identyfikator witryny, skrypt i CSP, opis w polityce prywatności. Skrypt koniecznie z `data-exclude-hash="true"`: w adresie po # jest grafik z kalendarza brygadowego, także wpisane L4 | Patryk (konto), Claude (wdrożenie) |
 | 4 | Odpowiedzi prawnika (`prawne/pytania-do-prawnika.md`), forma działalności przed pierwszą reklamą | Patryk |
 | 5 | `START = true` w `src/lib/srodowisko.mjs`, `npm run check` zielone, słowo „wdrażaj” | Claude, Patryk |
 | 6 | Po wdrożeniu: `npm run test:produkcja -- --domeny`, `npm run indexnow -- --mapa`, mapa strony w Search Console, zrzuty komputer i telefon | Claude |

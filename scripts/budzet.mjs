@@ -35,4 +35,12 @@ for (const plik of html(DIST)) {
 }
 console.log(`Budżet (gzip): JS ≤ ${kb(BUDZET.js)}, CSS ≤ ${kb(BUDZET.css)}, fonty z preload ≤ ${kb(BUDZET.fonty)}`);
 for (const w of wiersze) console.log(w);
+
+// Stare telefony: Safari sprzed 16.4 odrzuca cały plik z wyrażeniem „(?<=” albo „(?<!”, także gdy przyszło z biblioteki.
+// Źródeł serwisu pilnuje src/lib/stare-telefony.test.ts, tu sprawdzamy gotowe pliki.
+for (const n of readdirSync(join(DIST, '_astro')).filter((x) => x.endsWith('.js'))) {
+  if (!/\(\?<[=!]/.test(plikDist(`/_astro/${n}`).toString('utf8'))) continue;
+  bledy++;
+  console.log(`✗ /_astro/${n}: wyrażenie regularne z patrzeniem wstecz, na iPhonie sprzed iOS 16.4 plik się nie wczyta`);
+}
 process.exit(bledy ? 1 : 0);
