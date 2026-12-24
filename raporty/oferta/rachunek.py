@@ -10,6 +10,7 @@ GR, ZL = D('0.01'), D('1')
 gr = lambda x: D(x).quantize(GR, ROUND_HALF_UP)
 zl = lambda x: D(x).quantize(ZL, ROUND_HALF_UP)
 PLACA = {2026: D(4806), 2027: D(4950)}
+GODZINA = {2026: D('31.40'), 2027: D('32.30')}
 
 
 def wielkanoc(r):  # algorytm Gaussa w wersji Meeusa
@@ -64,30 +65,45 @@ def zlecenie(B, wiek):
 ZMIANY = dict(dzien=(8, 0), dwie=(8, 0), trzy=(8, D(1) / 3), dn12=(12, D(1) / 2), d12=(12, 0), n8=(8, 1), n12=(12, 1))
 los = random.Random(20270104)
 wynik = []
-for nr in range(240):
+for nr in range(300):
     rok = los.choice([2026, 2027, 2027])
     wiek, urlop = los.choice(['zwykle', 'zwykle', 'do26', 'student']), los.choice([20, 26])
     o = dict(umowa=los.choice(['praca', 'zlecenie']), za=los.choice(['hb', 'mb']), zmiany=los.choice(list(ZMIANY)), tydzien=los.choice([40, 40, 40, 30, 20]),
-             noc=los.choice([None, None, 0, 4, 7.5]), premia=los.choice([0, 0, 300, 850.5]), premiaPewna=los.random() < 0.5, dojazd=los.choice([0, 15, 30, 55]),
-             koszt=los.choice([0, 120, 350]), przerwa=los.choice([0, 0, 30, 45]))
-    o['kwota'] = round(los.uniform(28, 62), 2) if o['za'] == 'hb' else round(los.uniform(3500, 9500))
+             noc=los.choice([None, None, 0, 4, 7.5]), premiaZa=los.choice('mmh'), premiaPewna=los.random() < 0.5, inne=los.choice([0, 0, 150]), dojazd=los.choice([0, 15, 30, 55]),
+             kosztZa=los.choice('dm'), przerwa=los.choice([0, 0, 30, 45]))
+    o['premia'] = los.choice([0, 0, 300, 850.5]) if o['premiaZa'] == 'm' else los.choice([0, 2, 5.5])
+    o['koszt'] = los.choice([0, 120, 350]) if o['kosztZa'] == 'm' else los.choice([0, 8, 27.4])
+    x = round(los.uniform(28, 62), 2) if o['za'] == 'hb' else round(los.uniform(3500, 9500))
+    postac = los.choice(['jedna', 'jedna', 'widelki', 'do'])
+    o['od'], o['do'] = (x, None) if postac == 'jedna' else (x, round(x * 1.2, 2)) if postac == 'widelki' else (None, x)
     dl, udzial = ZMIANY[o['zmiany']]
     miesiace = [godziny_miesiaca(rok, m) for m in range(1, 13)]
     e = D(o['tydzien']) / 40
     pelne, praca = sum(miesiace) * e, (sum(miesiace) - urlop * 8) * e
     platne = pelne if o['umowa'] == 'praca' else praca
-    stawka = D(str(o['kwota'])) if o['za'] == 'hb' else D(str(o['kwota'])) / (pelne / 12)
     ustawowy = gr(sum(gr(gr(PLACA[rok] / h) * 20 / 100) for h in miesiace) / 12)
     noc = D(str(o['noc'] or 0))
     if o['umowa'] == 'praca':
         noc = max(noc, ustawowy)
-    nocki = praca / dl * udzial
-    brutto = gr((stawka * platne + noc * platne * udzial * 8 / dl) / 12 + (D(str(o['premia'])) if o['premiaPewna'] else 0))
+    najnizsza = PLACA[rok] * e / (pelne / 12) if o['umowa'] == 'praca' else GODZINA[rok]
+    na_godzine = lambda k: D(str(k)) if o['za'] == 'hb' else D(str(k)) / (pelne / 12)
+    pewna = na_godzine(o['od']) if o['od'] is not None else min(na_godzine(o['do']), najnizsza)
+    gorna = na_godzine(o['do'] if o['do'] is not None else o['od'])
+    premia = D(str(o['premia'])) * (platne / 12 if o['premiaZa'] == 'h' else 1)
     reka = lambda b: etat(b, wiek != 'zwykle') if o['umowa'] == 'praca' else zlecenie(b, wiek)
-    r = reka(brutto)
-    poza = praca + praca / dl * (2 * o['dojazd'] + o['przerwa']) / 60
+    dojazdy = praca / dl / 12
+    koszt = D(str(o['koszt'])) * (dojazdy if o['kosztZa'] == 'd' else 1)
+    poza = (praca + praca / dl * (2 * o['dojazd'] + o['przerwa']) / 60) / 12
+
+    def kwoty(stawka, z_premia):
+        brutto = gr((stawka * platne + noc * platne * udzial * 8 / dl) / 12 + (premia if z_premia else 0))
+        r = reka(brutto)
+        z = r + D(str(o['inne'])) - koszt
+        return dict(brutto=float(brutto), naReke=float(r), zostaje=float(gr(z)), zaGodzinePracy=float(gr(r * 12 / praca)), odDrzwi=float(gr(z / poza)))
+
+    lepiej = (o['do'] is not None and gorna != pewna) or (o['premia'] and not o['premiaPewna'])
     wynik.append(dict(rok=rok, wiek=wiek, urlop=urlop, oferta=o, wynik=dict(
-        brutto=float(brutto), naReke=float(r), naRekeZPremia=float(reka(gr(brutto + D(str(o['premia']))))) if o['premia'] and not o['premiaPewna'] else None,
-        zaGodzinePracy=float(gr(r * 12 / praca)), odDrzwi=float(gr((r - o['koszt']) * 12 / poza)), nocki=float(round(nocki / 12, 6)), godzinPozaDomem=float(round(poza / 12, 6)))))
+        **kwoty(pewna, o['premiaPewna']), najlepiej=kwoty(gorna, True) if lepiej else None,
+        dojazdow=float(round(dojazdy, 6)), nocki=float(round(dojazdy * udzial, 6)), godzinPozaDomem=float(round(poza, 6)))))
 Path(__file__).with_name('przyklady.json').write_text(json.dumps(wynik, ensure_ascii=False), encoding='utf-8')
 print(len(wynik), 'ofert')

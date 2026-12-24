@@ -1,24 +1,29 @@
 import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import { zmianyZCyklu } from './brygady';
-import { bladOferty, bruttoZNaReke, dodatekUstawowy, godzinyRoku, naReke, oczyscNazweOferty, odczytajPorownanie, policzOferte, porownaj, zapiszPorownanie, ZMIANY, type Kandydat, type Oferta, type Umowa, type Wiek, type Zmiany } from './oferta';
+import {
+  bladOferty, bruttoZNaReke, dodatekUstawowy, godzinyRoku, kwotaZOgloszenia, naReke, oczyscNazweOferty, odczytajPorownanie, policzOferte, porownaj, roznicaKrotko, zapisKwoty, zapiszPorownanie, zdanieNajlepiej, ZMIANY,
+  type Kandydat, type Kwoty, type Oferta, type Porownanie, type Umowa, type Wiek, type Zmiany,
+} from './oferta';
 
 const K: Kandydat = { wiek: 'zwykle', urlop: 20 };
-const oferta = (x: Partial<Oferta> = {}): Oferta => ({ nazwa: 'A', umowa: 'praca', kwota: 5500, za: 'mb', zmiany: 'dzien', tydzien: 40, noc: null, premia: 0, premiaPewna: false, dojazd: 0, koszt: 0, przerwa: 0, ...x });
+const oferta = (x: Partial<Oferta> = {}): Oferta => ({
+  nazwa: 'A', umowa: 'praca', od: 5500, do: null, za: 'mb', zmiany: 'dzien', tydzien: 40, noc: null, premia: 0, premiaZa: 'm', premiaPewna: false, inne: 0, dojazd: 0, koszt: 0, kosztZa: 'm', przerwa: 0, ...x,
+});
 const przyklady = JSON.parse(readFileSync(new URL('../../../raporty/oferta/przyklady.json', import.meta.url), 'utf8')) as {
-  rok: number; wiek: Wiek; urlop: 20 | 26; oferta: Omit<Oferta, 'nazwa'>; wynik: Record<'brutto' | 'naReke' | 'zaGodzinePracy' | 'odDrzwi' | 'nocki' | 'godzinPozaDomem', number> & { naRekeZPremia: number | null };
+  rok: number; wiek: Wiek; urlop: 20 | 26; oferta: Omit<Oferta, 'nazwa'>; wynik: Kwoty & { najlepiej: Kwoty | null; dojazdow: number; nocki: number; godzinPozaDomem: number };
 }[];
+const blisko = (a: Kwoty, b: Kwoty) => {
+  for (const k of ['brutto', 'naReke', 'zostaje', 'zaGodzinePracy', 'odDrzwi'] as const) expect(a[k], k).toBeCloseTo(b[k], 2);
+};
 
 describe('porównanie ofert: niezależny rachunek w Pythonie (raporty/oferta/rachunek.py)', () => {
   it.each(przyklady.map((p, i) => [i, p] as const))('oferta %i', (_, p) => {
     const w = policzOferte({ nazwa: 'x', ...p.oferta }, { wiek: p.wiek, urlop: p.urlop }, p.rok);
-    // Grosz różnicy w brutto może przesunąć zaokrąglenie zaliczki o złotówkę; porównujemy kwoty bez tolerancji ponad to.
-    expect(w.brutto).toBeCloseTo(p.wynik.brutto, 2);
-    expect(w.naReke).toBeCloseTo(p.wynik.naReke, 2);
-    expect(w.naRekeZPremia === null).toBe(p.wynik.naRekeZPremia === null);
-    if (w.naRekeZPremia !== null) expect(w.naRekeZPremia).toBeCloseTo(p.wynik.naRekeZPremia!, 2);
-    expect(w.zaGodzinePracy).toBeCloseTo(p.wynik.zaGodzinePracy, 2);
-    expect(w.odDrzwi).toBeCloseTo(p.wynik.odDrzwi, 2);
+    blisko(w, p.wynik);
+    expect(w.najlepiej === null).toBe(p.wynik.najlepiej === null);
+    if (w.najlepiej) blisko(w.najlepiej, p.wynik.najlepiej!);
+    expect(w.dojazdow).toBeCloseTo(p.wynik.dojazdow, 5);
     expect(w.nocki).toBeCloseTo(p.wynik.nocki, 5);
     expect(w.godzinPozaDomem).toBeCloseTo(p.wynik.godzinPozaDomem, 5);
   });
@@ -27,11 +32,11 @@ describe('porównanie ofert: niezależny rachunek w Pythonie (raporty/oferta/rac
 describe('porównanie ofert: własności', () => {
   const umowy: Umowa[] = ['praca', 'zlecenie'];
   const wieki: Wiek[] = ['zwykle', 'do26', 'student'];
-  it('wyższa stawka nie obniża wyniku (poza złotówką z zaokrąglenia podatku)', () => {
+  it('wyższa stawka daje wyższy wynik', () => {
     for (const umowa of umowy) for (const wiek of wieki) {
       let poprzedni = 0;
-      for (let kwota = 25; kwota <= 80; kwota += 0.5) {
-        const w = policzOferte(oferta({ umowa, kwota, za: 'hb', zmiany: 'trzy' }), { wiek, urlop: 26 }, 2027).naReke;
+      for (let od = 25; od <= 80; od += 0.5) {
+        const w = policzOferte(oferta({ umowa, od, za: 'hb', zmiany: 'trzy' }), { wiek, urlop: 26 }, 2027).naReke;
         expect(w).toBeGreaterThan(poprzedni);
         poprzedni = w;
       }
@@ -39,11 +44,17 @@ describe('porównanie ofert: własności', () => {
   });
   it('dłuższy dojazd, droższy bilet i niepłatna przerwa obniżają godzinę od drzwi do drzwi, a nie wypłatę', () => {
     const a = policzOferte(oferta(), K, 2027);
-    for (const x of [{ dojazd: 40 }, { koszt: 250 }, { przerwa: 30 }]) {
+    for (const x of [{ dojazd: 40 }, { koszt: 250 }, { koszt: 12, kosztZa: 'd' as const }, { przerwa: 30 }]) {
       const b = policzOferte(oferta(x), K, 2027);
       expect(b.odDrzwi).toBeLessThan(a.odDrzwi);
       expect(b.naReke).toBe(a.naReke);
     }
+  });
+  it('przy zmianach 12 h jeździ się rzadziej: koszt za dzień wychodzi niżej', () => {
+    const osiem = policzOferte(oferta({ koszt: 20, kosztZa: 'd' }), K, 2027);
+    const dwanascie = policzOferte(oferta({ koszt: 20, kosztZa: 'd', zmiany: 'd12' }), K, 2027);
+    expect(dwanascie.dojazdow / osiem.dojazdow).toBeCloseTo(8 / 12, 10);
+    expect(dwanascie.zostaje).toBeGreaterThan(osiem.zostaje);
   });
   it('bez dojazdu i przerw obie godziny są równe', () => {
     for (const zmiany of Object.keys(ZMIANY) as Zmiany[]) {
@@ -58,46 +69,65 @@ describe('porównanie ofert: własności', () => {
       expect(wraca - cel, `${umowa} ${wiek} ${cel}`).toBeLessThanOrEqual(1);
     }
   });
+  it('przelew z nockami wpisany jako „na rękę” daje ten sam wynik co pensja brutto: dodatek za noc nie liczy się drugi raz', () => {
+    for (const zmiany of ['trzy', 'n8', 'dn12'] as const) for (const wiek of wieki) {
+      const brutto = policzOferte(oferta({ od: 5600, zmiany }), { wiek, urlop: 20 }, 2027);
+      const przelew = policzOferte(oferta({ od: brutto.naReke, za: 'mn', zmiany }), { wiek, urlop: 20 }, 2027);
+      expect(Math.abs(przelew.naReke - brutto.naReke), `${zmiany} ${wiek}`).toBeLessThanOrEqual(1);
+      expect(Math.abs(przelew.podstawa - 5600)).toBeLessThanOrEqual(2);
+    }
+  });
   it('ta sama stawka na zleceniu daje w roku mniej niż na etacie, bo urlop jest bezpłatny', () => {
-    const etat = policzOferte(oferta({ kwota: 35, za: 'hb' }), { wiek: 'do26', urlop: 26 }, 2027);
-    const zlecenie = policzOferte(oferta({ kwota: 35, za: 'hb', umowa: 'zlecenie' }), { wiek: 'do26', urlop: 26 }, 2027);
-    expect(zlecenie.brutto).toBeLessThan(etat.brutto);
+    const etat = policzOferte(oferta({ od: 35, za: 'hb' }), { wiek: 'do26', urlop: 26 }, 2027);
+    const zlecenie = policzOferte(oferta({ od: 35, za: 'hb', umowa: 'zlecenie' }), { wiek: 'do26', urlop: 26 }, 2027);
     expect(zlecenie.brutto / etat.brutto).toBeCloseTo((2008 - 208) / 2008, 4);
   });
 });
 
-describe('porównanie ofert: liczby i uwagi', () => {
+describe('porównanie ofert: liczby', () => {
   it('płaca minimalna 2027 r. na pełnym etacie zgadza się z kalkulatorem brutto–netto', () => {
     expect(godzinyRoku(2027)).toBe(2008);
-    const w = policzOferte(oferta({ kwota: 4950 }), K, 2027);
-    expect(w.brutto).toBe(4950);
-    expect(w.naReke).toBe(naReke(4950, 'praca', 'zwykle'));
-    expect(w.uwagi).toEqual([]);
-    expect(policzOferte(oferta({ kwota: 4806 }), K, 2026).naReke).toBe(3605.85);
+    const w = policzOferte(oferta({ od: 4950 }), K, 2027);
+    expect(w).toMatchObject({ brutto: 4950, naReke: naReke(4950, 'praca', 'zwykle'), minimum: 'ok', najlepiej: null });
+    expect(policzOferte(oferta({ od: 4806 }), K, 2026).naReke).toBe(3605.85);
   });
   it('dodatek za noc: na etacie co najmniej ustawowy, na zleceniu tylko z ogłoszenia', () => {
     const ustawowy = dodatekUstawowy(2027);
-    expect(ustawowy).toBeGreaterThan(5.8);
-    expect(ustawowy).toBeLessThan(6.1);
-    // Trzy zmiany: jedna trzecia godzin w nocy.
+    expect(ustawowy).toBe(5.94);
     expect(policzOferte(oferta({ zmiany: 'trzy' }), K, 2027).dodatekNocny).toBeCloseTo((ustawowy * 2008) / 3 / 12, 1);
-    expect(policzOferte(oferta({ zmiany: 'trzy', noc: 2 }), K, 2027)).toMatchObject({ uwagi: ['nocPonizej'] });
-    const zl = policzOferte(oferta({ zmiany: 'trzy', umowa: 'zlecenie' }), K, 2027);
-    expect(zl.dodatekNocny).toBe(0);
-    expect(zl.uwagi).toContain('noc');
+    expect(policzOferte(oferta({ zmiany: 'trzy', noc: 2 }), K, 2027).dodatekNocny).toBeCloseTo((ustawowy * 2008) / 3 / 12, 1);
+    expect(policzOferte(oferta({ zmiany: 'trzy', noc: 10 }), K, 2027).dodatekNocny).toBeCloseTo((10 * 2008) / 3 / 12, 1);
+    expect(policzOferte(oferta({ zmiany: 'trzy', umowa: 'zlecenie' }), K, 2027).dodatekNocny).toBe(0);
+  });
+  it('„do 38 zł”: pewna jest tylko najniższa stawka, a górna z premią to najlepszy wariant', () => {
+    const w = policzOferte(oferta({ umowa: 'zlecenie', za: 'hb', od: null, do: 38, premia: 2, premiaZa: 'h' }), K, 2027);
+    expect(w.stawka).toBeCloseTo(32.3, 2);
+    expect(w.minimum).toBe('ok');
+    const gorna = policzOferte(oferta({ umowa: 'zlecenie', za: 'hb', od: 40 }), K, 2027);
+    expect(w.najlepiej!.brutto).toBeCloseTo(gorna.brutto, 1);
+    expect(policzOferte(oferta({ od: null, do: 5800 }), K, 2027).brutto).toBe(4950);
+    // Górna kwota niższa od minimum: nie zawyżamy.
+    expect(policzOferte(oferta({ od: null, do: 4500 }), K, 2027)).toMatchObject({ brutto: 4500, minimum: 'ponizej' });
   });
   it('poniżej minimum: premia ratuje etat tylko wtedy, gdy jest wypłacona', () => {
-    expect(policzOferte(oferta({ kwota: 4500 }), K, 2027).uwagi).toContain('ponizejMinimum');
-    expect(policzOferte(oferta({ kwota: 4500, premia: 600 }), K, 2027).uwagi).toEqual(['minimumZPremia', 'premia']);
-    expect(policzOferte(oferta({ kwota: 4500, premia: 600, premiaPewna: true }), K, 2027).uwagi).toEqual([]);
-    expect(policzOferte(oferta({ kwota: 2475, tydzien: 20 }), K, 2027).uwagi).toEqual([]);
-    expect(policzOferte(oferta({ kwota: 32.29, za: 'hb', umowa: 'zlecenie' }), K, 2027).uwagi).toContain('ponizejMinimum');
-    expect(policzOferte(oferta({ kwota: 32.3, za: 'hb', umowa: 'zlecenie' }), K, 2027).uwagi).not.toContain('ponizejMinimum');
+    const m = (x: Partial<Oferta>) => policzOferte(oferta(x), K, 2027).minimum;
+    expect(m({ od: 4500 })).toBe('ponizej');
+    expect(m({ od: 4500, premia: 600 })).toBe('dopieroZPremia');
+    expect(m({ od: 4500, premia: 600, premiaPewna: true })).toBe('ok');
+    expect(m({ od: 2475, tydzien: 20 })).toBe('ok');
+    expect(m({ od: 32.29, za: 'hb', umowa: 'zlecenie' })).toBe('ponizej');
+    expect(m({ od: 32.3, za: 'hb', umowa: 'zlecenie' })).toBe('ok');
+    // 27 zł na rękę: student nie ma składek, więc to 27 zł brutto; po studiach to ok. 33 zł brutto.
+    expect(policzOferte(oferta({ od: 27, za: 'hn', umowa: 'zlecenie' }), { wiek: 'student', urlop: 20 }, 2027)).toMatchObject({ minimum: 'ponizej', stawka: 27 });
+    const do26 = policzOferte(oferta({ od: 27, za: 'hn', umowa: 'zlecenie' }), { wiek: 'do26', urlop: 20 }, 2027);
+    expect(do26.minimum).toBe('ok');
+    expect(do26.stawka).toBeCloseTo(33.44, 1);
   });
   it('wysokie kwoty: próg podatkowy i limit ulgi dla młodych', () => {
-    expect(policzOferte(oferta({ kwota: 13_000 }), K, 2027).uwagi).toContain('prog');
-    expect(policzOferte(oferta({ kwota: 8000 }), { wiek: 'do26', urlop: 20 }, 2027).uwagi).toContain('limitUlgi');
-    expect(policzOferte(oferta({ kwota: 8000, umowa: 'zlecenie' }), { wiek: 'student', urlop: 20 }, 2027).uwagi).toEqual(expect.arrayContaining(['student', 'limitUlgi']));
+    expect(policzOferte(oferta({ od: 13_000 }), K, 2027).prog).toBe(true);
+    expect(policzOferte(oferta({ od: 8000 }), K, 2027).prog).toBe(false);
+    expect(policzOferte(oferta({ od: 8000 }), { wiek: 'do26', urlop: 20 }, 2027).limitUlgi).toBe(true);
+    expect(policzOferte(oferta({ od: 8000, umowa: 'zlecenie' }), { wiek: 'student', urlop: 20 }, 2027).limitUlgi).toBe(true);
   });
 });
 
@@ -109,11 +139,28 @@ describe('porównanie ofert: zdanie z odpowiedzią', () => {
     expect(porownaj(w, w, N).glowne).toBe('Wychodzi tyle samo');
     expect(p([4000, 20], [4000.5, 20.01]).glowne).toBe('Wychodzi tyle samo');
   });
-  it('ta sama oferta lepsza dwa razy, dwie różne, remis w jednej z liczb', () => {
-    expect(p([4000, 20], [4412, 22.1])).toEqual({ glowne: 'Nowa oferta: o 412 zł więcej na miesiąc', dalej: 'Także za godzinę od wyjścia z domu do powrotu wychodzi więcej: o 2,10 zł.' });
-    expect(p([4000, 22], [4412, 20.8]).dalej).toBe('Ale za godzinę od wyjścia z domu do powrotu więcej daje druga: Obecna praca, o 1,20 zł.');
-    expect(p([4412, 20], [4000, 20]).glowne).toBe('Obecna praca: o 412 zł więcej na miesiąc');
-    expect(p([4000, 20], [4000, 21]).glowne).toBe('Nowa oferta: więcej za godzinę');
+  it('ta sama oferta lepsza dwa razy, dwie różne, prawie remis', () => {
+    expect(p([4000, 20], [4412, 22.1])).toEqual({ glowne: 'Nowa oferta: o 412 zł więcej na miesiąc', dalej: 'Za godzinę od wyjścia z domu do powrotu też daje więcej: o 2,10 zł.' });
+    expect(p([4000, 22], [4412, 20.8]).dalej).toBe('Ale za godzinę od wyjścia z domu do powrotu więcej daje Obecna praca: o 1,20 zł.');
+    expect(p([4025, 20], [4000, 18])).toEqual({ glowne: 'Prawie tyle samo na miesiąc', dalej: 'Obecna praca daje o 25 zł więcej. Za godzinę od wyjścia z domu do powrotu więcej daje Obecna praca: o 2,00 zł.' });
+    expect(p([4000, 20], [4000, 21]).glowne).toBe('Na miesiąc tyle samo');
+  });
+  it('krótka różnica do paska na telefonie', () => {
+    expect(roznicaKrotko({ zostaje: 4000 }, { zostaje: 4305.4 })).toBe('+305 zł na miesiąc');
+    expect(roznicaKrotko({ zostaje: 4305 }, { zostaje: 4000 })).toBe('−305 zł na miesiąc');
+    expect(roznicaKrotko({ zostaje: 4000 }, { zostaje: 3238.5 })).toBe('−762 zł na miesiąc');
+    expect(zdanieNajlepiej({ zostaje: 4224 }, { zostaje: 4297 }, N)).toBe('Z górną kwotą i premią Nowa oferta daje o 73 zł więcej na miesiąc.');
+  });
+});
+
+describe('porównanie ofert: kwota wpisana jak w ogłoszeniu', () => {
+  it.each([
+    ['38', { od: 38, do: null }], ['36,50 zł', { od: 36.5, do: null }], ['38 zł/h', { od: 38, do: null }], ['6 400–7 100 zł brutto', { od: 6400, do: 7100 }], ['6400-7100', { od: 6400, do: 7100 }],
+    ['od 6400 do 7100 zł', { od: 6400, do: 7100 }], ['do 38 zł/h', { od: null, do: 38 }], ['od 35', { od: 35, do: null }], ['5600-5600', { od: 5600, do: null }],
+  ])('„%s”', (t, w) => expect(kwotaZOgloszenia(t)).toEqual(w));
+  it.each(['', 'abc', '-1', '38-', '7100-6400', 'do 38-40', '38 40x', '1e5'])('„%s” to błąd', (t) => expect(kwotaZOgloszenia(t)).toBeNull());
+  it('zapis wraca do tej samej postaci', () => {
+    for (const t of ['38', '36,5', 'do 38', '6400–7100']) expect(zapisKwoty(kwotaZOgloszenia(t)!)).toBe(t);
   });
 });
 
@@ -125,13 +172,22 @@ describe('porównanie ofert: przejście z kalendarza brygadowego', () => {
 });
 
 describe('porównanie ofert: stan w adresie', () => {
-  const p = { kandydat: { wiek: 'do26' as const, urlop: 26 as const }, oferty: [oferta({ nazwa: 'Obecna praca', noc: 7.5, premia: 300, premiaPewna: true, dojazd: 20, koszt: 150 }), oferta({ nazwa: 'Żółty magazyn 2', umowa: 'zlecenie', kwota: 38.5, za: 'hn', zmiany: 'dn12', tydzien: 48, przerwa: 30 })] as [Oferta, Oferta] };
+  const p: Porownanie = {
+    kandydat: { wiek: 'do26', urlop: 26 }, zPraca: true,
+    oferty: [
+      oferta({ nazwa: 'Obecna praca', noc: 7.5, premia: 300, premiaPewna: true, dojazd: 20, koszt: 8.5, kosztZa: 'd', inne: 120 }),
+      oferta({ nazwa: 'Żółty magazyn 2', umowa: 'zlecenie', od: null, do: 38.5, za: 'hn', zmiany: 'dn12', tydzien: 48, premia: 2.5, premiaZa: 'h', przerwa: 30 }),
+    ],
+  };
   it('zapis i odczyt wracają do tego samego', () => {
     expect(odczytajPorownanie(`#${zapiszPorownanie(p)}`)).toEqual(p);
+    const widelki = { ...p, zPraca: false, oferty: [p.oferty[0], oferta({ nazwa: 'B', od: 6400, do: 7100 })] as [Oferta, Oferta] };
+    expect(odczytajPorownanie(zapiszPorownanie(widelki))).toEqual(widelki);
   });
   it('zły albo złośliwy adres daje null', () => {
     const dobry = zapiszPorownanie(p);
-    for (const zly of ['', '#', 'o=zwykle_20', dobry.replace('do26', 'admin'), dobry.replace('_38.5_', '_-38_'), dobry.replace('_38.5_', '_1e9_'), dobry.replace('_dn12_', '_toString_'), dobry.replace('_hn_', '___proto__'), `${dobry}${'x'.repeat(1300)}`, dobry.replace('_48_', '_61_')])
+    expect(dobry).toContain('_~38.5_');
+    for (const zly of ['', '#', 'o=zwykle_20_p', dobry.replace('do26', 'admin'), dobry.replace('_~38.5_', '_-38_'), dobry.replace('_~38.5_', '__'), dobry.replace('_~38.5_', '_1e9_'), dobry.replace('_~38.5_', '_40~30_'), dobry.replace('_dn12_', '_toString_'), dobry.replace('_hn_', '___proto__'), `${dobry}${'x'.repeat(1300)}`, dobry.replace('_48_', '_61_')])
       expect(odczytajPorownanie(zly), zly.slice(0, 80)).toBeNull();
     expect(odczytajPorownanie(dobry.replace('Obecna%20praca', '%3Cimg%20src%3Dx%3E'))!.oferty[0].nazwa).toBe('img src x');
     expect(odczytajPorownanie(dobry.replace('Obecna%20praca', '%E0%A4%A'))!.oferty[0].nazwa).toBe('Obecna praca');
@@ -143,8 +199,8 @@ describe('porównanie ofert: stan w adresie', () => {
     expect(bladOferty(oferta())).toBeNull();
     expect(bladOferty(oferta({ tydzien: 48 }))).toBe('tydzien');
     expect(bladOferty(oferta({ tydzien: 48, umowa: 'zlecenie' }))).toBeNull();
-    expect(bladOferty(oferta({ kwota: Number.NaN }))).toBe('kwota');
-    expect(bladOferty(oferta({ kwota: 32, za: 'mb' }))).toBe('kwota');
+    expect(bladOferty(oferta({ od: null, do: null }))).toBe('kwota');
+    expect(bladOferty(oferta({ od: 32 }))).toBe('kwota');
     expect(bladOferty(oferta({ noc: Number.NaN }))).toBe('noc');
   });
 });

@@ -41,6 +41,21 @@
   min-height: 2.75rem;
   cursor: pointer;
 }
+/* Znak plus i minus: display flex zabiera przeglądarce jej trójkąt, a bez znaku nie widać, że to da się rozwinąć. */
+.rozwin::before {
+  content: "+";
+  flex: none;
+  width: 1rem;
+  font-family: var(--font-display);
+  font-size: 1.375rem;
+  font-weight: 700;
+  line-height: 1;
+  text-align: center;
+  color: var(--color-akcent-tekst);
+}
+details[open] > .rozwin::before {
+  content: "−";
+}
 .etykieta-pola {
   display: block;
   font-size: 0.9375rem;

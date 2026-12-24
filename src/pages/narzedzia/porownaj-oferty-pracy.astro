@@ -7,21 +7,20 @@ import '../../components/narzedzia/porownaj-oferty.css';
 import { LATA, PLACA_MINIMALNA } from '../../data/prawo';
 import { domyslnyRok } from '../../lib/narzedzia/brygady';
 import { zl } from '../../lib/narzedzia/format';
-import { MAKS_NAZWA_OFERTY, NAZWY_DOMYSLNE, ZA, ZMIANY, dodatekUstawowy, godzinyRoku, policzOferte, type Oferta } from '../../lib/narzedzia/oferta';
+import { MAKS_NAZWA_OFERTY, NAZWY_DOMYSLNE, ZA, ZMIANY, dodatekUstawowy, godzinyRoku, policzOferte } from '../../lib/narzedzia/oferta';
 import { dzisWPolsce } from '../../lib/narzedzia/terminy';
 
 const rok = Math.min(domyslnyRok(dzisWPolsce()), LATA.at(-1)!);
 const minimum = PLACA_MINIMALNA[rok];
 
 // Przykład na danych fikcyjnych: ta sama praca na trzy zmiany, etat bliżej domu i zlecenie z wyższą stawką dalej.
-const PRZYKLAD: Oferta[] = [
-  { nazwa: NAZWY_DOMYSLNE[0], umowa: 'praca', kwota: 5800, za: 'mb', zmiany: 'trzy', tydzien: 40, noc: null, premia: 0, premiaPewna: false, dojazd: 20, koszt: 150, przerwa: 0 },
-  { nazwa: NAZWY_DOMYSLNE[1], umowa: 'zlecenie', kwota: 40, za: 'hb', zmiany: 'trzy', tydzien: 40, noc: null, premia: 400, premiaPewna: false, dojazd: 45, koszt: 300, przerwa: 30 },
-];
-const oferty = (['a', 'b'] as const).map((x, i) => ({ x, o: PRZYKLAD[i], domyslna: NAZWY_DOMYSLNE[i] }));
+const PRZYKLAD = [
+  { x: 'a', nazwa: NAZWY_DOMYSLNE[0], umowa: 'praca', kwota: '5800', za: 'mb', dojazd: 20, koszt: 8 },
+  { x: 'b', nazwa: NAZWY_DOMYSLNE[1], umowa: 'zlecenie', kwota: '40', za: 'hb', dojazd: 45, koszt: 18 },
+] as const;
 
 // Ta sama stawka na etacie i na zleceniu: ile kosztuje bezpłatny urlop.
-const wspolna = { nazwa: '', kwota: 36, za: 'hb', zmiany: 'dzien', tydzien: 40, noc: null, premia: 0, premiaPewna: false, dojazd: 0, koszt: 0, przerwa: 0 } as const;
+const wspolna = { nazwa: '', od: 36, do: null, za: 'hb', zmiany: 'dzien', tydzien: 40, noc: null, premia: 0, premiaZa: 'm', premiaPewna: false, inne: 0, dojazd: 0, koszt: 0, kosztZa: 'm', przerwa: 0 } as const;
 const etat36 = policzOferte({ ...wspolna, umowa: 'praca' }, { wiek: 'zwykle', urlop: 26 }, rok);
 const zlecenie36 = policzOferte({ ...wspolna, umowa: 'zlecenie' }, { wiek: 'zwykle', urlop: 26 }, rok);
 const cale = (x: number) => `${Math.round(x).toLocaleString('pl-PL')} zł`;
@@ -33,7 +32,7 @@ const faq = [
   },
   {
     pytanie: 'Co się bardziej opłaca: umowa o pracę czy zlecenie?',
-    odpowiedz: `Przy tej samej stawce brutto za godzinę zwykle etat, bo płaci za urlop. Przykład na ${rok} rok: 36 zł brutto za godzinę, 26 dni wolnych. Etat daje przeciętnie ${cale(etat36.naReke)} na rękę na miesiąc, zlecenie ${cale(zlecenie36.naReke)}, bo wolne dni są bezpłatne. Etat daje też dodatki za noc i nadgodziny i ochronę przed zwolnieniem. Student do 26 lat na zleceniu nie płaci składek ani podatku, więc u niego wynik bywa odwrotny.`,
+    odpowiedz: `Przy tej samej stawce brutto za godzinę zwykle etat, bo płaci za urlop. Przykład na ${rok} rok: 36 zł brutto za godzinę, 26 dni wolnych. Etat daje przeciętnie ${cale(etat36.naReke)} na rękę na miesiąc, zlecenie ${cale(zlecenie36.naReke)}, bo wolne dni są bezpłatne. Etat daje też dodatki za noc i nadgodziny i ochronę przed zwolnieniem. Na studiach do 26 lat bywa odwrotnie, bo na zleceniu nie ma wtedy składek ani podatku.`,
   },
   {
     pytanie: 'Czy premia z ogłoszenia jest pewna?',
@@ -59,10 +58,112 @@ const faq = [
 >
   <div data-oferty>
     <form class="kalkulator" novalidate aria-labelledby="kalkulator-tytul">
-      <div class="kalkulator-pola">
-        <h2 id="kalkulator-tytul" class="tytul-m">Dwie oferty</h2>
-        <p class="meta mt-1" data-w="przyklad">W polach jest przykład na zmyślonych danych. Wpisz swoje.</p>
-        <div class="para-pol para-osoba mt-4">
+      <div class="kalkulator-pola" data-w="pola">
+        <h2 id="kalkulator-tytul" class="tytul-m" tabindex="-1">Dwie oferty</h2>
+        <div class="przyklad mt-3" data-w="przyklad">
+          <p data-w="przyklad-tekst">Liczby w polach to zmyślony przykład. Wpisz swoje.</p>
+          <button type="button" class="link inline-flex min-h-11 items-center" data-w="wyczysc">Wyczyść przykład</button>
+        </div>
+        <fieldset class="mt-4">
+          <legend class="etykieta-pola">Nową ofertę porównuję z:</legend>
+          <div class="przelacznik mt-2">
+            <label><input type="radio" name="tryb" value="p" checked /> obecną pracą</label>
+            <label><input type="radio" name="tryb" value="o" /> drugą ofertą</label>
+          </div>
+        </fieldset>
+
+        {PRZYKLAD.map(({ x, nazwa, umowa, kwota, za, dojazd, koszt }) => (
+          <fieldset class="oferta mt-5">
+            <legend data-w={`legenda-${x}`}>{nazwa}</legend>
+            <div class="przelacznik" role="radiogroup" aria-label="Umowa">
+              <label><input type="radio" name={`${x}-umowa`} value="praca" checked={umowa === 'praca'} /> Umowa o pracę</label>
+              <label><input type="radio" name={`${x}-umowa`} value="zlecenie" checked={umowa === 'zlecenie'} /> Zlecenie</label>
+            </div>
+            {x === 'b' && <p class="meta mt-1">Nie wiesz, jaka umowa? Sprawdź obie.</p>}
+            <div class="para-pol para-kwota mt-3">
+              <div>
+                <label for={`${x}-kwota`} class="etykieta-pola" data-w={`kwota-etykieta-${x}`}>{x === 'a' ? 'Ile masz teraz' : 'Kwota z ogłoszenia'}</label>
+                <input id={`${x}-kwota`} name={`${x}-kwota`} type="text" class="pole mt-1" value={kwota} aria-describedby={`${x}-kwota-opis ${x}-blad`} />
+              </div>
+              <div>
+                <label for={`${x}-za`} class="etykieta-pola">Co to za kwota?</label>
+                <select id={`${x}-za`} name={`${x}-za`} class="pole mt-1">
+                  {Object.entries(ZA).map(([v, n]) => <option value={v} selected={v === za}>{n}</option>)}
+                </select>
+              </div>
+            </div>
+            <p id={`${x}-kwota-opis`} class="meta mt-1">{x === 'a' ? 'Najlepiej kwota brutto z umowy.' : 'Możesz wpisać tak, jak w ogłoszeniu: 38, 6400–7100 albo do 38.'}</p>
+            <p class="meta" data-w={`reke-${x}`} hidden>Kwotę na rękę bierzemy razem z dodatkiem za noc.</p>
+            <div class="mt-3">
+              <label for={`${x}-zmiany`} class="etykieta-pola">Zmiany</label>
+              <select id={`${x}-zmiany`} name={`${x}-zmiany`} class="pole mt-1" aria-describedby={`${x}-zmiany-opis`}>
+                {Object.entries(ZMIANY).map(([v, z]) => <option value={v} selected={v === 'trzy'}>{z.nazwa}</option>)}
+              </select>
+              <p id={`${x}-zmiany-opis`} class="meta mt-1">4 brygady po 8 h to trzy zmiany, a po 12 h dniówki i nocki.</p>
+            </div>
+            <div class="para-pol para-dojazd mt-3">
+              <div>
+                <label for={`${x}-dojazd`} class="etykieta-pola">Dojazd w jedną stronę (min)</label>
+                <input id={`${x}-dojazd`} name={`${x}-dojazd`} type="text" inputmode="numeric" class="pole mt-1" value={dojazd} aria-describedby={`${x}-blad`} />
+              </div>
+              <div>
+                <label for={`${x}-koszt`} class="etykieta-pola">Koszt dojazdów (zł)</label>
+                <input id={`${x}-koszt`} name={`${x}-koszt`} type="text" inputmode="decimal" class="pole mt-1" value={koszt} aria-describedby={`${x}-blad`} />
+              </div>
+              <div>
+                <label for={`${x}-kosztZa`} class="etykieta-pola">Koszt za</label>
+                <select id={`${x}-kosztZa`} name={`${x}-kosztZa`} class="pole mt-1">
+                  <option value="d" selected>dzień pracy</option>
+                  <option value="m">miesiąc</option>
+                </select>
+              </div>
+            </div>
+            <details class="mt-3" data-wiecej={x}>
+              <summary class="rozwin text-[0.9375rem] font-semibold">Dopisz premię, przerwę i inne dodatki</summary>
+              <div class="para-pol mt-1">
+                <div>
+                  <label for={`${x}-premia`} class="etykieta-pola">Premia (zł brutto)</label>
+                  <input id={`${x}-premia`} name={`${x}-premia`} type="text" inputmode="decimal" class="pole mt-1" aria-describedby={`${x}-blad`} />
+                </div>
+                <div>
+                  <label for={`${x}-premiaZa`} class="etykieta-pola">Premia za</label>
+                  <select id={`${x}-premiaZa`} name={`${x}-premiaZa`} class="pole mt-1">
+                    <option value="m" selected>miesiąc</option>
+                    <option value="h">godzinę</option>
+                  </select>
+                </div>
+              </div>
+              <p class="mt-2" data-w={`pewna-${x}`} hidden>
+                <label class="inline-flex min-h-11 items-center gap-3"><input type="checkbox" name={`${x}-pewna`} class="size-5 shrink-0 accent-akcent-tekst" /> <span>Mam ją na piśmie: w umowie albo regulaminie</span></label>
+              </p>
+              <div class="para-pol mt-3">
+                <div>
+                  <label for={`${x}-przerwa`} class="etykieta-pola">Niepłatna przerwa na zmianie (min)</label>
+                  <input id={`${x}-przerwa`} name={`${x}-przerwa`} type="text" inputmode="numeric" class="pole mt-1" aria-describedby={`${x}-blad`} />
+                </div>
+                <div>
+                  <label for={`${x}-inne`} class="etykieta-pola">Karta na jedzenie, paliwo (zł na miesiąc)</label>
+                  <input id={`${x}-inne`} name={`${x}-inne`} type="text" inputmode="decimal" class="pole mt-1" aria-describedby={`${x}-blad`} />
+                </div>
+                <div data-w={`noc-${x}`}>
+                  <label for={`${x}-noc`} class="etykieta-pola">Dodatek za noc, jeśli podano (zł brutto za godz.)</label>
+                  <input id={`${x}-noc`} name={`${x}-noc`} type="text" inputmode="decimal" class="pole mt-1" aria-describedby={`${x}-blad`} />
+                </div>
+                <div>
+                  <label for={`${x}-tydzien`} class="etykieta-pola">Godziny na tydzień</label>
+                  <input id={`${x}-tydzien`} name={`${x}-tydzien`} type="text" inputmode="decimal" class="pole mt-1" value="40" aria-describedby={`${x}-blad`} />
+                </div>
+              </div>
+              <div class="mt-3">
+                <label for={`${x}-nazwa`} class="etykieta-pola">Nazwa, na przykład firma</label>
+                <input id={`${x}-nazwa`} name={`${x}-nazwa`} type="text" class="pole mt-1" maxlength={MAKS_NAZWA_OFERTY} />
+              </div>
+            </details>
+            <p id={`${x}-blad`} class="blad-pola" data-w={`blad-${x}`} role="alert" hidden></p>
+          </fieldset>
+        ))}
+
+        <div class="para-pol para-osoba mt-5">
           <div>
             <label for="o-wiek" class="etykieta-pola">Twój wiek</label>
             <select id="o-wiek" name="wiek" class="pole mt-1">
@@ -79,105 +180,57 @@ const faq = [
             </select>
           </div>
         </div>
-
-        {oferty.map(({ x, o, domyslna }) => (
-          <fieldset class="oferta mt-5">
-            <legend>{domyslna}</legend>
-            <div class="przelacznik" role="radiogroup" aria-label="Umowa">
-              <label><input type="radio" name={`${x}-umowa`} value="praca" checked={o.umowa === 'praca'} /> Umowa o pracę</label>
-              <label><input type="radio" name={`${x}-umowa`} value="zlecenie" checked={o.umowa === 'zlecenie'} /> Zlecenie</label>
-            </div>
-            <div class="para-pol para-kwota mt-3">
-              <div>
-                <label for={`${x}-kwota`} class="etykieta-pola">Kwota z ogłoszenia</label>
-                <input id={`${x}-kwota`} name={`${x}-kwota`} type="text" inputmode="decimal" class="pole mt-1" value={o.kwota} aria-describedby={`${x}-blad`} />
-              </div>
-              <div>
-                <label for={`${x}-za`} class="etykieta-pola">Co to za kwota?</label>
-                <select id={`${x}-za`} name={`${x}-za`} class="pole mt-1">
-                  {Object.entries(ZA).map(([v, n]) => <option value={v} selected={v === o.za}>{n}</option>)}
-                </select>
-              </div>
-            </div>
-            <div class="mt-3">
-              <label for={`${x}-zmiany`} class="etykieta-pola">Zmiany (4 i 5 brygad to trzy zmiany)</label>
-              <select id={`${x}-zmiany`} name={`${x}-zmiany`} class="pole mt-1">
-                {Object.entries(ZMIANY).map(([v, z]) => <option value={v} selected={v === o.zmiany}>{z.nazwa}</option>)}
-              </select>
-            </div>
-            <div class="para-pol mt-3">
-              <div>
-                <label for={`${x}-dojazd`} class="etykieta-pola">Dojazd w jedną stronę (min)</label>
-                <input id={`${x}-dojazd`} name={`${x}-dojazd`} type="text" inputmode="numeric" class="pole mt-1" value={o.dojazd} aria-describedby={`${x}-blad`} />
-              </div>
-              <div>
-                <label for={`${x}-koszt`} class="etykieta-pola">Koszt dojazdów na miesiąc (zł)</label>
-                <input id={`${x}-koszt`} name={`${x}-koszt`} type="text" inputmode="decimal" class="pole mt-1" value={o.koszt || ''} aria-describedby={`${x}-blad`} />
-              </div>
-            </div>
-            <details class="mt-3" data-wiecej={x} open={o.premia > 0 || o.przerwa > 0}>
-              <summary class="rozwin text-[0.9375rem] font-semibold">Premia, przerwa, dodatek za noc, nazwa</summary>
-              <div class="para-pol mt-1">
-                <div>
-                  <label for={`${x}-premia`} class="etykieta-pola">Premia na miesiąc (zł brutto)</label>
-                  <input id={`${x}-premia`} name={`${x}-premia`} type="text" inputmode="decimal" class="pole mt-1" value={o.premia || ''} aria-describedby={`${x}-blad`} />
-                </div>
-                <div>
-                  <label for={`${x}-przerwa`} class="etykieta-pola">Niepłatna przerwa na zmianie (min)</label>
-                  <input id={`${x}-przerwa`} name={`${x}-przerwa`} type="text" inputmode="numeric" class="pole mt-1" value={o.przerwa || ''} aria-describedby={`${x}-blad`} />
-                </div>
-                <div data-w={`noc-${x}`}>
-                  <label for={`${x}-noc`} class="etykieta-pola">Dodatek za noc, jeśli podano (zł brutto za godz.)</label>
-                  <input id={`${x}-noc`} name={`${x}-noc`} type="text" inputmode="decimal" class="pole mt-1" value={o.noc ?? ''} aria-describedby={`${x}-blad`} />
-                </div>
-                <div>
-                  <label for={`${x}-tydzien`} class="etykieta-pola">Godziny na tydzień</label>
-                  <input id={`${x}-tydzien`} name={`${x}-tydzien`} type="text" inputmode="decimal" class="pole mt-1" value={o.tydzien} aria-describedby={`${x}-blad`} />
-                </div>
-              </div>
-              <div class="mt-3">
-                <label for={`${x}-nazwa`} class="etykieta-pola">Nazwa oferty, na przykład firma</label>
-                <input id={`${x}-nazwa`} name={`${x}-nazwa`} type="text" class="pole mt-1" maxlength={MAKS_NAZWA_OFERTY} value={domyslna} />
-              </div>
-              <p class="mt-3" data-w={`pewna-${x}`} hidden={!o.premia}>
-                <label class="inline-flex min-h-11 items-center gap-3"><input type="checkbox" name={`${x}-pewna`} class="size-5 accent-akcent-tekst" checked={o.premiaPewna} /> <span>Premia jest na piśmie: w umowie albo regulaminie</span></label>
-              </p>
-            </details>
-            <p id={`${x}-blad`} class="blad-pola" data-w={`blad-${x}`} role="alert" hidden></p>
-          </fieldset>
-        ))}
+        <button type="button" class="pasek-wyniku" data-w="do-wyniku"><span data-w="pasek"></span> <span class="pasek-dalej">Wynik</span></button>
       </div>
 
       <div class="kalkulator-wynik" aria-labelledby="wynik-tytul">
-        <h2 id="wynik-tytul" class="etykieta">Która daje więcej</h2>
+        <h2 id="wynik-tytul" class="etykieta" tabindex="-1">Na rękę, po dojazdach</h2>
         <div aria-live="polite" aria-atomic="true">
           <p class="wynik-data" data-w="glowne">—</p>
           <p class="mt-2" data-w="dalej"></p>
+          <p class="mt-2" data-w="skad"></p>
+          <p class="wynik-uwaga" data-w="uwaga"></p>
         </div>
         <div data-w="szczegoly">
+          <p class="mt-3 font-semibold" data-w="najlepiej" hidden></p>
           <table class="porownanie mt-5">
             <caption class="sr-only">Dwie oferty obok siebie, przeciętnie w {rok} roku</caption>
             <thead><tr><td></td><th scope="col" data-w="nazwa-a">{NAZWY_DOMYSLNE[0]}</th><th scope="col" data-w="nazwa-b">{NAZWY_DOMYSLNE[1]}</th></tr></thead>
             <tbody>
-              <tr class="wazny"><th scope="row">Zostaje na miesiąc: na rękę minus dojazdy</th><td data-w="zostaje-a"></td><td data-w="zostaje-b"></td></tr>
+              <tr class="wazny"><th scope="row">Zostaje na miesiąc po dojazdach</th><td data-w="zostaje-a"></td><td data-w="zostaje-b"></td></tr>
               <tr class="wazny"><th scope="row">Za godzinę od wyjścia z domu do powrotu</th><td data-w="drzwi-a"></td><td data-w="drzwi-b"></td></tr>
+              <tr data-w="wiersz-najlepiej" hidden><th scope="row">Zostaje z górną kwotą i premią</th><td data-w="lepiej-a"></td><td data-w="lepiej-b"></td></tr>
               <tr><th scope="row">Na rękę na miesiąc</th><td data-w="reka-a"></td><td data-w="reka-b"></td></tr>
               <tr><th scope="row">Na rękę za godzinę pracy</th><td data-w="godzina-a"></td><td data-w="godzina-b"></td></tr>
               <tr><th scope="row">Brutto na miesiąc</th><td data-w="brutto-a"></td><td data-w="brutto-b"></td></tr>
-              <tr><th scope="row">Poza domem na miesiąc</th><td data-w="poza-a"></td><td data-w="poza-b"></td></tr>
-              <tr><th scope="row">Nocki na miesiąc</th><td data-w="nocki-a"></td><td data-w="nocki-b"></td></tr>
+              <tr><th scope="row">Ile razy w miesiącu jedziesz do pracy</th><td data-w="razy-a"></td><td data-w="razy-b"></td></tr>
+              <tr><th scope="row">Poza domem w miesiącu</th><td data-w="poza-a"></td><td data-w="poza-b"></td></tr>
+              <tr><th scope="row">Nocki w miesiącu</th><td data-w="nocki-a"></td><td data-w="nocki-b"></td></tr>
             </tbody>
           </table>
-          <p class="meta mt-2">Przeciętny miesiąc w {rok} roku, z urlopem. Etat płaci za urlop, zlecenie nie.</p>
-          <h3 class="etykieta mt-6">Zapytaj przed podpisem</h3>
-          {(['a', 'b'] as const).map((x, i) => (
-            <>
-              <h4 class="mt-3 font-bold" data-w={`pytania-tytul-${x}`}>{NAZWY_DOMYSLNE[i]}</h4>
-              <ul class="pytania mt-2" data-w={`pytania-${x}`}></ul>
-            </>
-          ))}
-          <p class="mt-6"><button type="button" class="przycisk przycisk-obrys" data-w="wyslij">Wyślij porównanie</button></p>
+          <p class="meta mt-2">Przeciętny miesiąc w {rok} roku, z urlopem. Nie liczymy nadgodzin, sobót i niedziel: zapytaj o nie.</p>
+          <p class="mt-5 flex flex-wrap items-center gap-x-4 gap-y-1">
+            <button type="button" class="przycisk przycisk-obrys" data-w="wyslij">Wyślij porównanie</button>
+            <span class="meta">W linku widać wpisane kwoty.</span>
+          </p>
           <p class="meta mt-2" data-w="komunikat" role="status"></p>
+          <p data-w="zmien" hidden><button type="button" class="link inline-flex min-h-11 items-center">Zmień dane</button></p>
+          <div data-w="fakty">
+            <h3 class="etykieta mt-6">Dobrze wiedzieć</h3>
+            {(['a', 'b'] as const).map((x, i) => (
+              <div data-w={`fakty-blok-${x}`}>
+                <h4 class="mt-3 font-bold" data-w={`fakty-tytul-${x}`}>{NAZWY_DOMYSLNE[i]}</h4>
+                <ul class="lista-uwag mt-2" data-w={`fakty-${x}`}></ul>
+              </div>
+            ))}
+          </div>
+          <h3 class="etykieta mt-6">Zapytaj, zanim podpiszesz</h3>
+          {(['a', 'b'] as const).map((x, i) => (
+            <div data-w={`pytania-blok-${x}`}>
+              <h4 class="mt-3 font-bold" data-w={`pytania-tytul-${x}`}>{NAZWY_DOMYSLNE[i]}</h4>
+              <ul class="lista-uwag mt-2" data-w={`pytania-${x}`}></ul>
+            </div>
+          ))}
         </div>
         <noscript><p class="wynik-uwaga">Porównanie liczy się w przeglądarce i potrzebuje JavaScriptu.</p></noscript>
       </div>
@@ -189,10 +242,11 @@ const faq = [
     <ul>
       <li>Bierzemy cały {rok} rok: {godzinyRoku(rok)} godzin do przepracowania na pełnym etacie, minus dni urlopu. W obu ofertach masz tyle samo wolnego. Etat płaci za urlop, zlecenie tylko za przepracowane godziny.</li>
       <li>Na rękę: składki, zdrowotna i zaliczka na podatek, ze złożonym PIT-2 i podstawowymi kosztami, bez PPK. Zlecenie liczymy jako jedyne źródło ubezpieczenia, bez dobrowolnego chorobowego.</li>
-      <li>Kwotę „na rękę” z ogłoszenia przeliczamy najpierw na brutto dla Twojej umowy i wieku, bo ogłoszenia liczą ją różnie.</li>
+      <li>Kwotę „na rękę” przeliczamy na brutto dla Twojej umowy i wieku. Na etacie traktujemy ją jak cały przelew, razem z dodatkiem za noc.</li>
+      <li>Główny wynik liczy tylko to, co pewne: dolną kwotę z widełek i premię, którą masz na piśmie. Gdy ogłoszenie mówi „do 38 zł”, pewna jest tylko najniższa dopuszczalna stawka.</li>
       <li>Dodatek za noc na etacie: co najmniej ten z Kodeksu pracy, za 8 godzin każdej nocki między 22:00 a 6:00. Na zleceniu tylko taki, jaki jest w ogłoszeniu.</li>
       <li>Godzina od wyjścia z domu do powrotu to kwota na rękę minus koszt dojazdów, podzielona przez godziny pracy, dojazdy w obie strony i niepłatne przerwy.</li>
-      <li>Nie liczymy nadgodzin, dodatków za niedziele i święta ani benefitów. Nadgodziny i nocki w konkretnym miesiącu policzy <a href="/narzedzia/wyplata-z-nadgodzinami">wypłata z nadgodzinami</a>.</li>
+      <li>Nie liczymy nadgodzin ani dodatków za niedziele i święta. Nadgodziny i nocki w konkretnym miesiącu policzy <a href="/narzedzia/wyplata-z-nadgodzinami">wypłata z nadgodzinami</a>.</li>
     </ul>
 
     <h2 id="na-co-patrzec">Na co patrzeć w ogłoszeniu</h2>

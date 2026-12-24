@@ -22,16 +22,6 @@
 .para-pol.para-kwota {
   grid-template-columns: minmax(0, 2fr) minmax(0, 3fr);
 }
-@media (max-width: 23.99rem) {
-  .para-pol.para-kwota,
-  .para-pol.para-osoba {
-    grid-template-columns: minmax(0, 1fr);
-  }
-  .para-kwota .etykieta-pola,
-  .para-osoba .etykieta-pola {
-    min-height: 0;
-  }
-}
 /* Obie umowy w jednym rzędzie także na telefonie. */
 .oferta .przelacznik label {
   padding: 0 0.625rem;
@@ -42,6 +32,15 @@
   align-items: flex-end;
   min-height: 2.5rem;
   line-height: 1.25;
+}
+@media (max-width: 23.99rem) {
+  .para-pol,
+  .para-pol.para-kwota {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .para-pol .etykieta-pola {
+    min-height: 0;
+  }
 }
 .porownanie {
   width: 100%;
@@ -80,13 +79,74 @@
 .porownanie .lepsza {
   font-weight: 700;
 }
-.pytania {
+.lista-uwag {
   display: grid;
   gap: 0.625rem;
   font-size: 0.9375rem;
   line-height: 1.5;
 }
-.pytania li {
+.lista-uwag li {
   padding-left: 0.75rem;
   border-left: 3px solid var(--color-akcent);
+}
+
+.przyklad {
+  padding: 0.625rem 0.875rem 0.125rem;
+  border-left: 3px solid var(--color-akcent);
+  background: var(--color-tlo-szare);
+  font-size: 0.9375rem;
+}
+.para-dojazd > :first-child {
+  grid-column: 1 / -1;
+}
+.para-dojazd > :first-child .etykieta-pola {
+  min-height: 0;
+}
+.kalkulator-zwiniety {
+  grid-template-columns: minmax(0, 1fr);
+}
+#wynik-tytul,
+#kalkulator-tytul {
+  scroll-margin-top: 6rem;
+}
+/* Pasek z różnicą na dole ekranu telefonu, dopóki widać formularz: zmiana pola od razu pokazuje skutek. */
+.pasek-wyniku {
+  position: sticky;
+  bottom: 0;
+  z-index: 2;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  width: calc(100% + 2.5rem);
+  min-height: 3.25rem;
+  margin: 1.25rem -1.25rem -1.25rem;
+  padding: 0.5rem 1.25rem;
+  background: var(--color-grafit);
+  color: #ffffff;
+  font-weight: 700;
+  line-height: 1.25;
+  text-align: left;
+}
+.pasek-dalej {
+  flex: none;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+@media (min-width: 40rem) {
+  .pasek-wyniku {
+    width: calc(100% + 3.5rem);
+    margin: 1.25rem -1.75rem -1.75rem;
+    padding-inline: 1.75rem;
+  }
+}
+@media (min-width: 64rem) {
+  .pasek-wyniku {
+    display: none;
+  }
+}
+/* Pole w fokusie nie chowa się pod paskiem (WCAG 2.4.11). */
+.oferta .pole,
+.para-osoba .pole {
+  scroll-margin-bottom: 5rem;
 }
