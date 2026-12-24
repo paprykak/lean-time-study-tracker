@@ -12,8 +12,8 @@ import { AKTY } from '../src/data/prawo.ts';
 
 const API = 'https://api.sejm.gov.pl/eli/acts';
 const RAZEM = 16;
-/** Wpisy celowo stare: narzędzia liczą nimi za miniony rok, więc nowszy tekst albo wygaśnięcie to nie usterka. */
-const HISTORYCZNE = new Set(['pit2025', 'placa2025', 'okolobudzetowa2025']);
+/** Wpisy celowo stare: narzędzia liczą nimi za miniony rok albo cytują uchylony akt, więc nowszy tekst albo wygaśnięcie to nie usterka. */
+const HISTORYCZNE = new Set(['pit2025', 'placa2025', 'okolobudzetowa2025', 'wozkiBhp2002']);
 const wszystkie = process.argv.includes('--wszystkie');
 const json = process.argv.includes('--json');
 

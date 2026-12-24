@@ -7,7 +7,7 @@ Pamięć robocza projektu. Czyta ją i aktualizuje każda sesja na początku i n
 - **Nowy profil (2026-11-11, DECYZJE.md):** „Narzędzia i przepisy dla ludzi z hali”. Artykuły przeszły 2026-11-12 do `archiwum/` (wyżej). Na produkcji (`/narzedzia`, menu „Narzędzia”, nowa strona główna):
   - `/narzedzia/dodatek-za-prace-w-nocy`: płaca minimalna 2025–2027 z Dz.U., wymiar ze świętami i Wigilią, godziny nocne z grafiku, tabele stawek;
   - `/narzedzia/szkolenie-okresowe-bhp`: termin według § 15 rozporządzenia, plik .ics;
-  - `/narzedzia/waznosc-uprawnien-udt`: okresy ważności z zał. 3, termin wniosku, stare zaświadczenia (koniec 1.01.2024), opłata 333,88 zł, plik .ics;
+  - `/narzedzia/waznosc-uprawnien-udt`: okresy ważności z zał. 3, termin wniosku, stare zaświadczenia (koniec 1.01.2024), opłata 333,88 zł, plik .ics; od 2026-12-24 także imienne zezwolenie na wózek od pracodawcy (§ 18 rozporządzenia o wózkach, t.j. Dz.U. 2020 poz. 852: koniec 31.12.2023, 31.12.2026 albo 31.12.2027 według daty wystawienia; od 10.08.2018 bez nowych zezwoleń), logika w `zezwolenie-wozek.ts`;
   - `/narzedzia/ile-kg-wolno-dzwigac`: § 13 i § 17, ciąża, karmienie, młodociani, mapa regału;
   - `/narzedzia/temperatura-w-pracy`: minimum § 30, napoje, § 30a w mocy od 11 stycznia 2027 r. (wyjątki z ust. 8);
   - `/narzedzia/wymiar-czasu-pracy`: wymiar miesiąca i okresu rozliczeniowego 2025–2027, etat, święta w sobotę;
@@ -129,6 +129,7 @@ Pamięć robocza projektu. Czyta ją i aktualizuje każda sesja na początku i n
   - 2027-02-20: komunikat Prezesa ZUS o zasiłku pogrzebowym od 1.03.2027 (waloryzacja tylko przy CPI za 2026 r. > 105);
   - 2027-03-20: obwieszczenie o odszkodowaniach wypadkowych od 1.04.2027 (`KWOTY_ODSZKODOWAN`); 2027-03-15 do 2027-05-31: zasiłek dla bezrobotnych od 1.06.2027 (`KWOTY_ZASILKU`);
   - 2027-05-20: GUS za I kw. 2027 r. i wskaźnik ZUS na III kw. 2027 r.; 2027-09-16: płaca minimalna 2028 (`PLACA_MINIMALNA`, `LATA`; bez niej część narzędzi zostaje przy 2027 r.); 2027-11-10: limit 30-krotności na 2028 r.;
+  - 2027-12-15: czy § 18 rozporządzenia o wózkach (imienne zezwolenia, koniec 31.12.2027) nie dostał nowych terminów; `/narzedzia/waznosc-uprawnien-udt`;
   - 2027-12-15: od 1.01.2028 r. zasiłek opiekuńczy także przy punkcie opieki dziennej (Dz.U. 2026 poz. 1123) → opisy w `opiekunczy.ts`; 2027-12-31 i 2028-04-30: koniec okresów na udokumentowanie stażu z art. 302^1 (teksty na `/narzedzia/staz-pracy` i `/narzedzia/kalkulator-urlopu`).
   - pakiet „jakosc6” (2026-12-24): wskaźnik ZUS na I kw. 2027 r. wpisany (M.P. 2026 poz. 1159, bez waloryzacji), ustawa okołobudżetowa na 2027 r. sprawdzona (Dz.U. 2026 poz. 1747, bez przepisu o ZFŚS); przełom roku pilnuje `tests/e2e/nowy-rok.spec.ts` (wszystkie narzędzia z zegarem na 2.01.2027, 1.03.2027 i 2.01.2028); po dopisaniu kwot na 2028 r. zmienić w nim `BRAK_KWOT`;
   - po ogłoszeniu ustawy budżetowej na 2027 r. (w 2026 r. było to 20 stycznia): stopy FP, FS i FGŚP oraz `BUDZET_SPRAWDZONO` w `koszt-pracodawcy.ts`; przy dodaniu 2027 r. do `LATA_PIT`: ulga na internet uchylona od dochodów z 2027 r. (Dz.U. 2026 poz. 1541);
