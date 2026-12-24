@@ -969,6 +969,14 @@ export const NARZEDZIA: Narzedzie[] = [
     sprawdzono: '2026-12-24',
   },
   {
+    slug: 'odsetki-za-spozniona-wyplate',
+    nazwa: 'Odsetki za spóźnioną wypłatę',
+    krotko: 'Ile odsetek należy się za spóźnioną albo niezapłaconą pensję, z tabelą stóp i wzorem wezwania do zapłaty.',
+    kategoria: 'wynagrodzenie',
+    przepisy: ['kodeksPracy', 'kodeksCywilnyOdsetki', 'odsetkiOpoznienie2026', 'dniWolne', 'pitOdsetki', 'pip', 'roszczeniaNiewyplacalnosc'],
+    sprawdzono: '2026-12-24',
+  },
+  {
     slug: 'przerwy-w-pracy',
     nazwa: 'Przerwy w pracy',
     krotko: 'Ile przerw przy zmianie 8 i 12 godzin, które są płatne, przy monitorze, na karmienie, dla młodocianych.',

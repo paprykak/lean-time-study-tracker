@@ -971,6 +971,34 @@ export const AKTY = {
     adres: eli(2015, 567),
     sprawdzono: '2026-12-24',
   },
+  kodeksCywilnyOdsetki: {
+    nazwa: 'Kodeks cywilny (odsetki i zaliczanie wpłat)',
+    publikator: 'Dz.U. 2026 poz. 795',
+    uwaga: 'tekst jednolity; art. 481 § 1–2: odsetki ustawowe za opóźnienie, art. 482 § 1: odsetki od odsetek, art. 451: zaliczanie wpłat',
+    adres: eli(2026, 795),
+    sprawdzono: '2026-12-24',
+  },
+  odsetkiOpoznienie2026: {
+    nazwa: 'Obwieszczenie Ministra Sprawiedliwości w sprawie wysokości odsetek ustawowych za opóźnienie',
+    publikator: 'M.P. 2026 poz. 367',
+    uwaga: '9,25% od 5 marca 2026 r.; wcześniejsze stopy z publikatorami w tabeli na stronie',
+    adres: 'https://eli.gov.pl/eli/MP/2026/367/ogl',
+    sprawdzono: '2026-12-24',
+  },
+  pitOdsetki: {
+    nazwa: 'Ustawa o podatku dochodowym od osób fizycznych (zwolnienie odsetek)',
+    publikator: 'Dz.U. 2026 poz. 592',
+    uwaga: 'tekst jednolity; art. 21 ust. 1 pkt 95: odsetki od wynagrodzenia wypłaconego po terminie; zmiany ogłoszone do 24 grudnia 2026 r. nie dotyczą tego punktu',
+    adres: eli(2026, 592),
+    sprawdzono: '2026-12-24',
+  },
+  roszczeniaNiewyplacalnosc: {
+    nazwa: 'Ustawa o ochronie roszczeń pracowniczych w razie niewypłacalności pracodawcy (wypłaty z Funduszu)',
+    publikator: 'Dz.U. 2026 poz. 186',
+    uwaga: 'tekst jednolity; art. 3–8 i 11–16; zmiany Dz.U. 2026 poz. 1206 i 1605 nie dotyczą tych zasad',
+    adres: eli(2026, 186),
+    sprawdzono: '2026-12-24',
+  },
 } as const satisfies Record<string, Akt>;
 
 export type KluczAktu = keyof typeof AKTY;
