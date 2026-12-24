@@ -114,7 +114,7 @@ test('złe dane: komunikat przy właściwej ofercie, bez starych liczb; stawka p
   await expect(w(page, 'szczegoly')).toBeHidden();
   await page.locator('#b-kwota').fill('31,90');
   await expect(w(page, 'szczegoly')).toBeVisible();
-  await expect(w(page, 'uwaga')).toHaveText(/^Uwaga,\sNowa\soferta:\sto\smniej\sniż\snajniższa\sstawka\sna\szleceniu:\s32,30\szł/);
+  await expect(w(page, 'uwaga')).toContainText(/Uwaga,\sNowa\soferta:\sto\smniej\sniż\snajniższa\sstawka\sna\szleceniu:\s32,30\szł/);
   // Pole w zwiniętych szczegółach otwiera się razem z błędem.
   await page.locator('[data-wiecej="a"] summary').click();
   await page.locator('#a-tydzien').fill('48');
@@ -129,6 +129,55 @@ test('„27 zł na rękę” w polu kwoty: strona sama ustawia, co to za kwota, 
   // Ręczny wybór zostaje, a niezgodny z kwotą dostaje podpowiedź tuż pod polem.
   await page.locator('#b-za').selectOption('mn');
   await expect(w(page, 'blad-kwoty-b')).toHaveText(/To\swygląda\sna\sstawkę\sza\sgodzinę/);
+});
+
+test('pisanie klawisz po klawiszu: wybór nie przeskakuje po drodze, dopisek wraca do brutto, ułamki przeżywają odświeżenie', async ({ page }) => {
+  await page.goto(ADRES);
+  await page.locator('#a-kwota').fill('');
+  await page.locator('#a-kwota').pressSequentially('6400', { delay: 60 });
+  await expect(w(page, 'brutto-a')).toHaveText(/^67\d\d\szł$/);
+  await expect(page.locator('#a-za')).toHaveValue('mb');
+  await page.locator('#b-kwota').fill('32 zł na rękę');
+  await expect(page.locator('#b-za')).toHaveValue('hn');
+  await page.locator('#b-kwota').fill('38 zł');
+  await expect(page.locator('#b-za')).toHaveValue('hb');
+  // Stawka z kalkulatora z długim ułamkiem.
+  await page.locator('#b-kwota').fill('34,5238');
+  await expect(page).toHaveURL(/_34\.52_hb_/);
+  await page.reload();
+  await expect(w(page, 'przyklad')).toBeHidden();
+  await expect(w(page, 'zostaje-b')).toHaveText(/^\d+\szł$/);
+});
+
+test('ukryte pole dodatku za noc z błędem nie blokuje wyniku', async ({ page }) => {
+  await page.goto(ADRES);
+  await page.locator('[data-wiecej="b"] summary').click();
+  await page.locator('#b-noc').fill('20%');
+  await expect(w(page, 'glowne')).toHaveText('—');
+  await page.locator('#b-zmiany').selectOption('dzien');
+  await expect(w(page, 'glowne')).not.toHaveText('—');
+});
+
+test('telefon: nic w fokusie nie chowa się pod paskiem z wynikiem', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 560 });
+  await page.goto(ADRES);
+  await expect(w(page, 'do-wyniku')).toBeVisible();
+  for (const d of await page.locator('[data-wiecej] summary').all()) await d.click();
+  await page.getByRole('button', { name: 'Wyczyść przykład' }).focus();
+  const zasloniete: string[] = [];
+  for (let i = 0; i < 45; i++) {
+    await page.keyboard.press('Tab');
+    const x = await page.evaluate(() => {
+      const e = document.activeElement as HTMLElement;
+      const pasek = document.querySelector<HTMLElement>('[data-w="do-wyniku"]')!;
+      if (!e.closest('[data-w="pola"]') || e === pasek) return e === pasek ? 'koniec' : 'poza';
+      const r = (e.matches('.sr-only') ? e.closest('label')! : e).getBoundingClientRect();
+      return r.bottom > pasek.getBoundingClientRect().top + 1 ? `${e.id || (e as HTMLInputElement).name || e.textContent}` : '';
+    });
+    if (x === 'koniec' || x === 'poza') break;
+    if (x) zasloniete.push(x);
+  }
+  expect(zasloniete).toEqual([]);
 });
 
 test('telefon: różnica jest stale na dole ekranu i prowadzi do wyniku', async ({ page }) => {

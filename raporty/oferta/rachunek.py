@@ -43,8 +43,9 @@ def etat(B, ulga):
     B = D(B)
     spol = sum(gr(B * D(p) / 100) for p in ('9.76', '1.5', '2.45'))
     zdr = gr((B - spol) * 9 / 100)
-    zal = D(0) if ulga else max(D(0), zl(max(D(0), zl(B - 250 - spol)) * 12 / 100 - 300))
-    return B - spol - zdr - zal
+    podst = D(0) if ulga else max(D(0), zl(B - 250 - spol))
+    zal = D(0) if ulga else max(D(0), zl(podst * 12 / 100 - 300))
+    return gr(B - spol - zdr - zal - max(D(0), podst * 12 - 120000) * 20 / 100 / 12)
 
 
 def zlecenie(B, wiek):
@@ -58,7 +59,9 @@ def zlecenie(B, wiek):
     elif B <= 200:
         zal = zl(B * 12 / 100)
     else:
-        zal = max(D(0), zl(zl(B - spol - gr((B - spol) / 5)) * 12 / 100 - 300))
+        podst = zl(B - spol - gr((B - spol) / 5))
+        zal = max(D(0), zl(podst * 12 / 100 - 300))
+        return gr(B - spol - zdr - zal - max(D(0), podst * 12 - 120000) * 20 / 100 / 12)
     return B - spol - zdr - zal
 
 
@@ -73,7 +76,7 @@ for nr in range(300):
              kosztZa=los.choice('dm'), przerwa=los.choice([0, 0, 30, 45]))
     o['premia'] = los.choice([0, 0, 300, 850.5]) if o['premiaZa'] == 'm' else los.choice([0, 2, 5.5])
     o['koszt'] = los.choice([0, 120, 350]) if o['kosztZa'] == 'm' else los.choice([0, 8, 27.4])
-    x = round(los.uniform(28, 62), 2) if o['za'] == 'hb' else round(los.uniform(3500, 9500))
+    x = round(los.uniform(24, 95), 2) if o['za'] == 'hb' else round(los.uniform(3000, 15500))
     postac = los.choice(['jedna', 'jedna', 'widelki', 'do'])
     o['od'], o['do'] = (x, None) if postac == 'jedna' else (x, round(x * 1.2, 2)) if postac == 'widelki' else (None, x)
     dl, udzial = ZMIANY[o['zmiany']]
@@ -96,7 +99,10 @@ for nr in range(300):
     poza = (praca + praca / dl * (2 * o['dojazd'] + o['przerwa']) / 60) / 12
 
     def kwoty(stawka, z_premia):
-        brutto = gr((stawka * platne + noc * platne * udzial * 8 / dl) / 12 + (premia if z_premia else 0))
+        pr = premia if z_premia else D(0)
+        # Etat poniżej płacy minimalnej: wyrównanie (premia się wlicza, dodatek za noc nie).
+        wyr = max(D(0), PLACA[rok] * e - stawka * pelne / 12 - pr) if o['umowa'] == 'praca' else D(0)
+        brutto = gr((stawka * platne + noc * platne * udzial * 8 / dl) / 12 + pr + wyr)
         r = reka(brutto)
         z = r + D(str(o['inne'])) - koszt
         return dict(brutto=float(brutto), naReke=float(r), zostaje=float(gr(z)), zaGodzinePracy=float(gr(r * 12 / praca)), odDrzwi=float(gr(z / poza)))

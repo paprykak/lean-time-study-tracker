@@ -61,6 +61,7 @@ const faq = [
     <form class="kalkulator" novalidate aria-labelledby="kalkulator-tytul">
       <div class="kalkulator-pola" data-w="pola">
         <h2 id="kalkulator-tytul" class="tytul-m" tabindex="-1">Dwie oferty</h2>
+        <noscript><p class="wynik-uwaga">Porównanie liczy się w przeglądarce i potrzebuje JavaScriptu.</p></noscript>
         <div class="przyklad mt-3" data-w="przyklad">
           <p data-w="przyklad-tekst">Liczby w polach to zmyślony przykład. Wpisz swoje.</p>
           <button type="button" class="link inline-flex min-h-11 items-center" data-w="wyczysc">Wyczyść przykład</button>
@@ -183,7 +184,7 @@ const faq = [
             </select>
           </div>
         </div>
-        <button type="button" class="pasek-wyniku" data-w="do-wyniku"><span data-w="pasek"></span> <span class="pasek-dalej">Wynik</span></button>
+        <button type="button" class="pasek-wyniku" data-w="do-wyniku" hidden><span data-w="pasek"></span> <span class="pasek-dalej">Wynik</span></button>
       </div>
 
       <div class="kalkulator-wynik" aria-labelledby="wynik-tytul">
@@ -194,7 +195,7 @@ const faq = [
           <p class="mt-2" data-w="skad"></p>
           <p class="wynik-uwaga" data-w="uwaga"></p>
         </div>
-        <div data-w="szczegoly">
+        <div data-w="szczegoly" hidden>
           <p class="mt-3 font-semibold" data-w="najlepiej" hidden></p>
           <table class="porownanie mt-5">
             <caption class="sr-only">Dwie oferty obok siebie, przeciętnie w {rok} roku</caption>
@@ -235,7 +236,6 @@ const faq = [
             </div>
           ))}
         </div>
-        <noscript><p class="wynik-uwaga">Porównanie liczy się w przeglądarce i potrzebuje JavaScriptu.</p></noscript>
       </div>
     </form>
   </div>

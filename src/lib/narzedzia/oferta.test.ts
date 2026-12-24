@@ -1,6 +1,7 @@
 import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import { zmianyZCyklu } from './brygady';
+import { netto } from './netto';
 import {
   bladOferty, bruttoZNaReke, coWNajlepszym, dodatekUstawowy, etatAZlecenie, godzinyRoku, kwotaZOgloszenia, naReke, oczyscNazweOferty, odczytajPorownanie, policzOferte, porownaj, roznicaKrotko, zaZKwoty, zapisKwoty, zapiszPorownanie, zdanieNajlepiej, ZMIANY,
   type Kandydat, type Kwoty, type Oferta, type Porownanie, type Umowa, type Wiek, type Za, type Zmiany,
@@ -35,7 +36,8 @@ describe('porównanie ofert: własności', () => {
   it('wyższa stawka daje wyższy wynik', () => {
     for (const umowa of umowy) for (const wiek of wieki) {
       let poprzedni = 0;
-      for (let od = 25; od <= 80; od += 0.5) {
+      // Od stawki, przy której etat nie wymaga już wyrównania do płacy minimalnej.
+      for (let od = 30; od <= 95; od += 0.5) {
         const w = policzOferte(oferta({ umowa, od, za: 'hb', zmiany: 'trzy' }), { wiek, urlop: 26 }, 2027).naReke;
         expect(w).toBeGreaterThan(poprzedni);
         poprzedni = w;
@@ -106,25 +108,49 @@ describe('porównanie ofert: liczby', () => {
     const gorna = policzOferte(oferta({ umowa: 'zlecenie', za: 'hb', od: 40 }), K, 2027);
     expect(w.najlepiej!.brutto).toBeCloseTo(gorna.brutto, 1);
     expect(policzOferte(oferta({ od: null, do: 5800 }), K, 2027).brutto).toBe(4950);
-    // Górna kwota niższa od minimum: nie zawyżamy.
-    expect(policzOferte(oferta({ od: null, do: 4500 }), K, 2027)).toMatchObject({ brutto: 4500, minimum: 'ponizej' });
+    // Górna kwota niższa od minimum: etat i tak musi mieć płacę minimalną, a zlecenia nie zawyżamy.
+    expect(policzOferte(oferta({ od: null, do: 4500 }), K, 2027)).toMatchObject({ brutto: 4950, minimum: 'wyrownanie' });
+    expect(policzOferte(oferta({ od: null, do: 30, za: 'hb', umowa: 'zlecenie' }), K, 2027)).toMatchObject({ stawka: 30, minimum: 'ponizej' });
   });
-  it('poniżej minimum: premia ratuje etat tylko wtedy, gdy jest wypłacona', () => {
-    const m = (x: Partial<Oferta>) => policzOferte(oferta(x), K, 2027).minimum;
-    expect(m({ od: 4500 })).toBe('ponizej');
-    expect(m({ od: 4500, premia: 600 })).toBe('dopieroZPremia');
-    expect(m({ od: 4500, premia: 600, premiaPewna: true })).toBe('ok');
-    expect(m({ od: 2475, tydzien: 20 })).toBe('ok');
-    expect(m({ od: 32.29, za: 'hb', umowa: 'zlecenie' })).toBe('ponizej');
-    expect(m({ od: 32.3, za: 'hb', umowa: 'zlecenie' })).toBe('ok');
+  it('etat poniżej płacy minimalnej liczymy z wyrównaniem: premia się do niego wlicza, dodatek za noc nie', () => {
+    const w = (x: Partial<Oferta>) => policzOferte(oferta(x), K, 2027);
+    expect(w({ od: 4500 })).toMatchObject({ minimum: 'wyrownanie', brutto: 4950 });
+    expect(w({ od: 4500, premia: 800 })).toMatchObject({ minimum: 'wyrownanie', brutto: 4950 });
+    expect(w({ od: 4500, premia: 800 }).najlepiej!.brutto).toBe(5300);
+    expect(w({ od: 4500, premia: 600, premiaPewna: true })).toMatchObject({ minimum: 'ok', brutto: 5100 });
+    expect(w({ od: 4500, premia: 300, premiaPewna: true })).toMatchObject({ minimum: 'wyrownanie', brutto: 4950 });
+    expect(w({ od: 4500, zmiany: 'n8' }).brutto).toBeCloseTo(4950 + (5.94 * 2008) / 12, 1);
+    expect(w({ od: 2475, tydzien: 20 })).toMatchObject({ minimum: 'ok', brutto: 2475 });
+    // Obecna praca za płacę minimalną z 2026 r.: w 2027 r. musi być 4950 zł.
+    expect(w({ od: 4806 })).toMatchObject({ minimum: 'wyrownanie', brutto: 4950 });
+    // Etat z niższą podstawą i biletem za 0 zł nie przegrywa z minimalną z biletem za 100 zł.
+    expect(w({ od: 4500, premia: 800 }).zostaje - w({ od: 4950, koszt: 100 }).zostaje).toBeCloseTo(100, 2);
+  });
+  it('minimum na zleceniu i przy kwocie na rękę', () => {
+    const m = (x: Partial<Oferta>, wiek: Wiek = 'zwykle') => policzOferte(oferta(x), { wiek, urlop: 20 }, 2027);
+    expect(m({ od: 32.29, za: 'hb', umowa: 'zlecenie' }).minimum).toBe('ponizej');
+    expect(m({ od: 32.3, za: 'hb', umowa: 'zlecenie' }).minimum).toBe('ok');
     // 27 zł na rękę: student nie ma składek, więc to 27 zł brutto; po studiach to ok. 33 zł brutto.
-    expect(policzOferte(oferta({ od: 27, za: 'hn', umowa: 'zlecenie' }), { wiek: 'student', urlop: 20 }, 2027)).toMatchObject({ minimum: 'ponizej', stawka: 27 });
-    const do26 = policzOferte(oferta({ od: 27, za: 'hn', umowa: 'zlecenie' }), { wiek: 'do26', urlop: 20 }, 2027);
-    expect(do26.minimum).toBe('ok');
-    expect(do26.stawka).toBeCloseTo(33.44, 1);
+    expect(m({ od: 27, za: 'hn', umowa: 'zlecenie' }, 'student')).toMatchObject({ minimum: 'ponizej', stawka: 27 });
+    expect(m({ od: 27, za: 'hn', umowa: 'zlecenie' }, 'do26').minimum).toBe('ok');
+    expect(m({ od: 27, za: 'hn', umowa: 'zlecenie' }, 'do26').stawka).toBeCloseTo(33.44, 1);
+    // 3800 na rękę z nockami: nie wiadomo, czy kwota ma w sobie nocki, więc tylko prosimy o sprawdzenie.
+    expect(m({ od: 3800, za: 'mn', zmiany: 'trzy' }).minimum).toBe('sprawdz');
+    // „do 34 zł na rękę”: do rozmowy przeliczamy górną kwotę, a nie stawkę minimalną.
+    const gora = m({ od: null, do: 34, za: 'hn', umowa: 'zlecenie' });
+    expect(gora.stawka).toBeCloseTo(32.3, 2);
+    expect(gora.podana.stawka).toBeGreaterThan(40);
+  });
+  it('zlecenie na rękę z osobnym dodatkiem za noc: dodatek dochodzi do kwoty', () => {
+    const z = (noc: number | null) => policzOferte(oferta({ od: 30, za: 'hn', umowa: 'zlecenie', zmiany: 'trzy', noc }), K, 2027).brutto;
+    expect(z(6) - z(null)).toBeCloseTo((6 * (2008 - 160)) / 3 / 12, 0);
   });
   it('wysokie kwoty: próg podatkowy i limit ulgi dla młodych', () => {
-    expect(policzOferte(oferta({ od: 13_000 }), K, 2027).prog).toBe(true);
+    const wysoka = policzOferte(oferta({ od: 14_000 }), K, 2027);
+    expect(wysoka.prog).toBe(true);
+    // Rocznie: 32% zamiast 12% od dochodu ponad 120 000 zł.
+    const n = netto({ brutto: 14_000, pit2: true });
+    expect(wysoka.naReke).toBeCloseTo(n.netto - ((n.podstawa * 12 - 120_000) * 0.2) / 12, 2);
     expect(policzOferte(oferta({ od: 8000 }), K, 2027).prog).toBe(false);
     expect(policzOferte(oferta({ od: 8000 }), { wiek: 'do26', urlop: 20 }, 2027).limitUlgi).toBe(true);
     expect(policzOferte(oferta({ od: 8000, umowa: 'zlecenie' }), { wiek: 'student', urlop: 20 }, 2027).limitUlgi).toBe(true);
@@ -159,7 +185,7 @@ describe('porównanie ofert: kwota wpisana jak w ogłoszeniu', () => {
     ['38', k(38, null)], ['36,50 zł', k(36.5, null)], ['38 zł/h', k(38, null, null, 'h')], ['6 400–7 100 zł brutto', k(6400, 7100, false)], ['6400-7100', k(6400, 7100)],
     ['od 6400 do 7100 zł', k(6400, 7100)], ['do 38 zł/h', k(null, 38, null, 'h')], ['od 35', k(35, null)], ['5600-5600', k(5600, null)],
     ['6.400–7.100 zł', k(6400, 7100)], ['38 zł brutto/h', k(38, null, false, 'h')], ['38zł/godzinę', k(38, null, null, 'h')], ['6400-7100 zł brutto/mies.', k(6400, 7100, false, 'm')], ['6400 zł/m-c', k(6400, null, null, 'm')],
-    ['27 zł na rękę', k(27, null, true)], ['5000 netto miesięcznie', k(5000, null, true, 'm')], ['do 38 zł/h z premią', k(null, 38, null, 'h')], ['38 zł netto za godz.', k(38, null, true, 'h')], ['5200 zł + premia', k(5200, null)], ['32,30 PLN/h', k(32.3, null, null, 'h')],
+    ['27 zł na rękę', k(27, null, true)], ['5000 netto miesięcznie', k(5000, null, true, 'm')], ['do 38 zł/h z premią', k(null, 38, null, 'h')], ['38 zł netto za godz.', k(38, null, true, 'h')], ['5200 zł + premia', k(5200, null)], ['32,30 PLN/h', k(32.3, null, null, 'h')], ['34.524', k(34.524, null)], ['12.500 zł', k(12_500, null)],
   ])('„%s”', (t, w) => expect(kwotaZOgloszenia(t)).toEqual(w));
   it.each(['', 'abc', '-1', '38-', '7100-6400', 'do 38-40', '38 40x', '1e5', 'zł', '38 zł lub 40 zł'])('„%s” to błąd', (t) => expect(kwotaZOgloszenia(t)).toBeNull());
   it('dopisek i wielkość kwoty ustawiają, co to za kwota, a reszta zostaje jak wybrano', () => {
@@ -171,6 +197,9 @@ describe('porównanie ofert: kwota wpisana jak w ogłoszeniu', () => {
     expect(z('38 zł brutto/h', 'mn')).toBe('hb');
     expect(z('5600', 'mn')).toBe('mn');
     expect(z('500', 'hb')).toBe('hb');
+    expect(z('950', 'mb')).toBe('mb');
+    expect(z('250', 'mb')).toBe('mb');
+    expect(z('950', 'hb')).toBe('mb');
   });
   it('zapis wraca do tej samej postaci', () => {
     for (const t of ['38', '36,5', 'do 38', '6400–7100']) expect(zapisKwoty(kwotaZOgloszenia(t)!)).toBe(t);

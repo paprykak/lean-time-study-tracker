@@ -42,8 +42,13 @@
   cursor: pointer;
 }
 /* Znak plus i minus: display flex zabiera przeglądarce jej trójkąt, a bez znaku nie widać, że to da się rozwinąć. */
+.rozwin::-webkit-details-marker {
+  display: none;
+}
 .rozwin::before {
   content: "+";
+  /* Pusty tekst zastępczy: czytnik ma czytać nazwę, a nie „plus”. */
+  content: "+" / "";
   flex: none;
   width: 1rem;
   font-family: var(--font-display);
@@ -55,6 +60,7 @@
 }
 details[open] > .rozwin::before {
   content: "−";
+  content: "−" / "";
 }
 .etykieta-pola {
   display: block;

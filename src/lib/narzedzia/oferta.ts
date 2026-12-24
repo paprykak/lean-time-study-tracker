@@ -75,8 +75,9 @@ export const MAKS_MIESIECZNIE = 60_000;
 /** Na rękę z miesięcznej kwoty brutto, dla umowy i wieku. */
 export function naReke(brutto: number, umowa: Umowa, wiek: Wiek): number {
   if (!(brutto > 0)) return 0;
-  if (umowa === 'praca') return netto({ brutto, pit2: true, ulgaMlodych: wiek !== 'zwykle' }).netto;
-  return nettoZlecenie({ brutto, status: wiek === 'student' ? 'student' : 'jedyne', pit2: true, ulgaMlodych: wiek === 'do26' }).netto;
+  const n = umowa === 'praca' ? netto({ brutto, pit2: true, ulgaMlodych: wiek !== 'zwykle' }) : nettoZlecenie({ brutto, status: wiek === 'student' ? 'student' : 'jedyne', pit2: true, ulgaMlodych: wiek === 'do26' });
+  // Dochód roku ponad próg 120 000 zł jest opodatkowany 32% zamiast 12% (art. 27 ust. 1 ustawy o PIT): rozkładamy to na miesiące.
+  return doGrosza(n.netto - (Math.max(0, n.podstawa * 12 - PROG_PIT) * 0.2) / 12);
 }
 
 /**
@@ -118,12 +119,20 @@ export interface WynikOferty extends Kwoty {
   godzinPracy: number;
   dojazdow: number;
   nocki: number;
-  minimum: 'ok' | 'ponizej' | 'dopieroZPremia';
+  /** Kwota z ogłoszenia przeliczona na brutto dla tej umowy i wieku (przy samym „do” górna): do pytania „ile brutto?”. */
+  podana: { stawka: number; podstawa: number };
+  /**
+   * ok; wyrownanie: etat poniżej płacy minimalnej, więc liczymy z wyrównaniem do niej (art. 7 ustawy o minimalnym
+   * wynagrodzeniu); sprawdz: etat podany na rękę wychodzi poniżej, ale przelew bywa niższy z innych powodów; ponizej: zlecenie.
+   */
+  minimum: 'ok' | 'wyrownanie' | 'sprawdz' | 'ponizej';
   prog: boolean;
   limitUlgi: boolean;
 }
 
 export const godzinyRoku = (rok: number) => wymiarOkresu(rok, 1, 12).godziny;
+/** Najniższy ustawowy dodatek w roku: w miesiącu z największą liczbą godzin. Dopiero mniej niż tyle jest na pewno za mało. */
+export const dodatekNajnizszy = (rok: number) => Math.min(...tabelaRoku(rok).map((x) => x.zaGodzine));
 /** Przeciętny ustawowy dodatek za godzinę w nocy w roku (co miesiąc jest trochę inny). */
 export const dodatekUstawowy = (rok: number) => doGrosza(tabelaRoku(rok).reduce((s, x) => s + x.zaGodzine, 0) / 12);
 const zaGodzine = (za: Za) => za === 'hb' || za === 'hn';
@@ -142,8 +151,9 @@ function podstawaINoc(o: Oferta, k: Kandydat, rok: number, kwota: number | null)
   if (kwota === null) return { podstawa: najnizszaPodstawa(o, rok), noc: Math.max(ustawowa, (o.noc ?? 0) * nocnych) };
   const miesieczna = zaGodzine(o.za) ? kwota * godzin : kwota;
   if (!podanoNaReke(o.za)) return { podstawa: miesieczna, noc: Math.max(ustawowa, (o.noc ?? 0) * nocnych) };
+  // Na etacie przelew ma już dodatek za noc; na zleceniu dodatek jest tylko wtedy, gdy go wpisano, i dochodzi osobno.
   const calosc = bruttoZNaReke(miesieczna, o.umowa, k.wiek);
-  return { podstawa: Math.max(0, calosc - ustawowa), noc: Math.min(calosc, ustawowa) };
+  return o.umowa === 'praca' ? { podstawa: Math.max(0, calosc - ustawowa), noc: Math.min(calosc, ustawowa) } : { podstawa: calosc, noc: (o.noc ?? 0) * nocnych };
 }
 
 export function policzOferte(o: Oferta, k: Kandydat, rok: number): WynikOferty {
@@ -160,25 +170,26 @@ export function policzOferte(o: Oferta, k: Kandydat, rok: number): WynikOferty {
   const koszt = o.kosztZa === 'd' ? (o.koszt * zmianRok) / 12 : o.koszt;
   const poza = przepracowane + (zmianRok * (2 * o.dojazd + o.przerwa)) / 60;
 
+  const minimalna = najnizszaPodstawa(o, rok);
+  // Do płacy minimalnej wlicza się premię, ale nie dodatek za noc (art. 6 ust. 5 ustawy o minimalnym wynagrodzeniu).
+  const wyrownanie = (podstawa: number, zPremia: boolean) => (o.umowa === 'praca' && !podanoNaReke(o.za) ? Math.max(0, minimalna - podstawa - (zPremia ? premia : 0)) : 0);
   const kwoty = (kwota: number | null, zPremia: boolean): Kwoty => {
     const p = podstawaINoc(o, k, rok, kwota);
-    const brutto = doGrosza((p.podstawa + p.noc) * skala + (zPremia ? premia : 0));
+    const brutto = doGrosza((p.podstawa + p.noc) * skala + (zPremia ? premia : 0) + wyrownanie(p.podstawa, zPremia));
     const reka = naReke(brutto, o.umowa, k.wiek);
     const zostaje = reka + o.inne - koszt;
     return { brutto, naReke: reka, zostaje: doGrosza(zostaje), zaGodzinePracy: doGrosza((reka * 12) / przepracowane), odDrzwi: doGrosza((zostaje * 12) / poza) };
   };
   // Samo „do”: pewna jest najwyżej najniższa dopuszczalna stawka (albo to, co podano, gdy jest jeszcze niżej).
-  const minimalna = najnizszaPodstawa(o, rok);
   const gorna = o.do ?? o.od!;
   const dolna = o.od ?? (podstawaINoc(o, k, rok, gorna).podstawa <= minimalna ? gorna : null);
   const pewne = kwoty(dolna, o.premiaPewna);
   const maLepszy = (o.do !== null && o.do !== dolna) || (o.premia > 0 && !o.premiaPewna);
   const pn = podstawaINoc(o, k, rok, dolna);
 
-  // Do płacy minimalnej wlicza się premię, ale nie dodatek za noc (art. 6 ust. 5 ustawy o minimalnym wynagrodzeniu).
-  const prog = doGrosza(minimalna);
-  const doMinimum = doGrosza(pn.podstawa + (o.umowa === 'praca' && o.premiaPewna ? premia : 0));
-  const minimum = doMinimum >= prog - 0.5 ? 'ok' : o.umowa === 'praca' && doGrosza(pn.podstawa + premia) >= prog ? 'dopieroZPremia' : 'ponizej';
+  const podana = podstawaINoc(o, k, rok, o.od ?? gorna).podstawa;
+  const doMinimum = pn.podstawa + (o.umowa === 'praca' && o.premiaPewna ? premia : 0);
+  const minimum = doMinimum >= minimalna - 0.5 ? 'ok' : o.umowa === 'zlecenie' ? 'ponizej' : podanoNaReke(o.za) ? 'sprawdz' : 'wyrownanie';
   const rocznie = pewne.brutto * 12;
   return {
     ...pewne,
@@ -190,6 +201,7 @@ export function policzOferte(o: Oferta, k: Kandydat, rok: number): WynikOferty {
     godzinPracy: przepracowane / 12,
     dojazdow: zmianRok / 12,
     nocki: (zmianRok * zm.nocki) / 12,
+    podana: { stawka: doGrosza((podana * 12) / wszystkie), podstawa: doGrosza(podana) },
     minimum,
     prog: k.wiek === 'zwykle' && (o.umowa === 'praca' ? netto({ brutto: pewne.brutto || 1, pit2: true }).progPrzekroczony : nettoZlecenie({ brutto: pewne.brutto || 1, status: 'jedyne', pit2: true }).podstawa * 12 > PROG_PIT),
     limitUlgi: k.wiek !== 'zwykle' && rocznie > LIMIT_ULGI_MLODYCH,
@@ -284,8 +296,8 @@ export function kwotaZOgloszenia(tekst: string): KwotaZOgloszenia | null {
     .replace(new RegExp(GODZINA, 'g'), '')
     .replace(/złotych|zł|pln/g, '')
     .replace(/\/$/, '')
-    // Kropka przed trzema cyframi rozdziela tysiące: „6.400”.
-    .replace(/(\d)\.(\d{3})(?!\d)/g, '$1$2')
+    // Kropka przed trzema cyframi rozdziela tysiące („6.400”), ale „34.524” to stawka z kalkulatora, a nie 34 tysiące.
+    .replace(/(\d{1,2})\.(\d{3})(?!\d)/g, (calosc, a: string, b: string) => (Number(a + b) <= 20_000 ? a + b : calosc))
     .replace(/,/g, '.');
   const m = /^(od|do)?(\d+(?:\.\d+)?)(?:(?:-|–|—|do)(\d+(?:\.\d+)?))?$/.exec(t);
   if (!m) return null;
@@ -296,10 +308,13 @@ export function kwotaZOgloszenia(tekst: string): KwotaZOgloszenia | null {
   return { od: a, do: b === a ? null : b, reka, okres };
 }
 
-/** „Co to za kwota?” z dopisków i z wielkości: 38 to godzina, 6400 to miesiąc. Czego nie wiadomo, zostaje jak wybrano. */
+/**
+ * „Co to za kwota?” z dopisków, a bez nich tylko wtedy, gdy kwota nie mieści się w wybranej jednostce: 38 nie jest kwotą za
+ * miesiąc, a 6400 stawką za godzinę. Reszta zostaje jak wybrano.
+ */
 export function zaZKwoty(k: KwotaZOgloszenia, wybrane: Za): Za {
   const x = k.od ?? k.do!;
-  const okres = k.okres ?? (x < 300 ? 'h' : x >= 1000 ? 'm' : zaGodzine(wybrane) ? 'h' : 'm');
+  const okres = k.okres ?? (x < ZAKRESY.miesieczna[0] ? 'h' : x > ZAKRESY.godzinowa[1] ? 'm' : zaGodzine(wybrane) ? 'h' : 'm');
   const reka = k.reka ?? podanoNaReke(wybrane);
   return `${okres}${reka ? 'n' : 'b'}` as Za;
 }
@@ -317,7 +332,7 @@ export const MAKS_NAZWA_OFERTY = 24;
 export const oczyscNazweOferty = (t: string) => [...t.normalize('NFC').replace(/[^\p{L}\p{N} .-]/gu, ' ').replace(/\s+/g, ' ').trim()].slice(0, MAKS_NAZWA_OFERTY).join('').trim();
 
 /** Zakresy pól (włącznie). Na etacie najwyżej 40 godzin na tydzień: nadgodziny mają osobne zasady i kalkulator. */
-export const ZAKRESY = { godzinowa: [1, 1000], miesieczna: [100, MAKS_MIESIECZNIE], tydzienPraca: [1, 40], tydzienZlecenie: [1, 60], noc: [0, 500], premia: [0, 20_000], inne: [0, 5000], dojazd: [0, 240], koszt: [0, 5000], przerwa: [0, 240] } as const;
+export const ZAKRESY = { godzinowa: [1, 500], miesieczna: [100, MAKS_MIESIECZNIE], tydzienPraca: [1, 40], tydzienZlecenie: [1, 60], noc: [0, 500], premia: [0, 20_000], inne: [0, 5000], dojazd: [0, 240], koszt: [0, 5000], przerwa: [0, 240] } as const;
 const wZakresie = (x: number, [a, b]: readonly [number, number]) => Number.isFinite(x) && x >= a && x <= b;
 
 export type BladOferty = 'kwota' | 'tydzien' | 'noc' | 'premia' | 'inne' | 'dojazd' | 'koszt' | 'przerwa';
