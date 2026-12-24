@@ -161,12 +161,16 @@ test('ukryte pole dodatku za noc z błędem nie blokuje wyniku', async ({ page }
 test('telefon: nic w fokusie nie chowa się pod paskiem z wynikiem', async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 560 });
   await page.goto(ADRES);
+  // Na wejściu paska nie ma: pojawia się po pierwszej zmianie.
+  await expect(w(page, 'do-wyniku')).toBeHidden();
+  await page.locator('#a-kwota').fill('5600');
   await expect(w(page, 'do-wyniku')).toBeVisible();
   for (const d of await page.locator('[data-wiecej] summary').all()) await d.click();
   await page.getByRole('button', { name: 'Wyczyść przykład' }).focus();
   const zasloniete: string[] = [];
   for (let i = 0; i < 45; i++) {
     await page.keyboard.press('Tab');
+    await page.evaluate(() => new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r))));
     const x = await page.evaluate(() => {
       const e = document.activeElement as HTMLElement;
       const pasek = document.querySelector<HTMLElement>('[data-w="do-wyniku"]')!;

@@ -185,7 +185,8 @@ export function uruchomPorownanie(korzen: HTMLElement) {
     form.classList.toggle('kalkulator-zwiniety', zwiniety && !zle);
     w('zmien').hidden = !(zwiniety && !zle);
     w('szczegoly').hidden = zle;
-    w('do-wyniku').hidden = false;
+    // Pasek ma sens dopiero, gdy ktoś coś zmieni: na wejściu tylko zasłaniałby formularz.
+    w('do-wyniku').hidden = !ruszone;
     if (zle) {
       ostatnie = null;
       pisz(w('glowne'), '—');
@@ -316,6 +317,19 @@ export function uruchomPorownanie(korzen: HTMLElement) {
   // Wyjście ze strony w trakcie przerwy w pisaniu: adres ma mieć ostatnie dane.
   window.addEventListener('pagehide', () => czeka && (clearTimeout(czeka), poKwocie()));
   form.addEventListener('submit', (e) => e.preventDefault());
+
+  // Pole w fokusie nie chowa się pod paskiem (WCAG 2.4.11). Safari przy przewijaniu do fokusu pomija scroll-margin, więc
+  // odsuwamy stronę sami, po przewinięciu przeglądarki.
+  w('pola').addEventListener('focusin', (e) => {
+    const cel = e.target as HTMLElement;
+    const pasek = w('do-wyniku');
+    if (cel === pasek || pasek.hidden) return;
+    requestAnimationFrame(() => {
+      const nadmiar = (cel.closest('.przelacznik label') ?? cel).getBoundingClientRect().bottom + 12 - pasek.getBoundingClientRect().top;
+      // Pasek jest przyklejony tylko wtedy, gdy stoi przy dolnej krawędzi okna.
+      if (nadmiar > 0 && pasek.getBoundingClientRect().bottom > innerHeight - 2) scrollBy({ top: nadmiar });
+    });
+  });
 
   const pokaz = (id: string) => {
     const e = korzen.querySelector<HTMLElement>(id)!;

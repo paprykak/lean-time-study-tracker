@@ -147,7 +147,8 @@
     display: none;
   }
 }
-/* Nic w fokusie nie chowa się pod paskiem (WCAG 2.4.11): także przełączniki, rozwijane szczegóły i przyciski. */
+/* Nic w fokusie nie chowa się pod paskiem (WCAG 2.4.11): także przełączniki, rozwijane szczegóły i przyciski.
+   Safari pomija ten margines przy fokusie, dlatego jest jeszcze focusin w porownaj-oferty.ts. */
 [data-oferty] .kalkulator-pola :is(input, select, summary, button) {
   scroll-margin-bottom: 5rem;
 }
