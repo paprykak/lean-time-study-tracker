@@ -3,7 +3,7 @@
 // kilka zaległych wypłat, wpłaty częściowe, tabela okresów stóp i wzór wezwania do zapłaty.
 // Logika: src/lib/narzedzia/odsetki.ts (testy obok), stopy: src/data/stopy-odsetek.ts (następna stopa to jedna linijka).
 import StronaNarzedzia from '../../components/narzedzia/StronaNarzedzia.astro';
-import { grupyTabeli, policzOdsetki, procent, stopaNaDzien, tekstyWyniku, wezwanie, zGroszy, type Wejscie } from '../../lib/narzedzia/odsetki';
+import { grupyTabeli, odsetkiZaOkres, policzOdsetki, procent, stopaNaDzien, tekstyWyniku, wezwanie, zGroszy, type Wejscie } from '../../lib/narzedzia/odsetki';
 import { STOPY_ODSETEK, STOPY_SPRAWDZONO, stopaSetne } from '../../data/stopy-odsetek';
 import { dataPoPolsku, dodajDni, dzisWPolsce } from '../../lib/narzedzia/terminy';
 
@@ -12,6 +12,8 @@ const start: Wejscie = { wyplaty: [{ grosze: 500000, dzien: dodajDni(dzis, -30) 
 const r = policzOdsetki(start);
 const t = tekstyWyniku(r, start, 'brutto', dzis);
 const stopa = procent(stopaNaDzien(STOPY_SPRAWDZONO));
+const ostatnia = STOPY_ODSETEK[STOPY_ODSETEK.length - 1];
+const dziennie = zGroszy(odsetkiZaOkres(500000, stopaSetne(ostatnia), 1));
 const rok = policzOdsetki({ wyplaty: [{ grosze: 500000, dzien: '2025-12-10' }], doDnia: '2026-12-10' });
 const stopy = [...STOPY_ODSETEK].reverse();
 const adresMp = ([r, p]: readonly [number, number]) => `https://eli.gov.pl/eli/MP/${r}/${p}/ogl`;
@@ -19,11 +21,11 @@ const adresMp = ([r, p]: readonly [number, number]) => `https://eli.gov.pl/eli/M
 const faq = [
   {
     pytanie: 'Ile wynoszą odsetki za spóźnioną wypłatę?',
-    odpowiedz: `Tyle co odsetki ustawowe za opóźnienie: stopa referencyjna NBP i 5,5 punktu procentowego, od 5 marca 2026 r. razem ${stopa} rocznie (sprawdzone ${dataPoPolsku(STOPY_SPRAWDZONO)}). Od 5000 zł to około 1,27 zł za każdy dzień. Należą się także wtedy, gdy opóźnienie nie jest winą pracodawcy i gdy nie masz żadnej szkody (art. 481 § 1 Kodeksu cywilnego).`,
+    odpowiedz: `Tyle co odsetki ustawowe za opóźnienie: stopa referencyjna NBP i 5,5 punktu procentowego, od ${dataPoPolsku(ostatnia.od)} razem ${procent(stopaSetne(ostatnia))} rocznie (sprawdzone ${dataPoPolsku(STOPY_SPRAWDZONO)}). Od 5000 zł to około ${dziennie} za każdy dzień. Należą się także wtedy, gdy opóźnienie nie jest winą pracodawcy i gdy nie masz żadnej szkody (art. 481 § 1 Kodeksu cywilnego).`,
   },
   {
     pytanie: 'Od którego dnia liczyć odsetki od niezapłaconej pensji?',
-    odpowiedz: 'Od dnia po terminie wypłaty do dnia zapłaty włącznie. Termin wynika z regulaminu albo umowy i przypada najpóźniej 10. dnia następnego miesiąca (art. 85 § 2 Kodeksu pracy). Gdy ustalony dzień jest wolny od pracy, wypłata powinna przyjść w dniu poprzedzającym (§ 3), więc opóźnienie zaczyna się wcześniej.',
+    odpowiedz: 'Od dnia po terminie wypłaty do dnia zapłaty włącznie. Pensja płatna raz w miesiącu ma przyjść w ustalonym dniu, najpóźniej 10. dnia następnego miesiąca (art. 85 § 2 Kodeksu pracy). Premia kwartalna czy ekwiwalent za urlop mają własne terminy. Gdy ustalony dzień jest wolny od pracy, wypłata powinna przyjść w dniu poprzedzającym (§ 3), więc opóźnienie zaczyna się wcześniej.',
   },
   {
     pytanie: 'Czy odsetki od pensji liczy się od brutto czy netto?',
@@ -39,7 +41,7 @@ const faq = [
   },
   {
     pytanie: 'Czy można odejść z pracy bez wypowiedzenia, gdy pracodawca nie płaci?',
-    odpowiedz: 'Tak, gdy to ciężkie naruszenie podstawowych obowiązków wobec pracownika (art. 55 § 1¹ Kodeksu pracy). Masz na to miesiąc od dnia, w którym wiesz o naruszeniu, a oświadczenie musi być na piśmie i podawać przyczynę. Przysługuje też odszkodowanie. Uwaga: gdy sąd uzna takie odejście za nieuzasadnione, odszkodowania może żądać pracodawca (art. 61¹).',
+    odpowiedz: 'Tak, gdy to ciężkie naruszenie podstawowych obowiązków wobec pracownika (art. 55 § 1¹ Kodeksu pracy). Masz na to miesiąc od dnia, w którym wiesz o naruszeniu, a oświadczenie musi być na piśmie i podawać przyczynę. Przysługuje też odszkodowanie w wysokości wynagrodzenia za okres wypowiedzenia, a przy umowie na czas określony za czas do jej końca, nie więcej niż za okres wypowiedzenia. Uwaga: gdy sąd uzna takie odejście za nieuzasadnione, odszkodowania może żądać pracodawca (art. 61¹).',
   },
 ];
 ---
@@ -80,12 +82,12 @@ const faq = [
             </div>
             <div>
               <label for="o-wyplaty-dzien-1" class="meta">Dzień wypłaty</label>
-              <input id="o-wyplaty-dzien-1" data-pole="dzien" type="date" class="pole mt-1" min="2016-01-02" max="2100-12-31" value={start.wyplaty[0].dzien} data-dzis="-30" aria-describedby="o-dzien-opis o-blad-wyplaty" />
+              <input id="o-wyplaty-dzien-1" data-pole="dzien" type="date" class="pole mt-1" min="2015-12-31" max="2100-12-31" value={start.wyplaty[0].dzien} data-dzis="-30" aria-describedby="o-dzien-opis o-blad-wyplaty" />
             </div>
           </div>
         </fieldset>
       </div>
-      <p id="o-dzien-opis" class="meta mt-1">Dzień z regulaminu albo umowy, najpóźniej 10. dnia następnego miesiąca. Gdy jest wolny od pracy, sami go cofniemy.</p>
+      <p id="o-dzien-opis" class="meta mt-1">Dzień z regulaminu albo umowy. Pensja miesięczna: najpóźniej 10. dnia następnego miesiąca. Gdy jest wolny od pracy, sami go cofniemy.</p>
       <p id="o-blad-wyplaty" class="blad-pola mt-2" data-blad="wyplaty" role="alert" hidden></p>
       <button type="button" class="przycisk przycisk-obrys mt-3" data-dodaj="wyplaty">Dodaj kolejną wypłatę</button>
 
@@ -96,13 +98,13 @@ const faq = [
 
       <div class="mt-4">
         <label for="o-do" class="etykieta-pola" data-w="etykieta-do">Policz do dnia</label>
-        <input id="o-do" name="doDnia" type="date" data-dzis class="pole mt-1 max-w-56" min="2016-01-02" max="2100-12-31" value={dzis} aria-describedby="o-blad-dzien" />
+        <input id="o-do" name="doDnia" type="date" autocomplete="off" data-dzis class="pole mt-1 max-w-56" min="2016-01-02" max="2100-12-31" value={dzis} aria-describedby="o-blad-dzien" />
         <p id="o-blad-dzien" class="blad-pola" data-blad="dzien" role="alert" hidden></p>
       </div>
 
-      <fieldset class="mt-5">
+      <fieldset class="mt-5" aria-describedby="o-wplaty-opis o-blad-wplaty">
         <legend class="etykieta">Wpłaty częściowe</legend>
-        <p id="o-wplaty-opis" class="meta mt-1">Tylko gdy pracodawca zapłacił po terminie część kwoty. Wpisz ją tak samo jak wypłatę: brutto albo na rękę.</p>
+        <p id="o-wplaty-opis" class="meta mt-1">Tylko gdy pracodawca zapłacił po terminie część kwoty. Wpisz ją tak samo jak wypłatę: brutto albo na rękę. Zaliczamy ją na najstarszą wypłatę. Gdy pracodawca wskazał, za który miesiąc płaci (na przykład w tytule przelewu), policz tamtą wypłatę osobno, razem z tą wpłatą.</p>
         <div data-lista="wplaty"></div>
         <p id="o-blad-wplaty" class="blad-pola mt-2" data-blad="wplaty" role="alert" hidden></p>
         <button type="button" class="przycisk przycisk-obrys mt-3" data-dodaj="wplaty">Dodaj wpłatę</button>
@@ -146,8 +148,9 @@ const faq = [
           ))}
         </table>
       </div>
+      <p class="wynik-uwaga" data-w="stopa" hidden={!t.stopa}>{t.stopa}</p>
       <p class="wynik-uwaga" data-w="podstawa">{t.podstawa}</p>
-      <p class="meta mt-3">Stopę {stopa} sprawdziliśmy {dataPoPolsku(STOPY_SPRAWDZONO)} Zmienia się razem ze stopą referencyjną NBP.</p>
+      <p class="meta mt-3">Stopę {stopa} sprawdziliśmy {dataPoPolsku(STOPY_SPRAWDZONO)} Dla późniejszych dni przyjmujemy, że się nie zmieniła.</p>
       <noscript><p class="wynik-uwaga">Kalkulator liczy w przeglądarce i potrzebuje JavaScriptu. Wynik pokazuje 5000 zł spóźnione o miesiąc.</p></noscript>
     </div>
   </form>
@@ -172,7 +175,7 @@ const faq = [
         </div>
         <div>
           <label class="meta" data-etykieta="dzien"></label>
-          <input data-pole="dzien" type="date" class="pole mt-1" min="2016-01-02" max="2100-12-31" />
+          <input data-pole="dzien" type="date" class="pole mt-1" min="2015-12-31" max="2100-12-31" />
         </div>
       </div>
       <button type="button" class="link inline-flex min-h-11 items-center text-[0.9375rem]" data-usun></button>
@@ -185,13 +188,14 @@ const faq = [
       <li><strong>Wezwij do zapłaty na piśmie.</strong> Zostaw sobie kopię z datą wręczenia albo potwierdzenie nadania. Możesz też żądać wglądu w dokumenty, na podstawie których obliczono wynagrodzenie (art. 85 § 5 Kodeksu pracy).</li>
       <li><strong>Zawiadom Państwową Inspekcję Pracy.</strong> Inspektor może nakazać wypłatę należnego wynagrodzenia, a taki nakaz podlega natychmiastowemu wykonaniu (art. 11 ustawy o PIP). Niewypłacenie pensji w terminie to wykroczenie zagrożone grzywną od 2000 do 60 000 zł (art. 282 § 1 pkt 1 Kodeksu pracy).</li>
       <li><strong>Idź do sądu pracy.</strong> Gdy pracodawca kwestionuje dług, rozstrzyga sąd. Co wybrać, ile to kosztuje i który sąd jest właściwy, podpowie <a href="/narzedzia/sad-pracy-czy-pip">sąd pracy czy PIP</a>.</li>
-      <li><strong>Pilnuj 3 lat.</strong> Każda wypłata przedawnia się osobno (art. 291 § 1 Kodeksu pracy), a samo wezwanie do zapłaty nie przerywa biegu tego terminu. Daty policzy <a href="/narzedzia/przedawnienie-wynagrodzenia">kalkulator przedawnienia</a>.</li>
+      <li><strong>Pilnuj 3 lat.</strong> Każda wypłata przedawnia się osobno (art. 291 § 1 Kodeksu pracy), a samo wezwanie do zapłaty nie przerywa biegu tego terminu. Przerywa go na przykład pozew albo uznanie długu przez pracodawcę (art. 295 § 1). Daty policzy <a href="/narzedzia/przedawnienie-wynagrodzenia">kalkulator przedawnienia</a>.</li>
     </ol>
 
     <h2 id="odejscie">Odejście bez wypowiedzenia z winy pracodawcy</h2>
     <p>
       Gdy pracodawca ciężko narusza podstawowe obowiązki wobec pracownika, możesz rozwiązać umowę bez wypowiedzenia
-      i żądać odszkodowania w wysokości wynagrodzenia za okres wypowiedzenia (art. 55 § 1<sup>1</sup> Kodeksu pracy).
+      i żądać odszkodowania w wysokości wynagrodzenia za okres wypowiedzenia, a przy umowie na czas
+      określony za czas do jej końca, nie więcej niż za okres wypowiedzenia (art. 55 § 1<sup>1</sup> Kodeksu pracy).
       Sąd Najwyższy uznał, że robi tak pracodawca, który nie wypłaca w terminie całości wynagrodzenia, nawet gdy
       bez swojej winy nie ma na to pieniędzy (<a href="https://www.saos.org.pl/judgments/79612" rel="noopener">wyrok z 4 kwietnia 2000 r., I PKN 516/99</a>).
       Każdą sprawę sąd ocenia jednak osobno, a krótkie jednorazowe spóźnienie może nie wystarczyć.
@@ -205,18 +209,23 @@ const faq = [
     <h2 id="niewyplacalnosc">Gdy pracodawca jest niewypłacalny</h2>
     <p>
       Po ogłoszeniu upadłości i w innych przypadkach niewypłacalności z ustawy zaległe pensje może wypłacić Fundusz
-      Gwarantowanych Świadczeń Pracowniczych: za okres do 3 miesięcy, za każdy miesiąc najwyżej przeciętne miesięczne
+      Gwarantowanych Świadczeń Pracowniczych: za okres do 3 miesięcy bezpośrednio przed
+      niewypłacalnością albo przed końcem umowy, jeśli skończyła się najwyżej 12 miesięcy wcześniej. Za każdy miesiąc najwyżej przeciętne miesięczne
       wynagrodzenie z poprzedniego kwartału (art. 12 ust. 3 i art. 14 ust. 1 ustawy). Fundusz pokrywa należności
       główne, więc odsetek nie wypłaci (art. 12 ust. 2).
     </p>
     <p>
       Wykaz zaległości składa marszałkowi województwa pracodawca, syndyk albo zarządca w ciągu miesiąca od daty
-      niewypłacalności. Gdy tego nie zrobi, możesz złożyć własny wniosek, ale nie wcześniej niż 2 tygodnie po tym
+      niewypłacalności. Możesz też złożyć własny wniosek, nie wcześniej niż 2 tygodnie po tym
       terminie (art. 15 ust. 1 i art. 16). Jeśli firma faktycznie przestała działać na dłużej niż 2 miesiące, można
-      wnioskować o zaliczkę do wysokości płacy minimalnej (art. 12a).
+      wnioskować o zaliczkę do wysokości płacy minimalnej; nie dotyczy to firmy, która formalnie zawiesiła działalność (art. 12a).
     </p>
 
     <h2 id="jak-liczymy">Jak liczymy</h2>
+    <p>
+      Kalkulator jest dla umowy o pracę. Przy zleceniu stopa odsetek jest ta sama, ale inne są zasady terminu wypłaty,
+      przedawnienia i podatku.
+    </p>
     <p>
       Odsetki = kwota × stopa roczna × liczba dni : 365, osobno dla każdego okresu stopy. Przykład: 5000 zł z terminem
       10 grudnia 2025 r. to do 10 grudnia 2026 r. {rok.wyplaty[0].okresy.map((o) => `${o.dni} dni po ${procent(o.stopa)} (${zGroszy(o.odsetki)})`).join(' i ')}, razem {zGroszy(rok.odsetki)}.
@@ -226,11 +235,11 @@ const faq = [
       <li><strong>Dni.</strong> Liczymy od dnia po terminie wypłaty do dnia zapłaty włącznie. Gdy ustalony dzień jest wolny od pracy, bierzemy najbliższy wcześniejszy dzień pracy: art. 85 § 3 Kodeksu pracy mówi o dniu poprzedzającym i nie rozstrzyga, co gdy i on jest wolny.</li>
       <li><strong>Rok przestępny.</strong> Przepis podaje stopę roczną, ale nie mówi, przez ile dni ją dzielić. Dzielimy zawsze przez 365. Gdyby w roku przestępnym dzielić przez 366, odsetki byłyby niższe o około 0,3%.</li>
       <li><strong>Grosze.</strong> Przepis nie mówi też o zaokrąglaniu. Zaokrąglamy każdy wiersz tabeli do grosza i dodajemy wiersze, więc inny kalkulator może się różnić o kilka groszy.</li>
-      <li><strong>Brutto czy na rękę.</strong> Według <a href="https://www.saos.org.pl/judgments/81569" rel="noopener">uchwały Sądu Najwyższego z 19 września 2002 r., III PZP 18/02</a>, odsetki „przysługują pracownikowi za czas opóźnienia także w części, od której pracodawca odprowadził składki na ubezpieczenie społeczne i zdrowotne oraz zaliczkę na podatek dochodowy”. Inaczej orzekł na przykład <a href="https://www.saos.org.pl/judgments/256879" rel="noopener">Sąd Okręgowy w Gliwicach (IX Pa 64/16)</a>: gdy składki i podatek zostały odprowadzone, policzył odsetki od kwoty na rękę. Nie przesądzamy, jak zdecyduje sąd w Twojej sprawie, dlatego możesz policzyć oba warianty.</li>
-      <li><strong>Wpłaty częściowe.</strong> Zaliczamy je na najstarszą zaległą wypłatę (art. 451 § 3 Kodeksu cywilnego), a niższą kwotę liczymy od następnego dnia. Gdy pracodawca wskaże, za który miesiąc płaci, decyduje jego wskazanie (§ 1). W ramach tego długu możesz zaliczyć wpłatę najpierw na odsetki; Sąd Najwyższy potwierdził to przy spóźnionym wynagrodzeniu (<a href="https://www.saos.org.pl/judgments/78290" rel="noopener">wyrok z 7 maja 1998 r., I PKN 88/98</a>).</li>
+      <li><strong>Brutto czy na rękę.</strong> Według <a href="https://www.saos.org.pl/judgments/81569" rel="noopener">uchwały Sądu Najwyższego z 19 września 2002 r., III PZP 18/02</a>, odsetki „przysługują pracownikowi za czas opóźnienia także w części, od której pracodawca odprowadził składki na ubezpieczenie społeczne i zdrowotne oraz zaliczkę na podatek dochodowy od osób fizycznych”. Inaczej orzekł na przykład <a href="https://www.saos.org.pl/judgments/256879" rel="noopener">Sąd Okręgowy w Gliwicach (IX Pa 64/16)</a>: gdy składki i podatek zostały odprowadzone, policzył odsetki od kwoty na rękę. Nie przesądzamy, jak zdecyduje sąd w Twojej sprawie, dlatego możesz policzyć oba warianty.</li>
+      <li><strong>Wpłaty częściowe.</strong> Zaliczamy je na najstarszą zaległą wypłatę (art. 451 § 3 Kodeksu cywilnego), a niższą kwotę liczymy od następnego dnia. Gdy pracodawca wskaże, za który miesiąc płaci, decyduje jego wskazanie (§ 1): policz wtedy tamtą wypłatę osobno, razem z tą wpłatą. W ramach tego długu możesz zaliczyć wpłatę najpierw na odsetki; Sąd Najwyższy potwierdził to przy spóźnionym wynagrodzeniu (<a href="https://www.saos.org.pl/judgments/78290" rel="noopener">wyrok z 7 maja 1998 r., I PKN 88/98</a>).</li>
       <li><strong>Odsetki od odsetek.</strong> Nie liczymy ich. Można ich żądać dopiero od wniesienia pozwu o zaległe odsetki, chyba że po powstaniu zaległości obie strony zgodzą się doliczyć je do długu (art. 482 § 1 Kodeksu cywilnego).</li>
       <li><strong>Podatek.</strong> Odsetki od spóźnionej pensji z umowy o pracę są wolne od PIT (art. 21 ust. 1 pkt 95 ustawy o PIT).</li>
-      <li><strong>Przedawnienie.</strong> Odsetki przedawniają się za każdy dzień osobno, więc po 3 latach od terminu wypłaty zaczyna przepadać ich najstarsza część.</li>
+      <li><strong>Przedawnienie.</strong> Odsetki przedawniają się po 3 latach, osobno za każdy dzień. Gdy wypłata nadal nie przyszła, przedawniają się najpóźniej razem z nią (<a href="https://www.saos.org.pl/judgments/83183" rel="noopener">uchwała Sądu Najwyższego III CZP 42/04</a>, <a href="https://www.saos.org.pl/judgments/245112" rel="noopener">wyrok III PK 96/15</a>). Gdy przyszła po terminie, ale przed upływem 3 lat, przepadają stopniowo, od najstarszych dni.</li>
     </ul>
     <p>
       Nie wiesz, kiedy dokładnie miała przyjść wypłata? Sprawdź <a href="/narzedzia/termin-wyplaty-wynagrodzenia">terminy wypłaty w każdym miesiącu</a>.
@@ -345,8 +354,7 @@ const faq = [
       form.querySelector<HTMLElement>('[data-blok="zaliczanie"]')!.hidden = !pozycje('wplaty').length;
     };
 
-    const dodaj = (g: Grupa) => {
-      if (pozycje(g).length >= NAJWIECEJ_POZYCJI) return;
+    const nowyWiersz = (g: Grupa) => {
       const f = (wzor.content.firstElementChild as HTMLFieldSetElement).cloneNode(true) as HTMLFieldSetElement;
       numerPola += 1;
       for (const p of ['kwota', 'dzien'] as const) {
@@ -362,11 +370,48 @@ const faq = [
         ponumeruj(g);
         (poprzednia ? pole(poprzednia, 'kwota') : przyciskDodaj(g)).focus();
         przelicz();
+        zapamietaj();
       });
       lista(g).append(f);
       ponumeruj(g);
-      pole(f, 'kwota').focus();
+      return f;
+    };
+    const dodaj = (g: Grupa) => {
+      if (pozycje(g).length >= NAJWIECEJ_POZYCJI) return;
+      pole(nowyWiersz(g), 'kwota').focus();
       przelicz();
+      zapamietaj();
+    };
+
+    // Powrót „Wstecz” i odświeżenie: przeglądarka nie odtwarza dodanych wierszy, a sama połowa pól dałaby zły wynik.
+    // Pola pamięta wpis historii tej karty (history.state): nic nie trafia na serwer ani do pamięci strony.
+    const PROSTE = ['stan', 'rodzaj', 'zaliczanie'];
+    type Stan = { proste: string[]; soboty: boolean; doDnia: string } & Record<Grupa, [string, string][]>;
+    const soboty = form.elements.namedItem('soboty') as HTMLInputElement;
+    const doDnia = form.elements.namedItem('doDnia') as HTMLInputElement;
+    const zapamietaj = () => {
+      const wiersze = (g: Grupa) => pozycje(g).map((f): [string, string] => [pole(f, 'kwota').value, pole(f, 'dzien').value]);
+      const odsetki: Stan = {
+        proste: PROSTE.map(wartosc),
+        soboty: soboty.checked,
+        // „Dziś” zostaje „dziś”, także po powrocie następnego dnia.
+        doDnia: doDnia.value === dzisWPolsce() ? '' : doDnia.value,
+        wyplaty: wiersze('wyplaty'),
+        wplaty: wiersze('wplaty'),
+      };
+      history.replaceState({ ...history.state, odsetki }, '');
+    };
+    const odtworz = (s: Stan | undefined) => {
+      if (!s) return;
+      PROSTE.forEach((n, i) => ((form.elements.namedItem(n) as HTMLSelectElement).value = s.proste[i]));
+      soboty.checked = s.soboty;
+      if (s.doDnia) doDnia.value = s.doDnia;
+      for (const g of ['wyplaty', 'wplaty'] as const)
+        s[g].forEach(([kwota, dzien], i) => {
+          const f = pozycje(g)[i] ?? nowyWiersz(g);
+          pole(f, 'kwota').value = kwota;
+          pole(f, 'dzien').value = dzien;
+        });
     };
 
     /** Pusty dopisany wiersz to jeszcze nie błąd: pomijamy go, dopóki nic w nim nie ma. Pierwsza wypłata liczy się zawsze. */
@@ -415,18 +460,18 @@ const faq = [
         }
       }
       w('skopiowano').textContent = '';
-      form.querySelector<HTMLElement>('[data-blok="tabela"]')!.hidden = !wynik;
+      form.querySelector<HTMLElement>('[data-blok="tabela"]')!.hidden = !wynik?.naliczone;
       pismo.hidden = !wynik || wynik.odsetki + wynik.zostalo === 0;
       if (!wynik) {
         for (const k of ['odsetki', 'zostalo', 'razem', 'dziennie']) w(k).textContent = '—';
         w('opis').textContent = '';
-        for (const k of ['przesuniecia', 'przedawnienie', 'podstawa']) w(k).hidden = true;
+        for (const k of ['przesuniecia', 'przedawnienie', 'stopa', 'podstawa']) w(k).hidden = true;
         form.querySelector<HTMLElement>('[data-wiersz="odsetkiZaplacone"]')!.hidden = true;
         return;
       }
       const t = tekstyWyniku(wynik, dane, rodzaj, dzisWPolsce());
-      for (const k of ['odsetki', 'opis', 'zostalo', 'razem', 'dziennie', 'odsetkiZaplacone', 'przesuniecia', 'przedawnienie', 'podstawa'] as const) pisz(k, t[k]);
-      for (const k of ['przesuniecia', 'przedawnienie', 'podstawa'] as const) w(k).hidden = !t[k];
+      for (const k of ['odsetki', 'opis', 'zostalo', 'razem', 'dziennie', 'odsetkiZaplacone', 'przesuniecia', 'przedawnienie', 'stopa', 'podstawa'] as const) pisz(k, t[k]);
+      for (const k of ['przesuniecia', 'przedawnienie', 'stopa', 'podstawa'] as const) w(k).hidden = !t[k];
       for (const k of ['dziennie', 'odsetkiZaplacone'] as const) form.querySelector<HTMLElement>(`[data-wiersz="${k}"]`)!.hidden = !t[k];
       form.querySelector<HTMLElement>('[data-wiersz="razem"]')!.hidden = !wynik.zostalo;
       const tabela = form.querySelector<HTMLTableElement>('.odsetki-tabela')!;
@@ -463,9 +508,13 @@ const faq = [
       }
     });
     form.addEventListener('input', przelicz);
-    form.addEventListener('change', przelicz);
+    form.addEventListener('change', () => {
+      przelicz();
+      zapamietaj();
+    });
     form.addEventListener('submit', (e) => e.preventDefault());
     ustawDzisiejszeWartosci(form);
+    odtworz(history.state?.odsetki);
     liczPoPowrocie(przelicz);
     przelicz();
   }

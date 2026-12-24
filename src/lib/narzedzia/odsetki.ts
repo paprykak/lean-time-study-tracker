@@ -14,7 +14,7 @@
 //   spłaciła wszystkie wymagalne wypłaty. Drugi wariant: w ramach każdego długu najpierw odsetki, bo wierzyciel może tak
 //   zaliczyć wpłatę (art. 451 § 1 zd. 2 KC; SN I PKN 88/98 o spóźnionym wynagrodzeniu).
 // - ODSETEK OD ODSETEK nie liczymy: art. 482 § 1 KC pozwala na nie dopiero od wytoczenia o nie powództwa.
-import { STOPY_ODSETEK, stopaSetne, type StopaOdsetek } from '../../data/stopy-odsetek';
+import { DODATEK_PUNKTY, STOPY_ODSETEK, STOPY_SPRAWDZONO, stopaSetne, type StopaOdsetek } from '../../data/stopy-odsetek';
 import { odmiana } from '../redakcja';
 import { zl } from './format';
 import { koniecPrzedawnienia } from './przedawnienie';
@@ -92,9 +92,14 @@ export class BladDanych extends Error {
   }
 }
 
-/** Kwota wpisana ręcznie → grosze: „5000”, „5 000,50”. NaN także dla „5.000” (trzy cyfry po kropce to nie grosze). */
+/**
+ * Kwota wpisana ręcznie → grosze: „5000”, „5 000,50”, „5.000,00”, „5000 PLN”. NaN dla „5.000”: trzy cyfry po kropce
+ * mogą być tysiącami albo pomyłką, więc prosimy o jasny zapis zamiast zgadywać.
+ */
 export function kwotaNaGrosze(tekst: string): number {
-  const m = /^(\d{1,9})(?:[.,](\d{1,2}))?$/.exec(tekst.trim().replace(/zł$/i, '').replace(/\s/g, ''));
+  let s = tekst.replace(/\s/g, '').replace(/(?:zł|pln|złotych)\.?$/i, '').replace(/,-+$/, '');
+  if (/^\d{1,3}(?:\.\d{3})+,\d{1,2}$/.test(s)) s = s.replaceAll('.', '');
+  const m = /^(\d{1,12})(?:[.,](\d{1,2}))?$/.exec(s);
   return m ? Number(m[1]) * 100 + Number((m[2] ?? '').padEnd(2, '0')) : Number.NaN;
 }
 
@@ -138,15 +143,16 @@ const sprawdzKwote = (p: Pozycja, grupa: 'wyplaty' | 'wplaty', indeks: number) =
 export function policzOdsetki(w: Wejscie): Wynik {
   const { doDnia, zaplacona = false, zaliczanie = 'wyplata', sobotaWolna = true } = w;
   if (!poprawnaData(doDnia) || doDnia > '2100-12-31') throw new BladDanych(zaplacona ? 'Wpisz dzień zapłaty.' : 'Wpisz dzień, do którego liczymy.', { grupa: 'dzien' });
+  if (doDnia < PIERWSZY_DZIEN) throw new BladDanych('Liczymy odsetki za dni od 1 stycznia 2016 r.', { grupa: 'dzien' });
   if (!w.wyplaty.length) throw new RangeError('Brak wypłaty');
 
   const dlugi = w.wyplaty.map((p, indeks) => {
     sprawdzKwote(p, 'wyplaty', indeks);
     const gdzie = { grupa: 'wyplaty', indeks, pole: 'dzien' } as const;
     if (!poprawnaData(p.dzien)) throw new BladDanych('Wpisz dzień, w którym wypłata miała przyjść.', gdzie);
-    if (p.dzien <= PIERWSZY_DZIEN) throw new BladDanych('Liczymy dla wypłat z terminem po 1 stycznia 2016 r.', gdzie);
+    // Termin 31 grudnia 2015 r. (także po cofnięciu z 1–3 stycznia) daje odsetki od 1 stycznia 2016 r., od pierwszej stopy.
+    if (dodajDni(p.dzien, 1) < PIERWSZY_DZIEN) throw new BladDanych('Liczymy dla wypłat z terminem od 31 grudnia 2015 r.', gdzie);
     const termin = dzienWyplaty(p.dzien, sobotaWolna);
-    if (termin < PIERWSZY_DZIEN) throw new BladDanych('Liczymy dla wypłat z terminem po 1 stycznia 2016 r.', gdzie);
     if (termin >= doDnia)
       throw new BladDanych(`Ta wypłata nie jest spóźniona: jej termin to ${dataPoPolsku(termin)}, a liczymy do ${dataPoPolsku(doDnia)}`, gdzie);
     return { kwota: p.grosze, ustalony: p.dzien, termin, saldo: p.grosze, od: dodajDni(termin, 1), okresy: [] as Okres[], naliczone: 0, odsetkiZaplacone: 0 };
@@ -240,30 +246,53 @@ export interface TekstyWyniku {
   odsetkiZaplacone: string;
   przesuniecia: string;
   przedawnienie: string;
+  /** Ostrzeżenie, gdy liczymy ponad 30 dni po ostatnim sprawdzeniu stopy. */
+  stopa: string;
   podstawa: string;
+}
+
+/**
+ * Ostrzeżenie o 3 latach (art. 291 § 1 Kp). Odsetki przedawniają się za każdy dzień osobno, ale najpóźniej razem z wypłatą
+ * (uchwała SN III CZP 42/04, wyrok SN III PK 96/15), chyba że wypłata przyszła przed upływem jej 3 lat.
+ */
+function zdaniaOPrzedawnieniu(r: Wynik, naDzien: string): string {
+  const po = r.wyplaty.filter((x) => koniecPrzedawnienia(x.termin) < naDzien && (x.zostalo > 0 || x.naliczone > x.odsetkiZaplacone));
+  const zaplaconaPozno = (x: WynikWyplaty) => (x.okresy[x.okresy.length - 1]?.do ?? x.termin) > koniecPrzedawnienia(x.termin);
+  const zdanie = (lista: WynikWyplaty[], jedna: string, kilka: string) =>
+    lista.length
+      ? [`Od ${lista.length === 1 ? 'terminu wypłaty' : 'terminów wypłat'} minęły ponad 3 lata (${lista.map((x) => krotkaData(x.termin)).join(', ')}). Pracodawca może powołać się na przedawnienie ${lista.length === 1 ? jedna : kilka}.`]
+      : [];
+  return [
+    ...zdanie(po.filter((x) => x.zostalo > 0), 'i nie zapłacić tej wypłaty ani odsetek od niej', 'i nie zapłacić tych wypłat ani odsetek od nich'),
+    ...zdanie(po.filter((x) => !x.zostalo && zaplaconaPozno(x)), 'i nie zapłacić odsetek od niej', 'i nie zapłacić odsetek od nich'),
+    ...zdanie(po.filter((x) => !x.zostalo && !zaplaconaPozno(x)), 'odsetek za dni sprzed ponad 3 lat', 'odsetek za dni sprzed ponad 3 lat'),
+  ].join(' ');
 }
 
 export function tekstyWyniku(r: Wynik, w: Wejscie, rodzaj: RodzajKwoty, dzis: string): TekstyWyniku {
   const cofniete = r.wyplaty.filter((x) => x.termin !== x.ustalony);
   const naDzien = w.doDnia > dzis ? w.doDnia : dzis;
-  const stare = r.wyplaty.filter((x) => koniecPrzedawnienia(x.termin) < naDzien);
-  const najdluzej = Math.max(...r.wyplaty.map((x) => dniMiedzy(x.termin, w.doDnia)));
-  const [jedna] = r.wyplaty;
+  const okresy = r.wyplaty[0].okresy;
+  const ostatnia = stopaSetne(STOPY_ODSETEK[STOPY_ODSETEK.length - 1]);
+  const przyjeta = w.doDnia > dodajDni(STOPY_SPRAWDZONO, 30);
   return {
     odsetki: zGroszy(r.odsetki),
     opis:
       r.wyplaty.length === 1
-        ? `Za ${ileDniOpoznienia(najdluzej)}: od ${dataPoPolsku(dodajDni(jedna.termin, 1))} do ${dataPoPolsku(w.doDnia)}`
+        ? okresy.length
+          ? `Za ${ileDniOpoznienia(okresy.reduce((s, o) => s + o.dni, 0))}: od ${dataPoPolsku(okresy[0].od)} do ${dataPoPolsku(okresy[okresy.length - 1].do)}`
+          : 'Wypłata przyszła w terminie'
         : `Za ${odmiana(r.wyplaty.length, ['wypłatę', 'wypłaty', 'wypłat'])}, do ${dataPoPolsku(w.doDnia)}`,
-    zostalo: r.zostalo ? `${zGroszy(r.zostalo)} ${rodzaj === 'brutto' ? 'brutto' : 'na rękę'}` : 'zapłacona',
+    zostalo: r.zostalo ? `${zGroszy(r.zostalo)} ${rodzaj === 'brutto' ? 'brutto' : 'na rękę'}` : zGroszy(0),
     razem: zGroszy(r.zostalo + r.odsetki),
     dziennie: r.zostalo ? `${zGroszy(Math.round(r.dziennie))} przy stopie ${procent(stopaNaDzien(dodajDni(w.doDnia, 1)))}` : '',
     odsetkiZaplacone: r.odsetkiZaplacone ? zGroszy(r.odsetkiZaplacone) : '',
     przesuniecia: cofniete.length
       ? `Ustalony dzień jest wolny od pracy, więc wypłata miała przyjść wcześniej (art. 85 § 3 Kodeksu pracy): ${cofniete.map((x) => `${krotkaData(x.termin)} zamiast ${krotkaData(x.ustalony)}`).join(', ')}.`
       : '',
-    przedawnienie: stare.length
-      ? `Od terminu wypłaty minęły ponad 3 lata (${stare.map((x) => krotkaData(x.termin)).join(', ')}). Pracodawca może powołać się na przedawnienie i nie zapłacić tej wypłaty albo starszej części odsetek.`
+    przedawnienie: zdaniaOPrzedawnieniu(r, naDzien),
+    stopa: przyjeta
+      ? `Po ${dataPoPolsku(STOPY_SPRAWDZONO)} przyjmujemy ostatnią znaną nam stopę ${procent(ostatnia)}. Zanim wyślesz wezwanie, sprawdź na stronie NBP, czy stopa referencyjna nadal wynosi ${procent(ostatnia - DODATEK_PUNKTY * 100)}.`
       : '',
     podstawa:
       rodzaj === 'brutto'
@@ -296,6 +325,9 @@ export function wezwanie(r: Wynik, w: Wejscie, rodzaj: RodzajKwoty): string {
     r.zostalo
       ? `oraz odsetek ustawowych za opóźnienie (${przepis}). Odsetki do dnia ${dataPoPolsku(w.doDnia)} wynoszą ${zGroszy(r.odsetki)}. Za każdy następny dzień, aż do dnia zapłaty, należą się dalsze odsetki od niezapłaconej kwoty.`
       : `Razem do zapłaty: ${zGroszy(r.odsetki)} (${przepis}).`,
+    ...(w.zaliczanie === 'odsetki' && r.odsetkiZaplacone
+      ? [`Z otrzymanych wpłat zaliczam ${zGroszy(r.odsetkiZaplacone)} na zaległe odsetki (art. 451 § 1 Kodeksu cywilnego).`]
+      : []),
     '',
     'Proszę o zapłatę w ciągu 7 dni od otrzymania tego wezwania na rachunek, na który wpływa moje wynagrodzenie.',
     'Jeżeli zapłata nie nastąpi, skieruję sprawę do Państwowej Inspekcji Pracy albo do sądu pracy.',
@@ -311,7 +343,7 @@ export interface GrupaTabeli {
 
 /** Tabela okresów: grupa na każdą wypłatę, wiersz na każdą stopę i każdą kwotę, od której liczymy. */
 export const grupyTabeli = (r: Wynik): GrupaTabeli[] =>
-  r.wyplaty.map((x) => ({
+  r.wyplaty.filter((x) => x.okresy.length).map((x) => ({
     naglowek: `Wypłata z ${dataPoPolsku(x.termin)}`,
     okresy: x.okresy.map((o) => ({
       okres: o.dni === 1 ? krotkaData(o.od) : `${krotkaData(o.od)} – ${krotkaData(o.do)}`,

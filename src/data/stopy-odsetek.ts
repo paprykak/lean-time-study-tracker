@@ -5,7 +5,8 @@
 //
 // NASTĘPNA STOPA: dopisz jedną linijkę na końcu listy i zmień STOPY_SPRAWDZONO. `od` to dzień, od którego obowiązuje nowa
 // stopa referencyjna NBP, `ref` to ta stopa. Obwieszczenie wychodzi zwykle kilka tygodni później: do tego czasu wpisz
-// mp: null (stopa wynika wprost z ustawy), a potem uzupełnij publikator.
+// mp: null (stopa wynika wprost z ustawy), a potem uzupełnij publikator
+// i przepnij na niego wpis odsetkiOpoznienie2026 w src/data/prawo.ts (pilnuje tego test). Teksty strony biorą stopę stąd.
 
 export interface StopaOdsetek {
   /** Pierwszy dzień obowiązywania (RRRR-MM-DD). */

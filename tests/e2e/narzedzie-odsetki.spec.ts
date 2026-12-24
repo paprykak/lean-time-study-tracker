@@ -67,7 +67,7 @@ test('wypłata przyszła po terminie: tylko odsetki, także w wezwaniu', async (
   await page.getByLabel('Co z wypłatą').selectOption('spozniona');
   await expect(page.getByLabel('Dzień zapłaty')).toBeVisible();
   await expect(w(page, 'odsetki')).toHaveText(/^465,38\szł$/);
-  await expect(w(page, 'zostalo')).toHaveText('zapłacona');
+  await expect(w(page, 'zostalo')).toHaveText(/^0,00\szł$/);
   await expect(page.locator('[data-wiersz="dziennie"]')).toBeHidden();
   await expect(w(page, 'wezwanie')).toContainText(/Wzywam\sdo\szapłaty\sodsetek\sustawowych/);
   await expect(w(page, 'wezwanie')).toContainText(/Razem\sdo\szapłaty:\s465,38\szł/);
@@ -106,8 +106,51 @@ test('kopiowanie wezwania: tekst z wyniku i komunikat; bez schowka tekst jest za
 
 test('strona sprzed Nowego Roku otwarta 15 marca 2027 r.: liczymy do dziś, wypłata sprzed 30 dni', async ({ page }) => {
   await page.clock.setFixedTime(new Date('2027-03-15T10:00:00+01:00'));
+  // Świeże wejście: ponowne otwarcie tego samego adresu przeglądarka traktuje jak odświeżenie i pola zostają.
+  await page.goto('/narzedzia');
   await page.goto(ADRES);
   await expect(page.locator('#o-do')).toHaveValue('2027-03-15');
   await expect(pole(page, 'wyplaty', 0, 'dzien')).toHaveValue('2027-02-13');
   await expect(w(page, 'opis')).toContainText(/15\smarca\s2027/);
+});
+
+test('powrót „Wstecz” i odświeżenie: wszystkie pola i dodane wiersze zostają, „dziś” jest bieżące', async ({ page }) => {
+  await page.clock.setFixedTime(new Date('2026-12-31T10:00:00+01:00'));
+  // Świeże wejście: ponowne otwarcie tego samego adresu przeglądarka traktuje jak odświeżenie i pola zostają.
+  await page.goto('/narzedzia');
+  await page.goto(ADRES);
+  await pole(page, 'wyplaty', 0, 'kwota').fill('4111');
+  await pole(page, 'wyplaty', 0, 'dzien').fill('2026-02-10');
+  await page.getByRole('button', { name: 'Dodaj kolejną wypłatę' }).click();
+  await pole(page, 'wyplaty', 1, 'kwota').fill('3222');
+  await pole(page, 'wyplaty', 1, 'dzien').fill('2026-04-10');
+  await page.getByRole('button', { name: 'Dodaj wpłatę' }).click();
+  await pole(page, 'wplaty', 0, 'kwota').fill('1333');
+  await pole(page, 'wplaty', 0, 'dzien').fill('2026-05-04');
+  await page.getByLabel('Wpłatę zaliczamy').selectOption('odsetki');
+  await page.getByLabel('Kwoty wpisuję').selectOption('netto');
+  const sprawdz = async () => {
+    await expect(pole(page, 'wyplaty', 0, 'kwota')).toHaveValue('4111');
+    await expect(pole(page, 'wyplaty', 1, 'kwota')).toHaveValue('3222');
+    await expect(pole(page, 'wyplaty', 1, 'dzien')).toHaveValue('2026-04-10');
+    await expect(pole(page, 'wplaty', 0, 'kwota')).toHaveValue('1333');
+    await expect(page.getByLabel('Wpłatę zaliczamy')).toHaveValue('odsetki');
+    await expect(w(page, 'zostalo')).toContainText('na rękę');
+  };
+  await sprawdz();
+  const kwota = await w(page, 'odsetki').innerText();
+  await page.goto('/narzedzia');
+  await page.goBack();
+  await sprawdz();
+  await expect(w(page, 'odsetki')).toHaveText(kwota);
+  await page.clock.setFixedTime(new Date('2027-01-02T10:00:00+01:00'));
+  await page.reload();
+  await sprawdz();
+  await expect(page.locator('#o-do')).toHaveValue('2027-01-02');
+});
+
+test('ponad 30 dni po sprawdzeniu stopy: ostrzeżenie o przyjętej stopie', async ({ page }) => {
+  await expect(w(page, 'stopa')).toBeHidden();
+  await page.locator('#o-do').fill('2099-12-31');
+  await expect(w(page, 'stopa')).toContainText(/przyjmujemy\sostatnią\sznaną/);
 });
