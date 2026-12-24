@@ -1,0 +1,730 @@
+/* Kalendarz brygadowy: pasek cyklu, miejsca w cyklu, miesiące, tabela brygad, okna i kartka do druku.
+   Kolory zmian: rano jasne, popołudnie mocniejsze, noc ciemna. Litera jest zawsze, kolor tylko pomaga. */
+[data-grafik-brygady],
+.kartka {
+  --zmiana-rano: #ffe3cc;
+  --zmiana-popoludnie: #f5b184;
+  --zmiana-noc: var(--color-grafit);
+  --zmiana-urlop: #cfe8d9;
+  --zmiana-l4: #f3d3cf;
+}
+/* Fieldset domyślnie nie zwęża się poniżej treści i na telefonie rozpychał stronę. */
+[data-grafik-brygady] fieldset {
+  min-width: 0;
+}
+/* Atrybut hidden wygrywa z układami display niżej. */
+[data-grafik-brygady] [hidden] {
+  display: none !important;
+}
+.pasek,
+.legenda .znak,
+.znak {
+  font-weight: 700;
+}
+[data-z="R"].znak,
+[data-z="D"].znak,
+.pasek [data-z="R"],
+.pasek [data-z="D"],
+.miejsce[data-z="R"],
+.miejsce[data-z="D"],
+.dzien[data-z="R"],
+.dzien[data-z="D"],
+.dwa-tygodnie [data-z="R"],
+.dwa-tygodnie [data-z="D"],
+.tabela-brygad td[data-z="R"],
+.tabela-brygad td[data-z="D"] {
+  background: var(--zmiana-rano);
+  color: var(--color-tekst);
+}
+[data-z="P"].znak,
+.pasek [data-z="P"],
+.miejsce[data-z="P"],
+.dzien[data-z="P"],
+.dwa-tygodnie [data-z="P"],
+.tabela-brygad td[data-z="P"] {
+  background: var(--zmiana-popoludnie);
+  color: var(--color-tekst);
+}
+[data-z="N"].znak,
+.pasek [data-z="N"],
+.miejsce[data-z="N"],
+.dzien[data-z="N"],
+.dwa-tygodnie [data-z="N"],
+.tabela-brygad td[data-z="N"] {
+  background: var(--zmiana-noc);
+  color: #ffffff;
+}
+[data-z="U"].znak,
+.dzien[data-z="U"],
+.dwa-tygodnie [data-z="U"] {
+  background: var(--zmiana-urlop);
+  color: var(--color-tekst);
+}
+[data-z="L"].znak,
+.dzien[data-z="L"],
+.dwa-tygodnie [data-z="L"] {
+  background: var(--zmiana-l4);
+  color: var(--color-tekst);
+}
+/* Znak zmiany w legendzie, oknach i listach. */
+span.znak[data-z] {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  min-width: 1.75rem;
+  height: 1.75rem;
+  padding: 0 0.25rem;
+  border: 1px solid transparent;
+  border-radius: var(--radius-przycisk);
+  font-size: 0.875rem;
+}
+span.znak[data-z="W"] {
+  border-color: #8a939e;
+}
+
+/* Krok 2: cykle do wyboru */
+.cykle {
+  display: grid;
+  gap: 0.5rem;
+}
+.cykl-opcja {
+  display: flex;
+  gap: 0.75rem;
+  align-items: flex-start;
+  min-height: 2.75rem;
+  padding: 0.625rem 0.75rem;
+  border: 1px solid #8a939e;
+  border-radius: var(--radius-przycisk);
+  cursor: pointer;
+}
+.cykl-opcja:has(input:checked) {
+  border-color: var(--color-grafit);
+  box-shadow: inset 0 0 0 1px var(--color-grafit);
+}
+.cykl-opcja:has(input:focus-visible) {
+  outline: 3px solid var(--color-akcent);
+  outline-offset: 2px;
+}
+.cykl-opcja input {
+  flex: none;
+  width: 1.125rem;
+  height: 1.125rem;
+  margin-top: 0.125rem;
+  accent-color: var(--color-akcent-tekst);
+}
+.cykl-opcja > span {
+  flex: 1;
+  min-width: 0;
+}
+.cykl-opis {
+  display: block;
+  font-size: 0.9375rem;
+  font-weight: 600;
+  line-height: 1.35;
+}
+.pasek {
+  display: flex;
+  gap: 2px;
+  max-width: 24rem;
+  margin-top: 0.375rem;
+}
+/* Długie cykle (od 21 dni) i cykl własny w kilku rzędach; na wąskim telefonie każdy, żeby litera mieściła się w polu. */
+.pasek-dlugi {
+  display: grid;
+  grid-template-columns: repeat(14, minmax(0, 1fr));
+}
+@media (max-width: 23.99rem) {
+  .pasek,
+  .pasek-dlugi {
+    display: grid;
+    grid-template-columns: repeat(8, minmax(0, 1fr));
+    max-width: 12rem;
+  }
+}
+.pasek > span {
+  display: inline-flex;
+  flex: 1 1 0;
+  align-items: center;
+  justify-content: center;
+  min-width: 0;
+  max-width: 1.5rem;
+  height: 1.25rem;
+  border: 1px solid transparent;
+  font-size: 0.6875rem;
+  line-height: 1;
+}
+.pasek > [data-z="W"] {
+  border-color: var(--color-linia);
+  color: var(--color-tekst-drugi);
+}
+.dodaj-dni {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+.dodaj-dzien {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  min-height: 2.75rem;
+  padding: 0 0.75rem;
+  border: 1px solid #8a939e;
+  border-radius: var(--radius-przycisk);
+  background: var(--color-tlo);
+  font-size: 0.9375rem;
+  font-weight: 600;
+}
+.dodaj-dzien:disabled {
+  opacity: 0.5;
+}
+
+/* Krok 3: miejsca w cyklu */
+.miejsca {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(2.75rem, 1fr));
+  gap: 0.375rem;
+}
+.miejsce {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  min-height: 3rem;
+  border: 1px solid #8a939e;
+  border-radius: var(--radius-przycisk);
+  font-size: 1.0625rem;
+  font-weight: 700;
+  cursor: pointer;
+}
+.miejsca-tygodnie {
+  grid-template-columns: repeat(auto-fit, minmax(8rem, 1fr));
+}
+.miejsce:has(input:checked) {
+  outline: 3px solid var(--color-akcent);
+  outline-offset: 1px;
+}
+.miejsce:has(input:focus-visible) {
+  outline: 3px solid var(--color-grafit);
+  outline-offset: 2px;
+}
+
+/* Wynik: dwa tygodnie i przyciski */
+.dwa-tygodnie {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  gap: 0.25rem;
+}
+.dwa-tygodnie li {
+  display: grid;
+  justify-items: center;
+  padding: 0.25rem 0 0.375rem;
+  border: 1px solid #8a939e;
+  border-radius: var(--radius-przycisk);
+  background: var(--color-tlo);
+  line-height: 1.2;
+}
+.dwa-tygodnie li:first-child {
+  outline: 3px solid var(--color-akcent);
+  outline-offset: 1px;
+}
+.dwa-tygodnie .dt,
+.dwa-tygodnie .nr {
+  font-size: 0.75rem;
+}
+.dwa-tygodnie .znak {
+  font-size: 1.0625rem;
+}
+.akcje {
+  display: grid;
+  gap: 0.625rem;
+}
+.akcje:not(.akcje-poziomo) > :first-child {
+  grid-column: 1 / -1;
+}
+@media (min-width: 30rem) {
+  .akcje {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .akcje-poziomo {
+    display: flex;
+    flex-wrap: wrap;
+  }
+}
+.legenda {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem 1rem;
+  font-size: 0.875rem;
+}
+.legenda li {
+  display: flex;
+  align-items: center;
+  gap: 0.375rem;
+}
+
+/* Rok: miesiące */
+/* Na telefonie miesiące przesuwa się palcem w bok (widać brzeg następnego), na szerszym ekranie są siatką. */
+.miesiace {
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: min(88%, 24rem);
+  gap: 1rem;
+  padding: 4px 4px 0.75rem;
+  margin-inline: -4px;
+  overflow-x: auto;
+  scroll-snap-type: x mandatory;
+  overscroll-behavior-x: contain;
+}
+.miesiac {
+  scroll-snap-align: start;
+  scroll-margin-left: 4px;
+}
+@media (min-width: 44rem) {
+  .miesiace {
+    grid-auto-flow: row;
+    grid-auto-columns: auto;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 1.75rem 2rem;
+    overflow-x: visible;
+  }
+}
+.krok-miesiaca {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 2.75rem;
+  height: 2.75rem;
+  border: 1px solid var(--color-grafit);
+  border-radius: var(--radius-przycisk);
+  background: var(--color-tlo);
+  font-size: 1.25rem;
+}
+@media (min-width: 44rem) {
+  .krok-miesiaca {
+    display: none;
+  }
+}
+@media (min-width: 72rem) {
+  .miesiace {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+.miesiac-nazwa {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 0.75rem;
+  padding-bottom: 0.25rem;
+  border-bottom: 2px solid var(--color-grafit);
+  font-family: var(--font-display);
+  font-size: 1.125rem;
+  font-weight: 700;
+}
+.miesiac-suma {
+  font-family: var(--font-sans);
+  font-size: 0.8125rem;
+  font-weight: 400;
+  color: var(--color-tekst-drugi);
+}
+.siatka {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  gap: 2px;
+  margin-top: 0.375rem;
+}
+.naglowek-dnia {
+  font-size: 0.75rem;
+  font-weight: 700;
+  text-align: center;
+  color: var(--color-tekst-drugi);
+}
+.dzien {
+  position: relative;
+  display: grid;
+  justify-items: center;
+  align-content: center;
+  min-height: 2.75rem;
+  border: 1px solid var(--color-linia);
+  background: var(--color-tlo);
+  line-height: 1.15;
+  cursor: pointer;
+}
+.dzien .nr {
+  font-size: 0.75rem;
+}
+.dzien .znak {
+  font-size: 0.9375rem;
+}
+.dzien[data-z="W"] .znak {
+  font-weight: 400;
+  color: var(--color-tekst-drugi);
+}
+.dzien.swieto .nr {
+  font-weight: 700;
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+.dzien.zmieniony::after {
+  content: "";
+  position: absolute;
+  top: 3px;
+  right: 3px;
+  width: 0.4375rem;
+  height: 0.4375rem;
+  border: 1px solid #ffffff;
+  border-radius: 50%;
+  background: var(--color-akcent);
+}
+.dzien[aria-current="date"] {
+  outline: 3px solid var(--color-akcent);
+  outline-offset: -1px;
+  z-index: 1;
+}
+.dzien:focus-visible {
+  outline: 3px solid var(--color-grafit);
+  outline-offset: 1px;
+  z-index: 2;
+}
+
+/* Rok w liczbach */
+.kafle {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.75rem;
+}
+@media (min-width: 40rem) {
+  .kafle {
+    grid-template-columns: repeat(auto-fit, minmax(8.5rem, 1fr));
+  }
+}
+.kafle > div {
+  display: flex;
+  flex-direction: column-reverse;
+  justify-content: flex-end;
+  padding: 0.75rem;
+  border-top: 2px solid var(--color-grafit);
+  background: var(--color-tlo-szare);
+}
+.kafle dt {
+  font-size: 0.875rem;
+  color: var(--color-tekst-drugi);
+}
+.kafle dd {
+  font-family: var(--font-display);
+  font-size: 1.75rem;
+  font-weight: 700;
+  line-height: 1.1;
+}
+.swieta-lista {
+  display: grid;
+  gap: 0.375rem 2rem;
+  font-size: 0.9375rem;
+}
+@media (min-width: 44rem) {
+  .swieta-lista {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+.swieta-lista li {
+  display: flex;
+  align-items: center;
+  gap: 0.625rem;
+}
+
+/* Tabele: przewijają się w bok wewnątrz ramki, strona nie */
+.tabela-przewijana {
+  overflow-x: auto;
+}
+.tabela-grafiku {
+  width: 100%;
+  font-size: 0.9375rem;
+  border-collapse: collapse;
+}
+.tabela-grafiku th,
+.tabela-grafiku td {
+  padding: 0.5rem 0.75rem;
+  border-bottom: 1px solid var(--color-linia);
+  text-align: right;
+}
+.tabela-grafiku th:first-child {
+  text-align: left;
+}
+.tabela-brygad {
+  border-collapse: separate;
+  border-spacing: 2px;
+  font-size: 0.8125rem;
+}
+.tabela-brygad th[scope="row"],
+.tabela-brygad thead th:first-child {
+  position: sticky;
+  left: 0;
+  z-index: 1;
+  min-width: 4.5rem;
+  padding-right: 0.5rem;
+  background: var(--color-tlo);
+  text-align: left;
+}
+.tabela-brygad thead th span {
+  display: block;
+  font-weight: 400;
+  line-height: 1.2;
+}
+.tabela-brygad thead th[data-swieto] span {
+  font-weight: 700;
+  text-decoration: underline;
+}
+.tabela-brygad td {
+  min-width: 1.75rem;
+  height: 1.75rem;
+  border: 1px solid var(--color-linia);
+  font-weight: 700;
+  text-align: center;
+}
+.tabela-brygad td[data-z="W"] {
+  font-weight: 400;
+  color: var(--color-tekst-drugi);
+}
+.tabela-brygad tr[data-moja] th {
+  text-decoration: underline;
+  text-decoration-color: var(--color-akcent);
+  text-decoration-thickness: 3px;
+  text-underline-offset: 3px;
+}
+.nazwy-brygad {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(8rem, 1fr));
+  gap: 0.75rem;
+  max-width: 48rem;
+}
+
+/* Link od brygady: wybór swojej */
+.wybor-brygady {
+  padding: 1.25rem;
+  border: 1px solid var(--color-linia);
+  border-top: 3px solid var(--color-grafit);
+}
+.brygady-przyciski {
+  display: grid;
+  gap: 0.625rem;
+}
+@media (min-width: 40rem) {
+  .brygady-przyciski {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+.brygada,
+.wybor {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  min-height: 3.5rem;
+  padding: 0.5rem 0.875rem;
+  border: 1px solid #8a939e;
+  border-radius: var(--radius-przycisk);
+  background: var(--color-tlo);
+  text-align: left;
+}
+.wybor {
+  min-height: 2.75rem;
+  font-weight: 600;
+}
+.wybor[aria-pressed="true"] {
+  border-color: var(--color-grafit);
+  box-shadow: inset 0 0 0 1px var(--color-grafit);
+}
+.wybor-dnia {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.5rem;
+}
+
+/* Okna: na telefonie przy dolnej krawędzi, pod kciukiem */
+.okno {
+  width: min(28rem, 100vw);
+  max-width: 100vw;
+  max-height: 92dvh;
+  margin: auto auto 0;
+  padding: 1.25rem;
+  border: 0;
+  border-top: 3px solid var(--color-grafit);
+  background: var(--color-tlo);
+  color: var(--color-tekst);
+}
+@media (min-width: 40rem) {
+  .okno {
+    margin: auto;
+  }
+}
+.okno::backdrop {
+  background: rgb(17 22 29 / 0.6);
+}
+.kod-qr {
+  max-width: 17rem;
+  margin-inline: auto;
+}
+.kod-qr svg {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+/* Kartka do druku: na ekranie niewidoczna, na papierze jedyna */
+.kartka {
+  display: none;
+}
+@media print {
+  .druk-grafiku > :not(.kartka) {
+    display: none !important;
+  }
+  @page {
+    size: A4 portrait;
+    margin: 9mm;
+  }
+  .druk-grafiku .kartka {
+    display: block;
+    color: #000000;
+    font-size: 8.5pt;
+    line-height: 1.25;
+    print-color-adjust: exact;
+    -webkit-print-color-adjust: exact;
+  }
+  .kartka-naglowek {
+    display: flex;
+    justify-content: space-between;
+    gap: 8mm;
+    align-items: flex-end;
+    margin-bottom: 3mm;
+  }
+  .kartka-tytul {
+    font-family: var(--font-display);
+    font-size: 17pt;
+    font-weight: 700;
+    line-height: 1.15;
+  }
+  .kartka-kod {
+    display: flex;
+    flex: none;
+    gap: 3mm;
+    align-items: center;
+    width: 62mm;
+    font-weight: 600;
+  }
+  .kartka-kod svg {
+    flex: none;
+    width: 28mm;
+    height: 28mm;
+  }
+  .kartka-stopka {
+    margin-top: 2.5mm;
+    font-size: 7pt;
+  }
+  .kartka [data-z="R"],
+  .kartka [data-z="D"] {
+    background: var(--zmiana-rano);
+  }
+  .kartka [data-z="P"] {
+    background: var(--zmiana-popoludnie);
+  }
+  .kartka [data-z="N"] {
+    background: var(--zmiana-noc);
+    color: #ffffff;
+  }
+  .kartka [data-z="U"] {
+    background: var(--zmiana-urlop);
+  }
+  .kartka [data-z="L"] {
+    background: var(--zmiana-l4);
+  }
+  .kartka .swieto {
+    text-decoration: underline;
+  }
+  .kartka-rok {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 4mm 5mm;
+  }
+  .kartka-miesiac {
+    border-bottom: 0.4mm solid #000000;
+    font-size: 10pt;
+    font-weight: 700;
+  }
+  .kartka-siatka {
+    display: grid;
+    grid-template-columns: repeat(7, minmax(0, 1fr));
+    gap: 0.3mm;
+    margin-top: 0.6mm;
+  }
+  .kartka-dt {
+    font-size: 6.5pt;
+    text-align: center;
+  }
+  .kartka-dzien {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    height: 8.2mm;
+    border: 0.15mm solid #9aa3ad;
+    line-height: 1.05;
+  }
+  .kartka-dzien small {
+    font-size: 6.5pt;
+  }
+  .kartka-dzien b {
+    font-size: 9pt;
+  }
+  .kartka-dzien[data-z="W"] b {
+    font-weight: 400;
+  }
+  .kartka-tabela {
+    width: 100%;
+    border-collapse: collapse;
+    table-layout: fixed;
+    font-size: 7pt;
+  }
+  .kartka-tabela th {
+    width: 21mm;
+    padding-right: 1mm;
+    overflow: hidden;
+    text-align: left;
+    white-space: nowrap;
+  }
+  /* Wysokość wiersza według liczby brygad, żeby rok zawsze wypełniał jedną kartkę. */
+  .kartka-tabela td {
+    height: 4.05mm;
+    border: 0.1mm solid #9aa3ad;
+    text-align: center;
+    font-weight: 700;
+    line-height: 1;
+  }
+  .kartka-tabela td[data-z="W"] {
+    color: #6b7480;
+    font-weight: 400;
+  }
+  .kartka-tabela-5 td {
+    height: 3.15mm;
+    font-size: 6.5pt;
+  }
+  .kartka-tabela-3 td,
+  .kartka-tabela-2 td {
+    height: 4.6mm;
+    font-size: 8pt;
+  }
+  .kartka-dni th {
+    font-size: 8pt;
+  }
+  .kartka-tabela .kartka-dni td {
+    height: 3.3mm;
+    font-size: 7pt;
+    border-color: transparent;
+    font-weight: 400;
+  }
+  .kartka-tabela .pusty {
+    border-color: transparent;
+  }
+  .kartka-tabela tbody {
+    break-inside: avoid;
+  }
+}

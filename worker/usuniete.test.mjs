@@ -26,6 +26,12 @@ describe('usunięte adresy (410 i 301)', () => {
     expect(odp.headers.get('Location')).toBe('https://rytmhali.pl/narzedzia/kontrola-grafiku?utm_source=x');
   });
 
+  it('krótki adres /grafik prowadzi do kalendarza brygadowego', () => {
+    expect(usuniety('/grafik')).toEqual({ 301: '/narzedzia/kalendarz-brygadowy' });
+    expect(usuniety('/grafik/')).toEqual({ 301: '/narzedzia/kalendarz-brygadowy' });
+    expect(usuniety('/grafiki')).toBeNull();
+  });
+
   it('gałęzie działów, tematów, autorów, materiałów, plików i okładek: 410; HEAD bez treści', async () => {
     for (const s of ['/dzial/produkcja', '/dzial/produkcja/2', '/dzial/produkcja/rss.xml', '/temat/oee', '/autor/patryk-korpyta', '/do-pobrania', '/do-pobrania/karta-definicji-oee', '/pobierz/test-prognozy.xlsx', '/okladki/oee-85-procent.jpg', '/rss.xml']) {
       expect(usuniety(s), s).toBe(410);

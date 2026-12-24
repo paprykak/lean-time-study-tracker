@@ -387,6 +387,10 @@ describe('wyszukiwarka narzędzi: zmiany 2027 (runda 11)', () => {
     for (const q of ['rezygnacja z PPK', 'autozapis PPK 2027', 'ppk 2027']) expect(pierwszy(q), q).toBe('kalkulator-ppk');
     expect(pierwszy('renta z tytułu niezdolności do pracy')).toBe('renta-z-tytulu-niezdolnosci-do-pracy');
   });
+  it('kalendarz brygadowy: pytania o grafik na rok, a kontrola grafiku i 12 godzin zostają przy swoich', () => {
+    for (const q of ['kalendarz 4 brygadowy 2027', 'grafik 4 brygadowy 8 godzinny 2027', 'kalendarz 5 brygadowy', 'kalendarz zmianowy 2027', 'czterobrygadówka', 'brygada', 'jaką mam zmianę']) expect(pierwszy(q), q).toBe('kalendarz-brygadowy');
+    for (const [q, slug] of [['kontrola grafiku', 'kontrola-grafiku'], ['odpoczynek między zmianami', 'kontrola-grafiku'], ['nocna zmiana', 'dodatek-za-prace-w-nocy'], ['dni wolne 2027', 'dni-wolne-od-pracy'], ['system równoważny', 'rownowazny-czas-pracy']]) expect(pierwszy(q), q).toBe(slug);
+  });
   it('„zmiana” w grafiku i zmiana umowy zostają przy swoich narzędziach', () => {
     for (const q of ['nocna zmiana', 'zmiana grafiku', 'wypowiedzenie zmieniające', 'zmiana warunków umowy', 'płaca minimalna 2027', 'L4', '12 godzinna zmiana']) expect(pierwszy(q), q).not.toBe('zmiany-w-prawie-pracy-2027');
   });

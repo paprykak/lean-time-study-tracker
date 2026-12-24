@@ -1001,6 +1001,14 @@ export const NARZEDZIA: Narzedzie[] = [
     sprawdzono: '2026-12-24',
   },
   {
+    slug: 'kalendarz-brygadowy',
+    nazwa: 'Kalendarz brygadowy na cały rok',
+    krotko: 'Grafik 4 i 5 brygad, zmiany 8 i 12 h: dotknij swojej zmiany i masz cały rok w telefonie, na kartce i w linku.',
+    kategoria: 'czas-pracy',
+    przepisy: ['kodeksPracy', 'dniWolne'],
+    sprawdzono: '2026-12-24',
+  },
+  {
     slug: 'przerwy-w-pracy',
     nazwa: 'Przerwy w pracy',
     krotko: 'Ile przerw przy zmianie 8 i 12 godzin, które są płatne, przy monitorze, na karmienie, dla młodocianych.',

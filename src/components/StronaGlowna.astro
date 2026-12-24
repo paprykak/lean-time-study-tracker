@@ -14,6 +14,8 @@ import { CZESTO_SZUKANE, NAJCZESTSZE, SLOWA_KATEGORII } from '../data/sprawy';
 import { indeksNarzedzi } from '../lib/indeks-narzedzi';
 import { odmiana } from '../lib/redakcja';
 import { dataDluga } from '../lib/daty';
+import { SYSTEMY, domyslnyRok } from '../lib/narzedzia/brygady';
+import { dzisWPolsce } from '../lib/narzedzia/terminy';
 
 const kategorie = (Object.keys(KATEGORIE) as KategoriaNarzedzia[])
   .map((k) => ({ klucz: k, ...KATEGORIE[k], narzedzia: NARZEDZIA.filter((n) => n.kategoria === k) }))
@@ -22,6 +24,7 @@ const sprawy = NAJCZESTSZE.map((s) => ({ ...s, narzedzie: narzedzie(s.slug) }));
 const pytan = indeksNarzedzi().reduce((suma, w) => suma + w.p.length, 0);
 const ostatnie = NARZEDZIA.map((n) => n.sprawdzono).sort().at(-1)!;
 const lead = `Wpisz swoją sprawę. ${odmiana(NARZEDZIA.length, ['kalkulator i ściąga', 'kalkulatory i ściągi', 'kalkulatorów i ściąg'])} z prawa pracy i BHP dla produkcji, magazynu i logistyki, a w nich ${odmiana(pytan, ['odpowiedź', 'odpowiedzi', 'odpowiedzi'])} na pytania z hali.`;
+const rokGrafiku = domyslnyRok(dzisWPolsce());
 ---
 <section aria-labelledby="glowna-tytul" class="bg-tlo-szare">
   <div class="kontener grid gap-8 py-8 md:py-12 lg:grid-cols-[minmax(0,8fr)_minmax(0,4fr)] lg:gap-12">
@@ -52,6 +55,16 @@ const lead = `Wpisz swoją sprawę. ${odmiana(NARZEDZIA.length, ['kalkulator i �
 </section>
 
 <div class="kontener">
+  <a href={adresNarzedzia('kalendarz-brygadowy')} class="grafik-roku mt-8 md:mt-10">
+    <span class="min-w-0">
+      <span class="kategoria block">Pracujesz na zmiany?</span>
+      <span class="grafik-tytul">Kalendarz brygadowy {rokGrafiku}</span>
+      <span class="grafik-opis"><Tekst t="Dotknij swojej dzisiejszej zmiany i masz grafik na cały rok: w telefonie, na kartce i jako link dla brygady." /></span>
+      <span class="grafik-pasek" aria-hidden="true">{[...SYSTEMY[0].cykl].map((k) => <span data-z={k}>{k}</span>)}</span>
+    </span>
+    <Ikona nazwa="strzalka" rozmiar={24} class="shrink-0 text-akcent-tekst" />
+  </a>
+
   <section aria-labelledby="najczestsze" class="mt-10 md:mt-12">
     <h2 id="najczestsze" class="naglowek-sekcji">Najczęstsze sprawy z hali</h2>
     <ul class="mt-2 grid gap-x-8 md:grid-cols-2">
@@ -141,6 +154,63 @@ const lead = `Wpisz swoją sprawę. ${odmiana(NARZEDZIA.length, ['kalkulator i �
     border: 1px solid var(--color-linia);
     border-top: 3px solid var(--color-grafit);
     background: var(--color-tlo);
+  }
+  .grafik-roku {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+    padding: 1.25rem;
+    border: 1px solid var(--color-linia);
+    border-top: 3px solid var(--color-akcent);
+  }
+  .grafik-tytul {
+    display: block;
+    margin-top: 0.25rem;
+    font-family: var(--font-display);
+    font-size: 1.5rem;
+    font-weight: 700;
+    line-height: 1.2;
+    color: var(--color-tekst);
+  }
+  .grafik-roku:hover .grafik-tytul {
+    color: var(--color-akcent-tekst);
+    text-decoration: underline;
+    text-underline-offset: 3px;
+  }
+  .grafik-opis {
+    display: block;
+    max-width: 60ch;
+    margin-top: 0.375rem;
+  }
+  .grafik-pasek {
+    display: flex;
+    gap: 2px;
+    max-width: 28rem;
+    margin-top: 0.75rem;
+  }
+  .grafik-pasek > span {
+    flex: 1 1 0;
+    min-width: 0;
+    height: 1.5rem;
+    border: 1px solid var(--color-linia);
+    font-size: 0.75rem;
+    font-weight: 700;
+    line-height: 1.375rem;
+    text-align: center;
+    color: var(--color-tekst-drugi);
+  }
+  .grafik-pasek > [data-z="R"] {
+    background: #ffe3cc;
+    color: var(--color-tekst);
+  }
+  .grafik-pasek > [data-z="P"] {
+    background: #f5b184;
+    color: var(--color-tekst);
+  }
+  .grafik-pasek > [data-z="N"] {
+    background: var(--color-grafit);
+    color: #ffffff;
   }
   .podpowiedz {
     display: inline-flex;

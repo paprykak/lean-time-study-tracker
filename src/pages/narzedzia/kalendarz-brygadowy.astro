@@ -1,0 +1,268 @@
+---
+// Kalendarz brygadowy: grafik zmian na cały rok, w telefonie, do druku i jako link albo kod QR dla całej brygady.
+// Projekt i zasady: prompty/03-grafik-brygady.md. Logika: src/lib/narzedzia/brygady.ts i brygady-ics.ts (testy obok),
+// ekran: src/components/narzedzia/kalendarz-brygadowy.ts, style: kalendarz-brygadowy.css.
+import StronaNarzedzia from '../../components/narzedzia/StronaNarzedzia.astro';
+import '../../components/narzedzia/kalendarz-brygadowy.css';
+import { GRUPY, MAKS_NAZWA, SYSTEMY, cyklAWymiar, domyslnyRok, godzinTygodniowo, type Grupa } from '../../lib/narzedzia/brygady';
+import { liczba } from '../../lib/narzedzia/format';
+import { dzisWPolsce } from '../../lib/narzedzia/terminy';
+
+const dzis = dzisWPolsce();
+const rok = domyslnyRok(dzis);
+const grupy = Object.entries(GRUPY) as [Grupa, string][];
+const grupyZCyklem = grupy.filter(([g]) => g !== 'wlasny');
+const cztery = cyklAWymiar(SYSTEMY[0], `${rok}-01-04`, rok);
+
+const faq = [
+  {
+    pytanie: 'Ile godzin pracuje się w systemie czterobrygadowym?',
+    odpowiedz: `Sam cykl daje przeciętnie 42 godziny tygodniowo: 12 zmian po 8 godzin na 16 dni. Norma to przeciętnie 40 godzin w okresie rozliczeniowym (art. 129 § 1 Kodeksu pracy), a w ruchu ciągłym najwyżej 43 godziny przy okresie do 4 tygodni (art. 138 § 1). Dlatego do cyklu brygady każdy dostaje w swoim grafiku dodatkowe dni wolne. W kalendarzu wpiszesz je, dotykając dnia.`,
+  },
+  {
+    pytanie: 'Czy grafik z tego kalendarza jest wiążący?',
+    odpowiedz: 'Nie. Wiąże Cię rozkład czasu pracy od pracodawcy. Masz go dostać co najmniej na tydzień przed początkiem okresu, na który został ułożony, a układa się go co najmniej na miesiąc (art. 129 § 3 Kodeksu pracy). Kalendarz pokazuje, jak wypada cykl Twojej brygady, więc przydaje się do planowania dalej niż sięga grafik z zakładu.',
+  },
+  {
+    pytanie: 'Czy w systemie brygadowym święta są wolne?',
+    odpowiedz: 'Nie zawsze. W ruchu ciągłym praca w niedziele i święta jest dozwolona (art. 151¹⁰ pkt 2 Kodeksu pracy), więc kalendarz zostawia zmianę z cyklu. Za pracę w święto należy się inny dzień wolny w okresie rozliczeniowym, a za niedzielę w ciągu 6 dni przed nią albo po niej (art. 151¹¹ § 1).',
+  },
+  {
+    pytanie: 'Jak dodać zmiany do kalendarza w telefonie?',
+    odpowiedz: 'Wybierz „Do kalendarza w telefonie”. Na iPhonie otwórz pobrany plik i dodaj wydarzenia. Na Androidzie otwórz plik w aplikacji kalendarza, która wczytuje pliki .ics. Kalendarz Google wczytuje je na komputerze: Ustawienia, potem Importuj i eksportuj. Zmiany są w pliku seriami, więc usuniesz je kilkunastoma ruchami.',
+  },
+  {
+    pytanie: 'Dlaczego kalendarz nie podaje kwoty na pasku wypłaty?',
+    odpowiedz: 'Bo z samego grafiku nie da się jej wyliczyć. Część nadgodzin wychodzi dopiero po zamknięciu okresu rozliczeniowego, a wypłatę zmieniają też premia, urlop i L4. Kalendarz podaje godziny, nocki, niedziele i święta w każdym miesiącu, a kwoty policzysz z nich w kalkulatorach wypłaty i dodatku za pracę w nocy.',
+  },
+];
+---
+<StronaNarzedzia
+  slug="kalendarz-brygadowy"
+  tytul={`Kalendarz brygadowy ${rok}: 4 i 5 brygad`}
+  opis={`Kalendarz czterobrygadowy i pięciobrygadowy na ${rok} rok: dotknij swojej zmiany i masz grafik w telefonie, do druku i jako link dla brygady. Bez konta.`}
+  h1={`Kalendarz brygadowy ${rok}`}
+  lead="Wybierz cykl i dotknij zmiany, którą masz dziś. Dostaniesz swój grafik na cały rok: w telefonie, na kartce i jako link dla brygady."
+  faq={faq}
+>
+  <div data-grafik-brygady data-rok={rok}>
+    <section class="wybor-brygady" data-panel="brygada" aria-labelledby="brygada-tytul" hidden>
+      <h2 id="brygada-tytul" class="tytul-m">Wybierz swoją brygadę</h2>
+      <p class="mt-2" data-w="brygada-opis"></p>
+      <div class="brygady-przyciski mt-4" data-w="brygady-przyciski"></div>
+      <p class="mt-3"><button type="button" class="link inline-flex min-h-11 items-center" data-od-nowa>To nie mój grafik, ustawię własny</button></p>
+    </section>
+
+    <form class="kalkulator" data-panel="kreator" novalidate aria-labelledby="kalkulator-tytul">
+      <div class="kalkulator-pola">
+        <h2 id="kalkulator-tytul" class="tytul-m">Jak pracujesz?</h2>
+        <fieldset class="mt-4">
+          <legend class="etykieta">1. Rodzaj zmian</legend>
+          <div class="przelacznik mt-2">
+            {grupy.map(([g, nazwa], i) => <label><input type="radio" name="grupa" value={g} checked={i === 0} /> {nazwa}</label>)}
+          </div>
+        </fieldset>
+
+        <fieldset class="mt-6" data-krok="cykl">
+          <legend class="etykieta">2. Cykl <span class="normal-case">(R rano, P popołudnie, N noc, W wolne)</span></legend>
+          {grupyZCyklem.map(([g], nr) => (
+            <div class="cykle mt-2" data-cykle={g} hidden={nr !== 0}>
+              {SYSTEMY.filter((x) => x.grupa === g).map((x, i) => (
+                <label class="cykl-opcja">
+                  <input type="radio" name="system" value={x.id} checked={nr === 0 && i === 0} />
+                  <span>
+                    <span class="cykl-opis">{x.opis}</span>
+                    <span class:list={['pasek', x.cykl.length > 16 && 'pasek-dlugi']} aria-hidden="true">{[...x.cykl].map((k) => <span data-z={k}>{k}</span>)}</span>
+                  </span>
+                </label>
+              ))}
+            </div>
+          ))}
+        </fieldset>
+
+        <fieldset class="mt-6" data-krok="wlasny" hidden>
+          <legend class="etykieta">2. Ułóż swój cykl</legend>
+          <div class="przelacznik mt-2">
+            <label><input type="radio" name="dlugosc" value="8" checked /> zmiany 8 h</label>
+            <label><input type="radio" name="dlugosc" value="12" /> zmiany 12 h</label>
+          </div>
+          <p class="meta mt-3">Dodawaj kolejne dni tak, jak idą po sobie, aż cykl zacznie się powtarzać.</p>
+          <div class="dodaj-dni mt-2" data-w="dodaj-dni"></div>
+          <div class="pasek pasek-dlugi mt-3" data-w="wlasny-pasek" aria-hidden="true"></div>
+          <p class="meta mt-2" data-w="wlasny-opis" aria-live="polite">Cykl jest jeszcze pusty.</p>
+        </fieldset>
+
+        <fieldset class="mt-6" data-krok="miejsce">
+          <legend class="etykieta" data-w="miejsce-tytul">3. Dotknij miejsca, w którym jesteś dziś</legend>
+          <p class="meta mt-1" data-w="miejsce-dzien"></p>
+          <div class="miejsca mt-2" data-w="miejsca"></div>
+        </fieldset>
+
+        <details class="mt-5 border-t border-linia pt-2" data-szczegoly>
+          <summary class="rozwin text-[0.9375rem] font-semibold">Inny dzień albo inne godziny zmian</summary>
+          <div class="mt-2 grid gap-4 min-[24rem]:grid-cols-2">
+            <div>
+              <label for="k-dzien" class="etykieta-pola">Dzień, który wskazujesz</label>
+              <input id="k-dzien" name="dzien" type="date" class="pole mt-1" value={dzis} min="2025-01-01" max="2029-12-31" aria-describedby="k-blad" />
+            </div>
+            <div>
+              <label for="k-pierwsza" class="etykieta-pola">Początek pierwszej zmiany</label>
+              <input id="k-pierwsza" name="pierwsza" type="time" class="pole mt-1" value="06:00" aria-describedby="k-pierwsza-opis k-blad" />
+            </div>
+          </div>
+          <p id="k-pierwsza-opis" class="meta mt-1">Kolejne zmiany zaczynają się co 8 albo co 12 godzin.</p>
+        </details>
+        <p id="k-blad" class="blad-pola" role="alert" hidden></p>
+      </div>
+
+      <div class="kalkulator-wynik" aria-labelledby="wynik-tytul">
+        <h2 id="wynik-tytul" class="etykieta">Dziś</h2>
+        <div aria-live="polite" aria-atomic="true">
+          <p class="wynik-data" data-w="dzis">Wskaż swoje miejsce w cyklu</p>
+          <p class="mt-2" data-w="jutro">Jedno dotknięcie i masz kalendarz na cały rok.</p>
+          <p class="mt-1 font-semibold" data-w="wolne"></p>
+        </div>
+        <div data-gotowe hidden>
+          <h3 class="etykieta mt-6">Najbliższe dwa tygodnie</h3>
+          <ol class="dwa-tygodnie mt-2" data-w="dwa-tygodnie"></ol>
+          <div class="akcje mt-6">
+            <button type="button" class="przycisk przycisk-glowny" data-akcja="ics">Do kalendarza w telefonie</button>
+            <button type="button" class="przycisk przycisk-obrys" data-akcja="brygada" data-tylko-brygady>Wyślij brygadzie</button>
+            <button type="button" class="przycisk przycisk-obrys" data-akcja="wyslij">Wyślij mój grafik</button>
+            <button type="button" class="przycisk przycisk-obrys" data-akcja="druk">Drukuj rok na kartce</button>
+          </div>
+          <p class="meta mt-2" data-w="komunikat" role="status"></p>
+          <p class="meta mt-3">Adres tej strony pamięta Twój grafik. Dodaj ją do zakładek albo do ekranu głównego telefonu, a otworzy się od razu z Twoim kalendarzem.</p>
+        </div>
+        <noscript><p class="wynik-uwaga">Kalendarz układa się w przeglądarce i potrzebuje JavaScriptu. Cykle i godziny znajdziesz w tabeli poniżej.</p></noscript>
+      </div>
+    </form>
+
+    <div data-gotowe hidden>
+      <section class="mt-10" aria-labelledby="rok-tytul">
+        <div class="flex flex-wrap items-end justify-between gap-x-6 gap-y-3">
+          <h2 id="rok-tytul" class="tytul-m">Mój kalendarz</h2>
+          <div class="flex gap-2">
+            <button type="button" class="krok-miesiaca" data-krok-miesiaca="-1" aria-label="Poprzedni miesiąc"><span aria-hidden="true">‹</span></button>
+            <button type="button" class="krok-miesiaca" data-krok-miesiaca="1" aria-label="Następny miesiąc"><span aria-hidden="true">›</span></button>
+            <label for="k-rok" class="sr-only">Rok w kalendarzu</label>
+            <select id="k-rok" class="pole w-auto" data-w="rok"></select>
+          </div>
+        </div>
+        <p class="mt-2">Dotknij dnia, żeby wpisać dodatkowe wolne, urlop, L4 albo zamianę.</p>
+        <ul class="legenda mt-3" data-w="legenda"></ul>
+        <p id="k-klawisze" class="sr-only">Po dniach poruszasz się strzałkami, Enter otwiera zmianę dnia.</p>
+        <div class="miesiace mt-5" data-w="miesiace"></div>
+      </section>
+
+      <section class="mt-10" aria-labelledby="liczby-tytul">
+        <h2 id="liczby-tytul" class="tytul-m" data-w="liczby-tytul">Rok w liczbach</h2>
+        <dl class="kafle mt-4" data-w="kafle"></dl>
+        <p class="mt-4 max-w-3xl" data-w="wymiar"></p>
+        <details class="mt-3">
+          <summary class="rozwin text-[0.9375rem] font-semibold">Miesiąc po miesiącu</summary>
+          <div class="tabela-przewijana mt-2" tabindex="0" role="region" aria-label="Zmiany i godziny w miesiącach">
+            <table class="tabela-grafiku">
+              <thead><tr><th scope="col">Miesiąc</th><th scope="col">Zmiany</th><th scope="col">Godziny</th><th scope="col">Nocki</th><th scope="col">Godziny nocne</th><th scope="col">Niedziele</th><th scope="col">Święta</th><th scope="col">Wolne weekendy</th></tr></thead>
+              <tbody data-w="miesiace-tabela"></tbody>
+            </table>
+          </div>
+        </details>
+        <h3 class="mt-8 font-display text-[1.125rem] font-bold text-tekst">Co masz w święta</h3>
+        <ul class="swieta-lista mt-3" data-w="swieta"></ul>
+      </section>
+
+      <section class="mt-10" aria-labelledby="brygady-tytul" data-tylko-brygady>
+        <h2 id="brygady-tytul" class="tytul-m">Cała brygada i kartka na tablicę</h2>
+        <p class="mt-2 max-w-3xl">Nazwij brygady tak, jak u Was. Potem wyślij link albo wydrukuj kartkę z całym rokiem i kodem QR: każdy zeskanuje go i wybierze swoją brygadę.</p>
+        <fieldset class="mt-4">
+          <legend class="etykieta">Nazwy brygad</legend>
+          <div class="nazwy-brygad mt-2" data-w="nazwy" data-maks={MAKS_NAZWA}></div>
+        </fieldset>
+        <div class="akcje akcje-poziomo mt-5">
+          <button type="button" class="przycisk przycisk-glowny" data-akcja="brygada">Wyślij link brygadzie</button>
+          <button type="button" class="przycisk przycisk-obrys" data-akcja="kod">Pokaż kod QR</button>
+          <button type="button" class="przycisk przycisk-obrys" data-akcja="druk-brygady">Drukuj kartkę na tablicę</button>
+        </div>
+        <p class="meta mt-2" data-w="komunikat-brygady" role="status"></p>
+        <div class="mt-6">
+          <label for="k-miesiac" class="etykieta-pola">Miesiąc</label>
+          <select id="k-miesiac" class="pole mt-1 max-w-60" data-w="miesiac"></select>
+        </div>
+        <div class="tabela-przewijana mt-3" tabindex="0" role="region" aria-label="Zmiany wszystkich brygad w miesiącu">
+          <table class="tabela-brygad" data-w="tabela-brygad"></table>
+        </div>
+      </section>
+    </div>
+
+    <dialog class="okno" data-okno="dzien" aria-labelledby="okno-dzien-tytul">
+      <h2 id="okno-dzien-tytul" class="tytul-m" data-w="okno-dzien-tytul"></h2>
+      <p class="mt-1" data-w="okno-dzien-opis"></p>
+      <div class="wybor-dnia mt-4" data-w="wybor-dnia"></div>
+      <p class="mt-4 flex flex-wrap gap-3">
+        <button type="button" class="przycisk przycisk-obrys" data-dzien-cykl>Wróć do cyklu</button>
+        <button type="button" class="przycisk przycisk-obrys" data-zamknij>Zamknij</button>
+      </p>
+    </dialog>
+    <dialog class="okno" data-okno="kod" aria-labelledby="okno-kod-tytul">
+      <h2 id="okno-kod-tytul" class="tytul-m">Kod QR dla brygady</h2>
+      <p class="mt-1">Zeskanuj aparatem telefonu i wybierz swoją brygadę.</p>
+      <div class="kod-qr mt-4" data-w="kod" role="img" aria-label="Kod QR z linkiem do grafiku brygady"></div>
+      <p class="mt-4 flex flex-wrap gap-3">
+        <button type="button" class="przycisk przycisk-glowny" data-akcja="druk-brygady">Drukuj kartkę na tablicę</button>
+        <button type="button" class="przycisk przycisk-obrys" data-zamknij>Zamknij</button>
+      </p>
+    </dialog>
+  </div>
+
+  <Fragment slot="wyjasnienie">
+    <h2 id="cykle">Systemy brygadowe: cykle i godziny</h2>
+    <p>
+      R to zmiana ranna, P popołudniowa, N nocna, D dzienna 12-godzinna, a W dzień wolny. Kolejne brygady idą tym samym
+      cyklem z przesunięciem, więc w systemach brygadowych każdą zmianę każdego dnia ma dokładnie jedna brygada.
+    </p>
+    <div class="tabela">
+      <table>
+        <caption class="sr-only">Cykle zmian, liczba dni i przeciętna liczba godzin na tydzień</caption>
+        <thead><tr><th scope="col">System</th><th scope="col">Cykl</th><th scope="col">Dni</th><th scope="col">Godzin na tydzień</th></tr></thead>
+        <tbody>
+          {SYSTEMY.map((x) => (
+            <tr><th scope="row">{GRUPY[x.grupa]}</th><td>{x.cykl.replace(/(.)(?!\1)/g, '$1 ').trim()}</td><td>{x.cykl.length}</td><td>{liczba(godzinTygodniowo(x))}</td></tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
+
+    <h2 id="dodatkowe-wolne">Skąd biorą się dodatkowe dni wolne w czterobrygadówce</h2>
+    <p>
+      W {rok} r. cykl czterech brygad po 8 godzin daje ok. {liczba(cztery.godziny)} godzin, a pełny etat to {liczba(cztery.wymiar)} godzin. Godziny
+      w grafiku nie powinny przekraczać wymiaru w okresie rozliczeniowym (art. 129 § 1 i art. 130 Kodeksu pracy), a dni wolnych
+      ma być co najmniej tyle, ile w okresie jest niedziel, świąt i wolnych dni z pięciodniowego tygodnia (art. 147). Pracodawca
+      dokłada więc do cyklu dni wolne, każdej osobie w innym terminie. W ruchu ciągłym może stosować system z przeciętnie
+      43 godzinami tygodniowo w okresie do 4 tygodni (art. 138 § 1). Czy konkretny miesiąc jest ułożony zgodnie z przepisami,
+      sprawdzi <a href="/narzedzia/kontrola-grafiku">kontrola grafiku zmian</a>, a wymiar w Twoim okresie policzy <a href="/narzedzia/wymiar-czasu-pracy">kalkulator wymiaru czasu pracy</a>.
+    </p>
+
+    <h2 id="jak-liczymy">Jak liczymy</h2>
+    <ul>
+      <li>Zmiana należy do dnia, w którym się zaczyna. Nocka z soboty na niedzielę to zmiana sobotnia.</li>
+      <li>Niedziela i święto w pracy to zmiana, która zaczyna się w tym dniu. Przy pierwszej zmianie o 6:00 zgadza się to z dobą od 6:00 do 6:00 z art. 151<sup>9</sup> § 2 Kodeksu pracy; pracodawca może ustalić inną godzinę.</li>
+      <li>Godziny nocne liczymy dla pory nocnej od 22:00 do 6:00. U Ciebie może to być inne 8 godzin między 21:00 a 7:00 (art. 151<sup>7</sup> § 1).</li>
+      <li>Wolny weekend to sobota i niedziela, w których nie zaczyna się żadna zmiana.</li>
+      <li>Przy pracy tygodniami od poniedziałku do piątku święta są wolne. W systemach brygadowych zostaje zmiana z cyklu.</li>
+      <li>Wigilia jest dniem wolnym od pracy od 2025 r., więc jest na liście świąt.</li>
+    </ul>
+    <p>
+      Pieniądze za zmiany z kalendarza policzysz osobno: <a href="/narzedzia/wyplata-z-nadgodzinami">wypłata z nadgodzinami i nockami</a>, <a href="/narzedzia/dodatek-za-prace-w-nocy">dodatek za pracę w nocy</a>, a urlop przy zmianach 12 h <a href="/narzedzia/urlop-w-godzinach">kalkulator urlopu w godzinach</a>.
+      Kalendarza nie zapisujemy: siedzi w adresie strony, po znaku #, którego przeglądarka nie wysyła na serwer. Kto ma Twój
+      link, widzi Twój grafik, więc wysyłaj go tylko tym, którym chcesz go pokazać.
+    </p>
+  </Fragment>
+</StronaNarzedzia>
+
+<script>
+  import { uruchomKalendarz } from '../../components/narzedzia/kalendarz-brygadowy';
+
+  const korzen = document.querySelector<HTMLElement>('[data-grafik-brygady]');
+  if (korzen) uruchomKalendarz(korzen);
+</script>

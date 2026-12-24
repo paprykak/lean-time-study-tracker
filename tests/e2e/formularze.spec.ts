@@ -27,6 +27,8 @@ const BEZ_PROSTEGO_BLEDU = new Set([
   'szkolenie-okresowe-bhp', 'waznosc-uprawnien-udt', 'badania-udt', 'wymiar-czasu-pracy', 'dni-wolne-od-pracy',
   'wolne-na-dziecko', 'urlop-okolicznosciowy', 'termin-wyplaty-wynagrodzenia', 'kontrola-grafiku', 'okres-wypowiedzenia',
   'odziez-robocza', 'praca-cudzoziemca', 'zmiany-w-prawie-pracy-2027',
+  // Data i godzina są w zwiniętych szczegółach; ich komunikaty sprawdza narzedzie-kalendarz-brygadowy.spec.ts.
+  'kalendarz-brygadowy',
 ]);
 const BEZ_PRZYWRACANYCH_POL = new Set(['urlop-w-agencji-pracy', 'wynagrodzenie-za-urlop', 'zakaz-konkurencji', 'odprawa-posmiertna']);
 

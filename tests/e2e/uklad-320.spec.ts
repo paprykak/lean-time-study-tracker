@@ -92,7 +92,8 @@ for (const n of NARZEDZIA) {
       await lista.selectOption(pierwotna);
     }
     for (const radio of await page.locator('form.kalkulator input[type="radio"]:visible').all()) {
-      if ((await radio.isChecked()) || !(await radio.isVisible()) || stany++ >= 80) continue;
+      // Pole mogło zniknąć po zmianie trybu (np. miejsca w cyklu w kalendarzu brygadowym zależą od wybranego cyklu).
+      if (!(await radio.count()) || (await radio.isChecked()) || !(await radio.isVisible()) || stany++ >= 80) continue;
       const nazwa = await radio.getAttribute('name');
       const zaznaczone = page.locator(`form.kalkulator input[type="radio"][name="${nazwa}"]:checked`);
       const pierwotne = (await zaznaczone.count()) ? zaznaczone.first() : null;
