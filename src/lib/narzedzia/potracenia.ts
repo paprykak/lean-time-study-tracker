@@ -7,8 +7,8 @@
 // art. 9 § 1–2 ustawy o postępowaniu egzekucyjnym w administracji (t.j. Dz.U. 2026 poz. 1311).
 // Zlecenie: art. 833 § 2¹ KPC (t.j. Dz.U. 2026 poz. 468): te same granice tylko przy świadczeniach powtarzających się, których
 // celem jest utrzymanie albo które są jedynym źródłem dochodu; inaczej zajęcie może objąć całość (art. 881 § 2 KPC).
-// Zasiłek chorobowy, macierzyński, opiekuńczy, świadczenie rehabilitacyjne: art. 833 § 5 KPC odsyła do ustawy o emeryturach
-// i rentach z FUS (t.j. Dz.U. 2026 poz. 1533): art. 140 ust. 1 pkt 1 i 3 (60% i 25%), ust. 6 pkt 1 (razem 60%), ust. 7 (od kwoty
+// Emerytura i renta z ZUS oraz (przez art. 833 § 5 KPC) zasiłek chorobowy, macierzyński, opiekuńczy i świadczenie rehabilitacyjne:
+// ustawa o emeryturach i rentach z FUS (t.j. Dz.U. 2026 poz. 1533): art. 140 ust. 1 pkt 1 i 3 (60% i 25%), ust. 6 pkt 1 (razem 60%), ust. 7 (od kwoty
 // przed podatkiem i składką zdrowotną), art. 141 ust. 1, 1a i 1b (kwoty wolne waloryzowane 1 marca, M.P. 2026 poz. 220).
 //
 // Interpretacje (opisane na stronie):
@@ -148,7 +148,7 @@ export function opisPotracen(d: DanePotracen): OpisPotracen {
   const jakieDlugi = [d.alimenty !== null && 'alimenty', d.inne !== null && 'inne długi', d.rodzaj === 'etat' && d.zaliczka !== null && 'zaliczka od pracodawcy'].filter(Boolean).join(', ');
   const uwagi: string[] = [];
   if (!pelnaOchrona) uwagi.push('Bez ochrony z art. 833 § 2¹ KPC komornik może zająć całą kwotę ze zlecenia. Jeżeli zlecenie się powtarza i z niego żyjesz albo to Twój jedyny dochód, poinformuj o tym komornika na piśmie i zaznacz pole w kalkulatorze.');
-  else if (p.razem === 0) uwagi.push(d.rodzaj === 'zasilek' ? 'Zasiłek na rękę nie przekracza kwoty wolnej, więc nie wolno z niego nic potrącić.' : 'Kwota na rękę nie przekracza kwoty wolnej, więc nie wolno z niej nic potrącić.');
+  else if (p.razem === 0) uwagi.push(d.rodzaj === 'zasilek' ? 'Świadczenie na rękę nie przekracza kwoty wolnej, więc nie wolno z niego nic potrącić.' : 'Kwota na rękę nie przekracza kwoty wolnej, więc nie wolno z niej nic potrącić.');
   else {
     if (d.inne !== null && p.inne === 0) uwagi.push('Na inne długi nic nie zostaje: granice i kwota wolna są już wyczerpane.');
     if (d.zaliczka !== null && d.rodzaj === 'etat' && p.zaliczka === 0) uwagi.push('Zaliczki w tym miesiącu nie da się już potrącić.');

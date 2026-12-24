@@ -85,7 +85,7 @@ const DLUGI = [
           <select id="pw-rodzaj" name="rodzaj" class="pole mt-1">
             <option value="etat" selected>Umowa o pracę</option>
             <option value="zlecenie">Zlecenie</option>
-            <option value="zasilek">Zasiłek (L4)</option>
+            <option value="zasilek">Zasiłek, renta</option>
           </select>
         </div>
         <div data-dla="etat zlecenie">
@@ -95,7 +95,7 @@ const DLUGI = [
           </select>
         </div>
       </div>
-      <p class="meta mt-1" data-dla="zasilek" hidden>Zasiłek chorobowy, macierzyński, opiekuńczy albo świadczenie rehabilitacyjne. Wynagrodzenie chorobowe od pracodawcy ma granice jak pensja.</p>
+      <p class="meta mt-1" data-dla="zasilek" hidden>Zasiłek chorobowy, macierzyński, opiekuńczy, świadczenie rehabilitacyjne, emerytura albo renta z ZUS. Wynagrodzenie chorobowe od pracodawcy ma granice jak pensja.</p>
       <div class="mt-4 grid grid-cols-1 min-[380px]:grid-cols-2 items-end gap-3">
         <div data-dla="etat zasilek">
           <label for="pw-brutto" class="etykieta-pola">Brutto w miesiącu (zł)</label>
@@ -212,7 +212,7 @@ const DLUGI = [
     <h2 id="zlecenie">Zlecenie</h2>
     <p>Zlecenie nie ma własnej kwoty wolnej. Jeżeli wypłaty się powtarzają, a ich celem jest utrzymanie albo są jedynym źródłem dochodu, stosuje się odpowiednio art. 87 i 87¹ Kodeksu pracy (art. 833 § 2¹ KPC). Przyjmujemy wtedy kwotę wolną jak na cały etat, bo przepis nie mówi o etacie przy zleceniu. Zleceniodawca nie zawsze zna Twoją sytuację, dlatego o ochronie pisz do komornika. Przy egzekucji podatków i innych należności publicznych przepis chroni tylko świadczenia, których celem jest utrzymanie (art. 9 § 2 ustawy o postępowaniu egzekucyjnym w administracji).</p>
 
-    <h2 id="zasilek">Zasiłek chorobowy i inne zasiłki z ZUS</h2>
+    <h2 id="zasilek">Zasiłek, emerytura i renta z ZUS</h2>
     <ul>
       <li>Granice: 60% przy alimentach, 25% przy innych długach, razem najwyżej 60%. Liczy się je od kwoty brutto (art. 140 ust. 1, 6 i 7 ustawy o emeryturach i rentach z FUS, art. 833 § 5 KPC).</li>
       <li>Na rękę musi zostać {zl(ZUS.alimenty)} przy alimentach i {zl(ZUS.inne)} przy innych długach (art. 141 ust. 1). To kwoty od 1 marca 2026 r.; nowe zaczną obowiązywać 1 marca 2027 r.</li>

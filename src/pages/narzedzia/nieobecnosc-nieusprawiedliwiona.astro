@@ -1,0 +1,248 @@
+---
+// Nieusprawiedliwiona nieobecność, spóźnienie i odejście z dnia na dzień: art. 52, 61¹–61², 80, 87¹, 108–109, 155² i 291
+// Kodeksu pracy. Logika, interpretacje i teksty wyniku: src/lib/narzedzia/nieobecnosc.ts (testy obok).
+import StronaNarzedzia from '../../components/narzedzia/StronaNarzedzia.astro';
+import { opisNieobecnosci, type DaneNieobecnosci } from '../../lib/narzedzia/nieobecnosc';
+import { dodajDni, dzisWPolsce } from '../../lib/narzedzia/terminy';
+
+const dzis = dzisWPolsce();
+const wczoraj = dodajDni(dzis, -1);
+const PRZYKLAD: DaneNieobecnosci = { sytuacja: 'nieobecnosc', od: wczoraj, do: wczoraj, dni: 1, zmiana: 8, minuty: 15, pensja: 6000, etat: 1, godzinyMiesiaca: null, okres: '1m' };
+const o = opisNieobecnosci(PRZYKLAD, dzis);
+
+const faq = [
+  {
+    pytanie: 'Co grozi za porzucenie pracy?',
+    odpowiedz: 'Kodeks pracy nie zna porzucenia pracy: umowa trwa, a kolejne dni są nieusprawiedliwioną nieobecnością. Nie dostajesz za nie pensji, możesz dostać karę porządkową, a pracodawca może rozwiązać umowę bez wypowiedzenia z Twojej winy (art. 52 § 1 pkt 1). Wtedy nie przysługuje też zasiłek dla bezrobotnych.',
+  },
+  {
+    pytanie: 'Ile dni nieobecności oznacza zwolnienie dyscyplinarne?',
+    odpowiedz: 'Przepis nie podaje liczby dni. Wystarczyć może jeden dzień, jeżeli było to ciężkie naruszenie podstawowych obowiązków (art. 52 § 1 pkt 1 Kodeksu pracy). W sporze sąd ocenia okoliczności, na przykład powód nieobecności i to, czy pracodawca o nim wiedział.',
+  },
+  {
+    pytanie: 'Czy mogę odejść z pracy z dnia na dzień?',
+    odpowiedz: 'Tak, gdy pracodawca zgodzi się na porozumienie stron, gdy ciężko naruszył podstawowe obowiązki wobec Ciebie albo gdy mimo orzeczenia lekarskiego nie przeniósł Cię do innej pracy (art. 55 Kodeksu pracy). Potrzebne jest pismo z przyczyną. W innych sytuacjach obowiązuje okres wypowiedzenia.',
+  },
+  {
+    pytanie: 'Czy pracodawca zapłaci mi za przepracowane dni, gdy porzucę pracę?',
+    odpowiedz: 'Tak. Za wykonaną pracę należy się wynagrodzenie (art. 80 Kodeksu pracy), a za niewykorzystany urlop ekwiwalent (art. 171). Pracodawca nie może zatrzymać wypłaty jako kary ani potrącić szkody bez Twojej zgody na piśmie (art. 91).',
+  },
+  {
+    pytanie: 'Ile może wynieść kara pieniężna za nieobecność w pracy?',
+    odpowiedz: 'Najwyżej jednodniowe wynagrodzenie za każdy dzień nieusprawiedliwionej nieobecności, a łącznie do 1/10 kwoty do wypłaty (art. 108 § 3 Kodeksu pracy). Na rękę musi zostać co najmniej 90% płacy minimalnej, proporcjonalnie do etatu (art. 87¹).',
+  },
+  {
+    pytanie: 'Czy za spóźnienie można stracić całą godzinę wypłaty?',
+    odpowiedz: 'Nie, gdy przepracowana była część tej godziny. Pensję wolno obniżyć tylko o czas, w którym nie było pracy: miesięczną stawkę dzieli się przez godziny do przepracowania w miesiącu i mnoży przez czas nieobecności (§ 12 ust. 1 rozporządzenia o wynagrodzeniu, Dz.U. 2017 poz. 927).',
+  },
+];
+---
+<StronaNarzedzia
+  slug="nieobecnosc-nieusprawiedliwiona"
+  tytul="Porzucenie pracy i nieobecność: co grozi"
+  opis="Nieusprawiedliwiona nieobecność, spóźnienie albo odejście z dnia na dzień: ile stracisz z pensji, jaka kara, do kiedy dyscyplinarka i odszkodowanie."
+  h1="Nieusprawiedliwiona nieobecność i porzucenie pracy"
+  lead="Sprawdź, ile pensji przepada za nieobecność albo spóźnienie, jaka kara jest dopuszczalna, do kiedy grozi zwolnienie dyscyplinarne i co kosztuje odejście z dnia na dzień."
+  faq={faq}
+>
+  <form class="kalkulator" data-nieobecnosc novalidate aria-labelledby="kalkulator-tytul">
+    <div class="kalkulator-pola">
+      <h2 id="kalkulator-tytul" class="tytul-m">Co się stało</h2>
+      <div class="mt-4">
+        <label for="nn-sytuacja" class="etykieta-pola">Sytuacja</label>
+        <select id="nn-sytuacja" name="sytuacja" class="pole mt-1">
+          <option value="nieobecnosc" selected>Nieobecność w pracy</option>
+          <option value="spoznienie">Spóźnienie</option>
+          <option value="odejscie">Odejście od razu</option>
+        </select>
+      </div>
+      <div class="mt-4 grid grid-cols-1 min-[380px]:grid-cols-2 items-end gap-3">
+        <div>
+          <label for="nn-od" class="etykieta-pola" data-etykieta-od>Pierwszy dzień</label>
+          <input id="nn-od" name="od" type="date" data-dzis="-1" class="pole mt-1" min="2000-01-01" max="2100-12-31" value={PRZYKLAD.od} aria-describedby="nn-blad" />
+        </div>
+        <div data-dla="nieobecnosc">
+          <label for="nn-do" class="etykieta-pola">Ostatni dzień</label>
+          <input id="nn-do" name="do" type="date" data-dzis="-1" class="pole mt-1" min="2000-01-01" max="2100-12-31" value={PRZYKLAD.do} aria-describedby="nn-do-opis nn-blad" />
+        </div>
+      </div>
+      <p id="nn-do-opis" class="meta mt-1" data-dla="nieobecnosc">Puste pole ostatniego dnia: nieobecność trwa nadal.</p>
+      <div class="mt-4 grid grid-cols-1 min-[380px]:grid-cols-2 items-end gap-3" data-dla="nieobecnosc">
+        <div>
+          <label for="nn-dni" class="etykieta-pola">Opuszczone dni pracy</label>
+          <input id="nn-dni" name="dni" type="text" inputmode="numeric" autocomplete="off" class="pole mt-1" value="1" aria-describedby="nn-blad" />
+        </div>
+        <div>
+          <label for="nn-zmiana" class="etykieta-pola">Godziny zmiany</label>
+          <input id="nn-zmiana" name="zmiana" type="text" inputmode="decimal" autocomplete="off" class="pole mt-1" value="8" aria-describedby="nn-blad" />
+        </div>
+      </div>
+      <div class="mt-4" data-dla="spoznienie" hidden>
+        <label for="nn-minuty" class="etykieta-pola">Minuty spóźnienia</label>
+        <input id="nn-minuty" name="minuty" type="text" inputmode="numeric" autocomplete="off" class="pole mt-1 max-w-40" value="15" aria-describedby="nn-blad" />
+      </div>
+      <div class="mt-4">
+        <label for="nn-pensja" class="etykieta-pola">Pensja brutto w miesiącu (zł)</label>
+        <input id="nn-pensja" name="pensja" type="text" inputmode="decimal" autocomplete="off" class="pole mt-1 max-w-48" value="6000" aria-describedby="nn-blad" />
+      </div>
+      <div class="mt-4 grid grid-cols-1 min-[380px]:grid-cols-2 items-end gap-3" data-dla="nieobecnosc spoznienie">
+        <div>
+          <label for="nn-etat" class="etykieta-pola">Etat</label>
+          <select id="nn-etat" name="etat" class="pole mt-1">
+            <option value="1" selected>cały</option>
+            <option value="0.75">3/4</option>
+            <option value="0.5">1/2</option>
+            <option value="0.25">1/4</option>
+          </select>
+        </div>
+        <div>
+          <label for="nn-godziny" class="etykieta-pola">Godziny w miesiącu</label>
+          <input id="nn-godziny" name="godziny" type="text" inputmode="decimal" autocomplete="off" class="pole mt-1" aria-describedby="nn-godziny-opis nn-blad" />
+        </div>
+      </div>
+      <p id="nn-godziny-opis" class="meta mt-1" data-dla="nieobecnosc spoznienie">Z Twojego grafiku. Puste pole: liczymy z kalendarza i etatu.</p>
+      <div class="mt-4" data-dla="odejscie" hidden>
+        <label for="nn-okres" class="etykieta-pola">Twój okres wypowiedzenia</label>
+        <select id="nn-okres" name="okres" class="pole mt-1 max-w-56" aria-describedby="nn-okres-opis">
+          <option value="2t">2 tygodnie</option>
+          <option value="1m" selected>1 miesiąc</option>
+          <option value="3m">3 miesiące</option>
+        </select>
+        <p id="nn-okres-opis" class="meta mt-1">Przy stażu do 6 miesięcy 2 tygodnie, od 6 miesięcy miesiąc, od 3 lat 3 miesiące.</p>
+      </div>
+      <p id="nn-blad" class="blad-pola mt-3" data-blad="dane" role="alert" hidden></p>
+    </div>
+
+    <div class="kalkulator-wynik" aria-labelledby="wynik-tytul">
+      <h2 id="wynik-tytul" class="etykieta" data-w="etykieta">{o.etykieta}</h2>
+      <div aria-live="polite" aria-atomic="true">
+        <p class="wynik-data" data-w="glowna">{o.glowna}</p>
+        <p class="meta" data-w="podpis">{o.podpis}</p>
+      </div>
+      <dl class="wynik-lista">
+        {o.wiersze.map(([dt, dd], i) => <div><dt data-w={`t${i}`}>{dt}</dt><dd data-w={`d${i}`}>{dd}</dd></div>)}
+      </dl>
+      <p class="wynik-uwaga" data-w="uwaga">{o.uwaga}</p>
+      <noscript><p class="wynik-uwaga">Kalkulator działa w przeglądarce i potrzebuje JavaScriptu. Wynik powyżej dotyczy jednego dnia i 6000 zł brutto, a zasady są opisane poniżej.</p></noscript>
+    </div>
+  </form>
+
+  <Fragment slot="wyjasnienie">
+    <h2 id="skutki">Co grozi: porównanie</h2>
+    <div class="tabela">
+      <table>
+        <caption class="sr-only">Skutki nieobecności, spóźnienia i odejścia z dnia na dzień</caption>
+        <thead><tr><th scope="col">Skutek</th><th scope="col">Nieobecność</th><th scope="col">Spóźnienie</th><th scope="col">Odejście pismem bez uzasadnionego powodu</th></tr></thead>
+        <tbody>
+          <tr><th scope="row">Pensja</th><td>bez zapłaty za opuszczone godziny</td><td>bez zapłaty za minuty bez pracy</td><td>należy się za pracę do dnia odejścia</td></tr>
+          <tr><th scope="row">Upomnienie, nagana</th><td>tak</td><td>tak</td><td>nie, umowa już się skończyła</td></tr>
+          <tr><th scope="row">Kara pieniężna</th><td>tak, z limitem</td><td>nie za samo spóźnienie</td><td>nie</td></tr>
+          <tr><th scope="row">Zwolnienie bez wypowiedzenia</th><td>możliwe</td><td>wyjątkowo, zależy od okoliczności</td><td>nie, umowa już się skończyła</td></tr>
+          <tr><th scope="row">Odszkodowanie dla firmy</th><td>tylko za udowodnioną szkodę</td><td>tylko za udowodnioną szkodę</td><td>do pensji za okres wypowiedzenia</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <h2 id="jak-liczymy">Jak liczymy</h2>
+    <ol>
+      <li><strong>Pensja:</strong> stałą stawkę miesięczną dzielimy przez godziny do przepracowania w miesiącu i mnożymy przez godziny nieobecności (§ 12 ust. 1 rozporządzenia, Dz.U. 2017 poz. 927). Przy stawce godzinowej po prostu nie ma zapłaty za opuszczone godziny.</li>
+      <li><strong>Kara pieniężna:</strong> najmniejsza z trzech kwot: jednodniowe wynagrodzenie razy dni, 1/10 kwoty do wypłaty (art. 108 § 3) i to, co przekracza 90% płacy minimalnej na rękę (art. 87¹). Kodeks nie definiuje jednodniowego wynagrodzenia; przyjmujemy stawkę za godzinę razy godziny zmiany. Kwotę na rękę liczymy z PIT-2 i kosztami 250 zł, bez innych potrąceń.</li>
+      <li><strong>Zwolnienie dyscyplinarne:</strong> miesiąc od dnia, w którym pracodawca dowiedział się o powodzie (art. 52 § 2). Przyjmujemy ostatni dzień nieobecności. Tak liczył Sąd Rejonowy dla Wrocławia-Śródmieścia (X P 167/16): termin „rozpoczął bieg od dnia 1 lutego 2016 r., tj. od ostatniego dnia nieusprawiedliwionej nieobecności powódki w pracy”.</li>
+      <li><strong>Upomnienie, nagana i kara pieniężna:</strong> 2 tygodnie od wiadomości i najpóźniej 3 miesiące od naruszenia, po wysłuchaniu pracownika (art. 109). Sprzeciw i jego terminy policzysz w narzędziu <a href="/narzedzia/kara-porzadkowa">kara porządkowa</a>.</li>
+      <li><strong>Odejście:</strong> odszkodowanie równe wynagrodzeniu za okres wypowiedzenia, przy 2 tygodniach połowa miesięcznego (art. 61² Kodeksu pracy i § 2 ust. 2 rozporządzenia). Przy umowie na czas określony nie więcej niż za czas do jej końca.</li>
+    </ol>
+
+    <h2 id="usprawiedliwienie">Jak usprawiedliwić nieobecność</h2>
+    <ul>
+      <li>Zawiadom pracodawcę od razu, najpóźniej w drugim dniu nieobecności: osobiście, przez inną osobę, telefonicznie, e-mailem albo listem, chyba że przepisy w firmie mówią inaczej (§ 2 ust. 2 rozporządzenia, Dz.U. 2014 poz. 1632).</li>
+      <li>Późniejsze zawiadomienie jest usprawiedliwione, gdy przeszkodziły szczególne okoliczności, na przykład ciężka choroba przy nieobecności domowników (§ 2 ust. 3).</li>
+      <li>Dowodem jest między innymi zwolnienie lekarskie. Kiedy lekarz może wystawić je z datą wsteczną, sprawdzisz w narzędziu <a href="/narzedzia/l4-wstecz">L4 wstecz</a>.</li>
+      <li>Inny powód, na przykład awaria auta, usprawiedliwia nieobecność, gdy uzna go pracodawca (§ 1). Przy nagłej sprawie rodzinnej sprawdź <a href="/narzedzia/wolne-na-dziecko">zwolnienie z powodu siły wyższej</a>, a gdy potrzebujesz wolnego tego samego dnia, <a href="/narzedzia/kalkulator-urlopu">urlop na żądanie</a>.</li>
+    </ul>
+
+    <h2 id="porzucenie">Porzucenie pracy: co się dzieje z umową</h2>
+    <ul>
+      <li>Umowa nie kończy się sama. Trwa do wypowiedzenia, porozumienia stron albo rozwiązania przez pracodawcę.</li>
+      <li>Nieusprawiedliwiona nieobecność nie chroni przed wypowiedzeniem. Art. 41 Kodeksu pracy chroni tylko w czasie urlopu i nieobecności usprawiedliwionej.</li>
+      <li>W świadectwie pracy jest tryb i podstawa prawna rozwiązania umowy, więc zwolnienie z art. 52 będzie widoczne. Terminy sprostowania są w narzędziu <a href="/narzedzia/swiadectwo-pracy">świadectwo pracy</a>.</li>
+      <li>Po zwolnieniu z własnej winy bez wypowiedzenia zasiłek dla bezrobotnych nie przysługuje (art. 219 ust. 1 pkt 2 ustawy o rynku pracy i służbach zatrudnienia). Inne sytuacje pokaże <a href="/narzedzia/zasilek-dla-bezrobotnych">kalkulator zasiłku</a>.</li>
+      <li>Nieobecność trwająca co najmniej miesiąc zmniejsza urlop po powrocie do pracy, chyba że urlop był już wykorzystany (art. 155² Kodeksu pracy).</li>
+    </ul>
+
+    <h2 id="odejscie">Jak odejść bez ryzyka</h2>
+    <ul>
+      <li><strong>Porozumienie stron:</strong> umowa kończy się w dniu, na który zgodzicie się oboje, także dziś. Zasiłek dla bezrobotnych dostaniesz wtedy zwykle dopiero po 90 dniach.</li>
+      <li><strong>Wypowiedzenie:</strong> pracodawca nie musi się zgadzać, ale pracujesz do końca okresu. Datę pokaże <a href="/narzedzia/okres-wypowiedzenia">okres wypowiedzenia</a>.</li>
+      <li><strong>Bez wypowiedzenia:</strong> tylko z powodów z art. 55 Kodeksu pracy, na piśmie, w ciągu miesiąca od wiadomości o powodzie. Gdy powód był uzasadniony, to Tobie należy się odszkodowanie; policzysz je w narzędziu <a href="/narzedzia/odszkodowanie-za-zwolnienie">odszkodowanie za zwolnienie</a>.</li>
+      <li><strong>Umowa zlecenie:</strong> ma inne zasady, tego narzędzia do niej nie używaj.</li>
+    </ul>
+    <p>Gdy pracodawca żąda pieniędzy za straty, musi udowodnić szkodę i winę. Limity opisuje <a href="/narzedzia/odpowiedzialnosc-materialna">odpowiedzialność materialna</a>.</p>
+  </Fragment>
+</StronaNarzedzia>
+<script>
+  import { wpisanaLiczba } from '../../lib/narzedzia/format';
+  import { liczPoPowrocie, pokazBlad } from '../../lib/narzedzia/formularz';
+  import { KOMUNIKATY, LICZBA_WIERSZY, bladNieobecnosci, opisNieobecnosci, type BladNieobecnosci, type DaneNieobecnosci, type Sytuacja } from '../../lib/narzedzia/nieobecnosc';
+  import type { OkresWypowiedzenia } from '../../lib/narzedzia/odszkodowanie-zwolnienie';
+  import { dzisWPolsce, poprawnaData } from '../../lib/narzedzia/terminy';
+  import { typografia } from '../../lib/typografia.mjs';
+
+  const form = document.querySelector<HTMLFormElement>('[data-nieobecnosc]');
+  if (form) {
+    const w = (k: string) => form.querySelector<HTMLElement>(`[data-w="${k}"]`)!;
+    const el = (n: string) => form.elements.namedItem(n) as HTMLInputElement;
+    const pisz = (k: string, tekst: string) => {
+      const t = typografia(tekst);
+      if (w(k).textContent !== t) w(k).textContent = t;
+    };
+    const ETYKIETY_DNIA: Record<Sytuacja, string> = { nieobecnosc: 'Pierwszy dzień', spoznienie: 'Dzień spóźnienia', odejscie: 'Dzień odejścia' };
+    const etykietaOd = form.querySelector<HTMLElement>('[data-etykieta-od]')!;
+    const przelicz = () => {
+      const sytuacja = el('sytuacja').value as Sytuacja;
+      form.querySelectorAll<HTMLElement>('[data-dla]').forEach((e) => (e.hidden = !e.dataset.dla!.split(' ').includes(sytuacja)));
+      if (etykietaOd.textContent !== ETYKIETY_DNIA[sytuacja]) etykietaOd.textContent = ETYKIETY_DNIA[sytuacja];
+      const dzis = dzisWPolsce();
+      const poleDo = el('do');
+      const d: DaneNieobecnosci = {
+        sytuacja,
+        od: el('od').value,
+        // Data wpisana do połowy ma pustą wartość, ale badInput: to błąd, a nie „trwa nadal”.
+        do: poleDo.validity.badInput ? 'zla' : poleDo.value,
+        dni: wpisanaLiczba(el('dni').value),
+        zmiana: wpisanaLiczba(el('zmiana').value),
+        minuty: wpisanaLiczba(el('minuty').value),
+        pensja: wpisanaLiczba(el('pensja').value),
+        etat: Number(el('etat').value),
+        godzinyMiesiaca: el('godziny').value.trim() ? wpisanaLiczba(el('godziny').value) : null,
+        okres: el('okres').value as OkresWypowiedzenia,
+      };
+      const blad = bladNieobecnosci(d, dzis);
+      const pola: Record<BladNieobecnosci, HTMLInputElement[]> = {
+        data: [poprawnaData(d.od) ? poleDo : el('od')],
+        zakres: [poleDo],
+        pensja: [el('pensja')],
+        dni: [el('dni')],
+        zmiana: [el('zmiana')],
+        minuty: [el('minuty')],
+        godziny: [el('godziny')],
+        zaDuzo: [el('dni'), el('zmiana')],
+      };
+      pokazBlad(form.querySelector<HTMLElement>('[data-blad="dane"]')!, blad && KOMUNIKATY[blad], blad ? pola[blad] : []);
+      const o = blad ? null : opisNieobecnosci(d, dzis);
+      if (o) pisz('etykieta', o.etykieta);
+      pisz('glowna', o?.glowna ?? '—');
+      pisz('podpis', o?.podpis ?? '');
+      pisz('uwaga', o?.uwaga ?? '');
+      w('uwaga').hidden = !o;
+      for (let i = 0; i < LICZBA_WIERSZY; i++) {
+        if (o) pisz(`t${i}`, o.wiersze[i][0]);
+        pisz(`d${i}`, o ? o.wiersze[i][1] : '—');
+      }
+    };
+    form.addEventListener('input', przelicz);
+    form.addEventListener('change', przelicz);
+    form.addEventListener('submit', (e) => e.preventDefault());
+    liczPoPowrocie(przelicz);
+    przelicz();
+  }
+</script>
