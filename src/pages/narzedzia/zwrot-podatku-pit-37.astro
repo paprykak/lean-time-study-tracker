@@ -101,13 +101,13 @@ const faq = [
           {POLA.map(([nazwa, etykieta, wartosc]) => (
             <div>
               <label for={`p-${nazwa}`} class="etykieta-pola">{etykieta} (zł)</label>
-              <input id={`p-${nazwa}`} name={nazwa} class="pole mt-1" type="text" inputmode="decimal" autocomplete="off" value={wartosc} aria-describedby="p-blad" />
+              <input id={`p-${nazwa}`} name={nazwa} class="pole mt-1" type="text" inputmode="decimal" value={wartosc} aria-describedby="p-blad" />
             </div>
           ))}
           {DODATKOWE.map(([nazwa, etykieta]) => (
             <div>
               <label for={`p-${nazwa}`} class="etykieta-pola">{etykieta} (zł)</label>
-              <input id={`p-${nazwa}`} name={nazwa} class="pole mt-1" type="text" inputmode="decimal" autocomplete="off" value="" aria-describedby="p-blad" />
+              <input id={`p-${nazwa}`} name={nazwa} class="pole mt-1" type="text" inputmode="decimal" value="" aria-describedby="p-blad" />
             </div>
           ))}
         </div>
@@ -132,7 +132,7 @@ const faq = [
           {[...POLA, ...DODATKOWE].map(([nazwa, etykieta]) => (
             <div>
               <label for={`m-${nazwa}`} class="etykieta-pola">Małżonek: {etykieta.charAt(0).toLowerCase() + etykieta.slice(1)} (zł)</label>
-              <input id={`m-${nazwa}`} name={`m-${nazwa}`} class="pole mt-1" type="text" inputmode="decimal" autocomplete="off" value="" aria-describedby="p-blad" />
+              <input id={`m-${nazwa}`} name={`m-${nazwa}`} class="pole mt-1" type="text" inputmode="decimal" value="" aria-describedby="p-blad" />
             </div>
           ))}
         </div>

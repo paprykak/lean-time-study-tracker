@@ -118,11 +118,11 @@ const faq = [
       <div class="mt-4 grid grid-cols-1 min-[380px]:grid-cols-2 items-end gap-3">
         <div>
           <label for="n-wroku" class="etykieta-pola">Nadgodziny w tym roku</label>
-          <input id="n-wroku" name="wRoku" type="text" inputmode="decimal" autocomplete="off" class="pole mt-1" value={String(PRZYKLAD.wRoku)} aria-describedby="n-wroku-opis n-blad" />
+          <input id="n-wroku" name="wRoku" type="text" inputmode="decimal" class="pole mt-1" value={String(PRZYKLAD.wRoku)} aria-describedby="n-wroku-opis n-blad" />
         </div>
         <div>
           <label for="n-limit" class="etykieta-pola">Limit w roku (h)</label>
-          <input id="n-limit" name="limit" type="text" inputmode="decimal" autocomplete="off" class="pole mt-1" value={String(LIMIT_ROCZNY)} aria-describedby="n-wroku-opis n-blad" />
+          <input id="n-limit" name="limit" type="text" inputmode="decimal" class="pole mt-1" value={String(LIMIT_ROCZNY)} aria-describedby="n-wroku-opis n-blad" />
         </div>
       </div>
       <p id="n-wroku-opis" class="meta mt-1">Godziny z powodu szczególnych potrzeb, bez dzisiejszych. Limit to {LIMIT_ROCZNY} h, chyba że układ zbiorowy, regulamin pracy albo umowa podają inny.</p>

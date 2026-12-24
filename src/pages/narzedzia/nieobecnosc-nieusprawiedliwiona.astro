@@ -71,20 +71,20 @@ const faq = [
       <div class="mt-4 grid grid-cols-1 min-[380px]:grid-cols-2 items-end gap-3" data-dla="nieobecnosc">
         <div>
           <label for="nn-dni" class="etykieta-pola">Opuszczone dni pracy</label>
-          <input id="nn-dni" name="dni" type="text" inputmode="numeric" autocomplete="off" class="pole mt-1" value="1" aria-describedby="nn-blad" />
+          <input id="nn-dni" name="dni" type="text" inputmode="numeric" class="pole mt-1" value="1" aria-describedby="nn-blad" />
         </div>
         <div>
           <label for="nn-zmiana" class="etykieta-pola">Godziny zmiany</label>
-          <input id="nn-zmiana" name="zmiana" type="text" inputmode="decimal" autocomplete="off" class="pole mt-1" value="8" aria-describedby="nn-blad" />
+          <input id="nn-zmiana" name="zmiana" type="text" inputmode="decimal" class="pole mt-1" value="8" aria-describedby="nn-blad" />
         </div>
       </div>
       <div class="mt-4" data-dla="spoznienie" hidden>
         <label for="nn-minuty" class="etykieta-pola">Minuty spóźnienia</label>
-        <input id="nn-minuty" name="minuty" type="text" inputmode="numeric" autocomplete="off" class="pole mt-1 max-w-40" value="15" aria-describedby="nn-blad" />
+        <input id="nn-minuty" name="minuty" type="text" inputmode="numeric" class="pole mt-1 max-w-40" value="15" aria-describedby="nn-blad" />
       </div>
       <div class="mt-4">
         <label for="nn-pensja" class="etykieta-pola">Pensja brutto w miesiącu (zł)</label>
-        <input id="nn-pensja" name="pensja" type="text" inputmode="decimal" autocomplete="off" class="pole mt-1 max-w-48" value="6000" aria-describedby="nn-blad" />
+        <input id="nn-pensja" name="pensja" type="text" inputmode="decimal" class="pole mt-1 max-w-48" value="6000" aria-describedby="nn-blad" />
       </div>
       <div class="mt-4 grid grid-cols-1 min-[380px]:grid-cols-2 items-end gap-3" data-dla="nieobecnosc spoznienie">
         <div>
@@ -98,7 +98,7 @@ const faq = [
         </div>
         <div>
           <label for="nn-godziny" class="etykieta-pola">Godziny w miesiącu</label>
-          <input id="nn-godziny" name="godziny" type="text" inputmode="decimal" autocomplete="off" class="pole mt-1" aria-describedby="nn-godziny-opis nn-blad" />
+          <input id="nn-godziny" name="godziny" type="text" inputmode="decimal" class="pole mt-1" aria-describedby="nn-godziny-opis nn-blad" />
         </div>
       </div>
       <p id="nn-godziny-opis" class="meta mt-1" data-dla="nieobecnosc spoznienie">Z Twojego grafiku. Puste pole: liczymy z kalendarza i etatu.</p>

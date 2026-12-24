@@ -67,17 +67,17 @@ const faq = [
       <div class="mt-4 grid gap-4 sm:grid-cols-3">
         <div>
           <label for="uw-wymiar" class="etykieta-pola">Roczny wymiar urlopu</label>
-          <input id="uw-wymiar" name="wymiar" class="pole mt-1" type="text" inputmode="numeric" autocomplete="off" value={domyslne.wymiar} aria-describedby="uw-wymiar-opis uw-blad" />
+          <input id="uw-wymiar" name="wymiar" class="pole mt-1" type="text" inputmode="numeric" value={domyslne.wymiar} aria-describedby="uw-wymiar-opis uw-blad" />
           <p id="uw-wymiar-opis" class="meta mt-1">Dni; przy niepełnym etacie już przeliczony (<a href="#jak-liczymy">Jak liczymy</a>).</p>
         </div>
         <div>
           <label for="uw-wykorzystane" class="etykieta-pola">{etykietaWykorzystanych(domyslne.koniecUmowy)}</label>
-          <input id="uw-wykorzystane" name="wykorzystane" class="pole mt-1" type="text" inputmode="numeric" autocomplete="off" value={domyslne.wykorzystane} aria-describedby="uw-wykorzystane-opis uw-blad" />
+          <input id="uw-wykorzystane" name="wykorzystane" class="pole mt-1" type="text" inputmode="numeric" value={domyslne.wykorzystane} aria-describedby="uw-wykorzystane-opis uw-blad" />
           <p id="uw-wykorzystane-opis" class="meta mt-1">Dni urlopu za rok, w którym kończy się umowa.</p>
         </div>
         <div>
           <label for="uw-zalegly" class="etykieta-pola">Zaległy urlop (lata wcześniejsze)</label>
-          <input id="uw-zalegly" name="zalegly" class="pole mt-1" type="text" inputmode="numeric" autocomplete="off" value={domyslne.zalegly} aria-describedby="uw-zalegly-opis uw-blad" />
+          <input id="uw-zalegly" name="zalegly" class="pole mt-1" type="text" inputmode="numeric" value={domyslne.zalegly} aria-describedby="uw-zalegly-opis uw-blad" />
           <p id="uw-zalegly-opis" class="meta mt-1">Razem, ze wszystkich lat.</p>
         </div>
       </div>
@@ -92,7 +92,7 @@ const faq = [
         </div>
         <div>
           <label for="uw-grafik" class="etykieta-pola">Dni pracy z grafiku do końca umowy (opcjonalnie)</label>
-          <input id="uw-grafik" name="grafik" class="pole mt-1" type="text" inputmode="numeric" autocomplete="off" aria-describedby="uw-grafik-opis uw-blad" />
+          <input id="uw-grafik" name="grafik" class="pole mt-1" type="text" inputmode="numeric" aria-describedby="uw-grafik-opis uw-blad" />
           <p id="uw-grafik-opis" class="meta mt-1">Puste pole: liczymy z kalendarza.</p>
         </div>
       </div>

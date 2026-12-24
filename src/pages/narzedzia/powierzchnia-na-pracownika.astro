@@ -37,21 +37,21 @@ const faq = [
       <div class="mt-4 grid grid-cols-2 items-end gap-3">
         <div>
           <label for="p-powierzchnia" class="etykieta-pola">Powierzchnia podłogi (m²)</label>
-          <input id="p-powierzchnia" name="powierzchnia" class="pole mt-1" type="text" inputmode="decimal" autocomplete="off" value={D.powierzchnia} aria-describedby="p-blad" />
+          <input id="p-powierzchnia" name="powierzchnia" class="pole mt-1" type="text" inputmode="decimal" value={D.powierzchnia} aria-describedby="p-blad" />
         </div>
         <div>
           <label for="p-wysokosc" class="etykieta-pola">Wysokość w świetle (m)</label>
-          <input id="p-wysokosc" name="wysokosc" class="pole mt-1" type="text" inputmode="decimal" autocomplete="off" value={D.wysokosc} aria-describedby="p-blad" />
+          <input id="p-wysokosc" name="wysokosc" class="pole mt-1" type="text" inputmode="decimal" value={D.wysokosc} aria-describedby="p-blad" />
         </div>
       </div>
       <div class="mt-4 grid grid-cols-2 items-end gap-3">
         <div>
           <label for="p-zajeta-p" class="etykieta-pola">Zajęte przez sprzęt (m²)</label>
-          <input id="p-zajeta-p" name="zajetaPowierzchnia" class="pole mt-1" type="text" inputmode="decimal" autocomplete="off" value={D.zajetaPowierzchnia} aria-describedby="p-zajete-opis p-blad" />
+          <input id="p-zajeta-p" name="zajetaPowierzchnia" class="pole mt-1" type="text" inputmode="decimal" value={D.zajetaPowierzchnia} aria-describedby="p-zajete-opis p-blad" />
         </div>
         <div>
           <label for="p-zajeta-o" class="etykieta-pola">Zajęte przez sprzęt (m³)</label>
-          <input id="p-zajeta-o" name="zajetaObjetosc" class="pole mt-1" type="text" inputmode="decimal" autocomplete="off" value={D.zajetaObjetosc} aria-describedby="p-zajete-opis p-blad" />
+          <input id="p-zajeta-o" name="zajetaObjetosc" class="pole mt-1" type="text" inputmode="decimal" value={D.zajetaObjetosc} aria-describedby="p-zajete-opis p-blad" />
         </div>
       </div>
       <p id="p-zajete-opis" class="meta mt-1">Maszyny, regały, stoły i inny sprzęt: podłoga pod nimi i ich objętość (na przykład regał 10 m² o wysokości 2 m to 20 m³).</p>

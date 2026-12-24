@@ -60,7 +60,7 @@ const faq = [
       <div class="mt-4 grid gap-4 sm:grid-cols-2">
         <div>
           <label for="n-stawka" class="etykieta-pola">Pensja miesięczna (zł brutto)</label>
-          <input id="n-stawka" name="stawka" class="pole mt-1" type="text" inputmode="decimal" autocomplete="off" value="6000" aria-describedby="n-blad" />
+          <input id="n-stawka" name="stawka" class="pole mt-1" type="text" inputmode="decimal" value="6000" aria-describedby="n-blad" />
         </div>
         <div>
           <label for="n-etat" class="etykieta-pola">Wymiar etatu</label>
@@ -86,11 +86,11 @@ const faq = [
       <div class="mt-4 grid grid-cols-2 items-end gap-4">
         <div>
           <label for="n-l4" class="etykieta-pola">Dni L4 lub zasiłku</label>
-          <input id="n-l4" name="l4" class="pole mt-1" type="text" inputmode="numeric" autocomplete="off" value="10" aria-describedby="n-blad n-l4-opis" />
+          <input id="n-l4" name="l4" class="pole mt-1" type="text" inputmode="numeric" value="10" aria-describedby="n-blad n-l4-opis" />
         </div>
         <div>
           <label for="n-nieob" class="etykieta-pola">Godziny bez płacy</label>
-          <input id="n-nieob" name="nieobecnosc" class="pole mt-1" type="text" inputmode="decimal" autocomplete="off" value="0" aria-describedby="n-blad n-nieob-opis" />
+          <input id="n-nieob" name="nieobecnosc" class="pole mt-1" type="text" inputmode="decimal" value="0" aria-describedby="n-blad n-nieob-opis" />
         </div>
       </div>
       <p id="n-l4-opis" class="meta mt-1">L4: dni kalendarzowe ze zwolnienia w tym miesiącu, z weekendami.</p>
@@ -105,11 +105,11 @@ const faq = [
       <div class="mt-3 grid grid-cols-2 gap-4" data-czesc hidden>
         <div>
           <label for="n-od" class="etykieta-pola">Pierwszy dzień umowy</label>
-          <input id="n-od" name="od" class="pole mt-1" type="text" inputmode="numeric" autocomplete="off" value="1" aria-describedby="n-blad" />
+          <input id="n-od" name="od" class="pole mt-1" type="text" inputmode="numeric" value="1" aria-describedby="n-blad" />
         </div>
         <div>
           <label for="n-do" class="etykieta-pola">Ostatni dzień umowy</label>
-          <input id="n-do" name="do" class="pole mt-1" type="text" inputmode="numeric" autocomplete="off" value="30" aria-describedby="n-blad" />
+          <input id="n-do" name="do" class="pole mt-1" type="text" inputmode="numeric" value="30" aria-describedby="n-blad" />
         </div>
       </div>
       <details class="mt-4">
@@ -117,11 +117,11 @@ const faq = [
         <div class="mt-2 grid grid-cols-2 gap-4">
           <div>
             <label for="n-hm" class="etykieta-pola">Godziny w miesiącu</label>
-            <input id="n-hm" name="hm" class="pole mt-1" type="text" inputmode="decimal" autocomplete="off" placeholder={String(start.godzinyMiesiaca)} aria-describedby="n-blad" />
+            <input id="n-hm" name="hm" class="pole mt-1" type="text" inputmode="decimal" placeholder={String(start.godzinyMiesiaca)} aria-describedby="n-blad" />
           </div>
           <div>
             <label for="n-hu" class="etykieta-pola">W dniach umowy</label>
-            <input id="n-hu" name="hu" class="pole mt-1" type="text" inputmode="decimal" autocomplete="off" placeholder={String(start.godzinyUmowy)} aria-describedby="n-blad" />
+            <input id="n-hu" name="hu" class="pole mt-1" type="text" inputmode="decimal" placeholder={String(start.godzinyUmowy)} aria-describedby="n-blad" />
           </div>
         </div>
         <p class="meta mt-1">Puste pole: liczymy z wymiaru czasu pracy.</p>

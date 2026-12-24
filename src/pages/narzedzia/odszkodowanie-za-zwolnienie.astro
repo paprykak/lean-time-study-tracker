@@ -55,7 +55,7 @@ const faq = [
       </div>
       <div class="mt-4">
         <label for="o-pensja" class="etykieta-pola">Pensja brutto miesięcznie (zł)</label>
-        <input id="o-pensja" name="pensja" class="pole mt-1 max-w-48" type="text" inputmode="decimal" autocomplete="off" value={D.pensja} aria-describedby="o-pensja-opis o-blad" />
+        <input id="o-pensja" name="pensja" class="pole mt-1 max-w-48" type="text" inputmode="decimal" value={D.pensja} aria-describedby="o-pensja-opis o-blad" />
         <p id="o-pensja-opis" class="meta mt-1">Stała pensja plus średnia zmiennych składników, na przykład nadgodzin i premii, jak przy ekwiwalencie za urlop.</p>
       </div>
       <div class="mt-4 grid grid-cols-1 items-end gap-3 min-[400px]:grid-cols-2">
@@ -75,7 +75,7 @@ const faq = [
       </div>
       <div class="mt-4" data-pole="dni" hidden>
         <label for="o-dni" class="etykieta-pola" data-etykieta-dni>Dni pracy do końca umowy</label>
-        <input id="o-dni" name="dni" class="pole mt-1 max-w-24" type="text" inputmode="numeric" autocomplete="off" value="10" aria-describedby="o-dni-opis o-blad" />
+        <input id="o-dni" name="dni" class="pole mt-1 max-w-24" type="text" inputmode="numeric" value="10" aria-describedby="o-dni-opis o-blad" />
         <p id="o-dni-opis" class="meta mt-1">Dni, w które według grafiku byłaby praca, licząc od dnia po rozwiązaniu umowy.</p>
       </div>
       <p id="o-blad" class="blad-pola mt-3" data-blad="dane" role="alert" hidden></p>

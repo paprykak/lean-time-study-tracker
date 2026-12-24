@@ -57,7 +57,7 @@ const faq = [
       </fieldset>
       <div class="mt-4">
         <label for="dk-stawka" class="etykieta-pola" data-w="stawka-etykieta">Pensja (zł brutto)</label>
-        <input id="dk-stawka" name="stawka" class="pole mt-1 max-w-56" type="text" inputmode="decimal" autocomplete="off" value={PRZYKLAD.stawka} aria-describedby="dk-stawka-opis dk-blad" />
+        <input id="dk-stawka" name="stawka" class="pole mt-1 max-w-56" type="text" inputmode="decimal" value={PRZYKLAD.stawka} aria-describedby="dk-stawka-opis dk-blad" />
         <p id="dk-stawka-opis" class="meta mt-1">Stawka z osobistego zaszeregowania, bez dodatków.</p>
       </div>
       <div class="mt-4 grid grid-cols-1 gap-4 min-[360px]:grid-cols-2" data-tylko-miesieczna>
@@ -80,21 +80,21 @@ const faq = [
         <div class="mt-2 grid grid-cols-1 gap-4 min-[360px]:grid-cols-2">
           <div>
             <label for="dk-dyzur" class="meta">Dyżur poza domem</label>
-            <input id="dk-dyzur" name="dyzur" class="pole mt-1" type="text" inputmode="decimal" autocomplete="off" value={PRZYKLAD.dyzur} aria-describedby="dk-dyzur-opis dk-blad" />
+            <input id="dk-dyzur" name="dyzur" class="pole mt-1" type="text" inputmode="decimal" value={PRZYKLAD.dyzur} aria-describedby="dk-dyzur-opis dk-blad" />
             <p id="dk-dyzur-opis" class="meta mt-1">Bez pracy, bez czasu wolnego w zamian; z dyspozycją poza rozkładem.</p>
           </div>
           <div>
             <label for="dk-przerwy" class="meta">Przerwy w jeździe</label>
-            <input id="dk-przerwy" name="przerwy" class="pole mt-1" type="text" inputmode="decimal" autocomplete="off" value={PRZYKLAD.przerwy} aria-describedby="dk-przerwy-opis dk-blad" />
+            <input id="dk-przerwy" name="przerwy" class="pole mt-1" type="text" inputmode="decimal" value={PRZYKLAD.przerwy} aria-describedby="dk-przerwy-opis dk-blad" />
             <p id="dk-przerwy-opis" class="meta mt-1">Po 4,5 h jazdy bez 15 min dziennie w czasie pracy, też przerwy po 6 h pracy (art. 13); nie dotyczy linii do 50 km.</p>
           </div>
           <div>
             <label for="dk-zaloga" class="meta">W załodze, bez prowadzenia</label>
-            <input id="dk-zaloga" name="zaloga" class="pole mt-1" type="text" inputmode="decimal" autocomplete="off" value={PRZYKLAD.zaloga} aria-describedby="dk-blad" />
+            <input id="dk-zaloga" name="zaloga" class="pole mt-1" type="text" inputmode="decimal" value={PRZYKLAD.zaloga} aria-describedby="dk-blad" />
           </div>
           <div>
             <label for="dk-przerywany" class="meta">Przerwa w przerywanym czasie</label>
-            <input id="dk-przerywany" name="przerywany" class="pole mt-1" type="text" inputmode="decimal" autocomplete="off" value={PRZYKLAD.przerywany} aria-describedby="dk-blad" />
+            <input id="dk-przerywany" name="przerywany" class="pole mt-1" type="text" inputmode="decimal" value={PRZYKLAD.przerywany} aria-describedby="dk-blad" />
           </div>
         </div>
         <p class="meta mt-2">Godziny wpisz jako 4, 4,5 albo 4,25. Dyżuru w domu nie wpisuj: nie jest płatny.</p>

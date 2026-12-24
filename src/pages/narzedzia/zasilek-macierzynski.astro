@@ -44,7 +44,7 @@ const faq = [
       <h2 id="kalkulator-tytul" class="tytul-m">Twoje dane</h2>
       <div class="mt-4">
         <label for="m-brutto" class="etykieta-pola">Przeciętne wynagrodzenie brutto z 12 miesięcy (zł)</label>
-        <input id="m-brutto" name="brutto" class="pole mt-1 max-w-48" type="text" inputmode="decimal" autocomplete="off" value="6000" aria-describedby="m-blad" />
+        <input id="m-brutto" name="brutto" class="pole mt-1 max-w-48" type="text" inputmode="decimal" value="6000" aria-describedby="m-blad" />
       </div>
       <div class="mt-4 grid gap-4 sm:grid-cols-3">
         <div>
@@ -59,7 +59,7 @@ const faq = [
         </div>
         <div>
           <label for="m-tyg" class="etykieta-pola">Tygodnie rodzicielskiego matki</label>
-          <input id="m-tyg" name="tygodnie" class="pole mt-1" type="text" inputmode="numeric" autocomplete="off" value="32" aria-describedby="m-tyg-opis m-blad" />
+          <input id="m-tyg" name="tygodnie" class="pole mt-1" type="text" inputmode="numeric" value="32" aria-describedby="m-tyg-opis m-blad" />
         </div>
         <div>
           <label for="m-rok" class="etykieta-pola">Rok</label>
@@ -175,9 +175,11 @@ const faq = [
     form.addEventListener('change', przelicz);
     form.addEventListener('submit', (e) => e.preventDefault());
     ustawDzisiejszeWartosci(form);
-    // Pole tygodni ma autocomplete="off" (przeglądarka go nie przywraca), więc po powrocie przelicz ustawia je od nowa
-    // na maksimum dla przywróconej liczby dzieci, tak jak przy zmianie listy.
-    liczPoPowrocie(przelicz);
+    // Po powrocie przeglądarka przywraca i liczbę dzieci, i tygodnie: to nie jest zmiana listy, więc tygodni nie ruszamy.
+    liczPoPowrocie(() => {
+      poprzednieDzieci = Number(el('dzieci').value);
+      przelicz();
+    });
     przelicz();
   }
 </script>

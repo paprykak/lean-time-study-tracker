@@ -84,24 +84,24 @@ const faq = [
       <div class="mt-4 grid grid-cols-1 gap-4 min-[360px]:grid-cols-2">
         <div>
           <label for="no-przepracowane" class="etykieta-pola">Przepracowane godziny</label>
-          <input id="no-przepracowane" name="przepracowane" class="pole mt-1" type="text" inputmode="decimal" autocomplete="off" value={String(START.przepracowane)} aria-describedby="no-przepracowane-opis no-blad" />
+          <input id="no-przepracowane" name="przepracowane" class="pole mt-1" type="text" inputmode="decimal" value={String(START.przepracowane)} aria-describedby="no-przepracowane-opis no-blad" />
           <p id="no-przepracowane-opis" class="meta mt-1">Łącznie z nadgodzinami</p>
         </div>
         <div>
           <label for="no-dobowe" class="etykieta-pola">W tym nadgodziny dobowe</label>
-          <input id="no-dobowe" name="dobowe" class="pole mt-1" type="text" inputmode="decimal" autocomplete="off" value={String(START.dobowe)} aria-describedby="no-dobowe-opis no-blad" />
+          <input id="no-dobowe" name="dobowe" class="pole mt-1" type="text" inputmode="decimal" value={String(START.dobowe)} aria-describedby="no-dobowe-opis no-blad" />
           <p id="no-dobowe-opis" class="meta mt-1">Ponad 8 h albo ponad plan dnia</p>
         </div>
       </div>
       <div class="mt-4 grid grid-cols-1 gap-4 min-[360px]:grid-cols-2">
         <div>
           <label for="no-nieobecnosc" class="etykieta-pola">Urlop, L4 (godziny)</label>
-          <input id="no-nieobecnosc" name="nieobecnosc" class="pole mt-1" type="text" inputmode="decimal" autocomplete="off" value={String(START.nieobecnosc)} aria-describedby="no-nieobecnosc-opis no-blad" />
+          <input id="no-nieobecnosc" name="nieobecnosc" class="pole mt-1" type="text" inputmode="decimal" value={String(START.nieobecnosc)} aria-describedby="no-nieobecnosc-opis no-blad" />
           <p id="no-nieobecnosc-opis" class="meta mt-1">Godziny z grafiku w dniach nieobecności</p>
         </div>
         <div>
           <label for="no-stawka" class="etykieta-pola">Stawka za godzinę (zł)</label>
-          <input id="no-stawka" name="stawka" class="pole mt-1" type="text" inputmode="decimal" autocomplete="off" value={String(START.stawka)} aria-describedby="no-blad" />
+          <input id="no-stawka" name="stawka" class="pole mt-1" type="text" inputmode="decimal" value={String(START.stawka)} aria-describedby="no-blad" />
           <p class="meta mt-1">Można pominąć</p>
         </div>
       </div>

@@ -54,11 +54,11 @@ const faq = [
       <div class="mt-4 grid grid-cols-2 items-end gap-3">
         <div>
           <label for="d-godziny" class="etykieta-pola">Godziny dyżuru</label>
-          <input id="d-godziny" name="godziny" class="pole mt-1" type="text" inputmode="decimal" autocomplete="off" value="12" aria-describedby="d-blad" />
+          <input id="d-godziny" name="godziny" class="pole mt-1" type="text" inputmode="decimal" value="12" aria-describedby="d-blad" />
         </div>
         <div>
           <label for="d-praca" class="etykieta-pola">W tym godziny pracy</label>
-          <input id="d-praca" name="praca" class="pole mt-1" type="text" inputmode="decimal" autocomplete="off" value="2" aria-describedby="d-praca-opis d-blad" />
+          <input id="d-praca" name="praca" class="pole mt-1" type="text" inputmode="decimal" value="2" aria-describedby="d-praca-opis d-blad" />
         </div>
       </div>
       <p id="d-praca-opis" class="meta mt-1">Czas faktycznej pracy na wezwanie: to czas pracy, płatny jak praca (art. 151⁵ § 2).</p>
@@ -72,21 +72,21 @@ const faq = [
       </fieldset>
       <div class="mt-4" data-tylko-stawka>
         <label for="d-stawka" class="etykieta-pola" data-w="etykieta-stawki">Pensja zasadnicza (zł brutto)</label>
-        <input id="d-stawka" name="stawka" class="pole mt-1 max-w-48" type="text" inputmode="decimal" autocomplete="off" value="6000" aria-describedby="d-blad" />
+        <input id="d-stawka" name="stawka" class="pole mt-1 max-w-48" type="text" inputmode="decimal" value="6000" aria-describedby="d-blad" />
       </div>
       <div data-tylko-60 hidden><div class="mt-4 grid gap-4">
         <div>
           <label for="d-stale" class="etykieta-pola">Stałe składniki miesięcznie (zł)</label>
-          <input id="d-stale" name="stale" aria-describedby="d-blad" class="pole mt-1 max-w-48" type="text" inputmode="decimal" autocomplete="off" value="5000" />
+          <input id="d-stale" name="stale" aria-describedby="d-blad" class="pole mt-1 max-w-48" type="text" inputmode="decimal" value="5000" />
         </div>
         <div class="grid grid-cols-2 gap-4">
           <div>
             <label for="d-zmienne" class="etykieta-pola">Zmienne z 3 miesięcy, razem (zł)</label>
-            <input id="d-zmienne" name="zmienne" aria-describedby="d-blad" class="pole mt-1" type="text" inputmode="decimal" autocomplete="off" value="0" />
+            <input id="d-zmienne" name="zmienne" aria-describedby="d-blad" class="pole mt-1" type="text" inputmode="decimal" value="0" />
           </div>
           <div>
             <label for="d-zgodz" class="etykieta-pola">Przepracowane godziny w tych miesiącach</label>
-            <input id="d-zgodz" name="zgodz" aria-describedby="d-blad" class="pole mt-1" type="text" inputmode="decimal" autocomplete="off" value="480" />
+            <input id="d-zgodz" name="zgodz" aria-describedby="d-blad" class="pole mt-1" type="text" inputmode="decimal" value="480" />
           </div>
         </div>
       </div></div>

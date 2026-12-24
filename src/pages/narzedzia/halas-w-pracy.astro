@@ -60,11 +60,11 @@ const faq = [
           <div class="mt-4 grid grid-cols-2 items-end gap-3">
             <div>
               <label for={`h-poziom-${i}`} class="etykieta-pola">Hałas {i + 1}: poziom (dB)</label>
-              <input id={`h-poziom-${i}`} name={`poziom-${i}`} class="pole mt-1" type="text" inputmode="decimal" autocomplete="off" value={D[i]?.poziom ?? ''} aria-describedby="h-blad" />
+              <input id={`h-poziom-${i}`} name={`poziom-${i}`} class="pole mt-1" type="text" inputmode="decimal" value={D[i]?.poziom ?? ''} aria-describedby="h-blad" />
             </div>
             <div>
               <label for={`h-czas-${i}`} class="etykieta-pola">Hałas {i + 1}: godziny</label>
-              <input id={`h-czas-${i}`} name={`czas-${i}`} class="pole mt-1" type="text" inputmode="decimal" autocomplete="off" value={D[i]?.godziny ?? ''} aria-describedby="h-blad" />
+              <input id={`h-czas-${i}`} name={`czas-${i}`} class="pole mt-1" type="text" inputmode="decimal" value={D[i]?.godziny ?? ''} aria-describedby="h-blad" />
             </div>
           </div>
         ))
@@ -73,11 +73,11 @@ const faq = [
       <div class="mt-4 grid grid-cols-2 items-end gap-3">
         <div>
           <label for="h-maks" class="etykieta-pola">Maksymalny poziom A (dB)</label>
-          <input id="h-maks" name="maks" class="pole mt-1" type="text" inputmode="decimal" autocomplete="off" value="" aria-describedby="h-opcja h-blad" />
+          <input id="h-maks" name="maks" class="pole mt-1" type="text" inputmode="decimal" value="" aria-describedby="h-opcja h-blad" />
         </div>
         <div>
           <label for="h-szczyt" class="etykieta-pola">Szczytowy poziom C (dB)</label>
-          <input id="h-szczyt" name="szczyt" class="pole mt-1" type="text" inputmode="decimal" autocomplete="off" value="" aria-describedby="h-opcja h-blad" />
+          <input id="h-szczyt" name="szczyt" class="pole mt-1" type="text" inputmode="decimal" value="" aria-describedby="h-opcja h-blad" />
         </div>
       </div>
       <p id="h-opcja" class="meta mt-1">Nieobowiązkowo, gdy są w wynikach pomiaru.</p>

@@ -48,16 +48,16 @@ const faq = [
       <div class="mt-4 grid grid-cols-2 items-end gap-3">
         <div>
           <label for="h-miesiace" class="etykieta-pola">Na ile miesięcy</label>
-          <input id="h-miesiace" name="miesiace" class="pole mt-1" type="text" inputmode="numeric" autocomplete="off" value={MIESIACE} aria-describedby="h-blad" />
+          <input id="h-miesiace" name="miesiace" class="pole mt-1" type="text" inputmode="numeric" value={MIESIACE} aria-describedby="h-blad" />
         </div>
         <div>
           <label for="h-ja" class="etykieta-pola">Już wykorzystane przez Ciebie (miesiące)</label>
-          <input id="h-ja" name="ja" class="pole mt-1" type="text" inputmode="numeric" autocomplete="off" value="0" aria-describedby="h-blad" />
+          <input id="h-ja" name="ja" class="pole mt-1" type="text" inputmode="numeric" value="0" aria-describedby="h-blad" />
         </div>
       </div>
       <div class="mt-4">
         <label for="h-drugi" class="etykieta-pola">Już wykorzystane przez drugiego rodzica (miesiące)</label>
-        <input id="h-drugi" name="drugi" class="pole mt-1 max-w-48" type="text" inputmode="numeric" autocomplete="off" value="0" aria-describedby="h-blad" />
+        <input id="h-drugi" name="drugi" class="pole mt-1 max-w-48" type="text" inputmode="numeric" value="0" aria-describedby="h-blad" />
       </div>
       <label class="mt-4 flex items-start gap-3 text-[0.9375rem]">
         <input type="checkbox" name="jedyny" class="mt-1 size-[1.125rem] flex-none accent-[var(--color-akcent-tekst)]" />

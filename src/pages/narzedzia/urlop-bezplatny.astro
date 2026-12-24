@@ -70,11 +70,11 @@ const faq = [
       <div class="mt-4 grid grid-cols-2 items-end gap-3">
         <div>
           <label for="b-wymiar" class="etykieta-pola">Roczny wymiar urlopu</label>
-          <input id="b-wymiar" name="wymiar" class="pole mt-1" type="text" inputmode="numeric" autocomplete="off" value={WYMIAR} aria-describedby="b-wymiar-opis b-blad" />
+          <input id="b-wymiar" name="wymiar" class="pole mt-1" type="text" inputmode="numeric" value={WYMIAR} aria-describedby="b-wymiar-opis b-blad" />
         </div>
         <div>
           <label for="b-wykorzystane" class="etykieta-pola">Wykorzystany przed</label>
-          <input id="b-wykorzystane" name="wykorzystane" class="pole mt-1" type="text" inputmode="numeric" autocomplete="off" value="0" aria-describedby="b-wymiar-opis b-blad" />
+          <input id="b-wykorzystane" name="wykorzystane" class="pole mt-1" type="text" inputmode="numeric" value="0" aria-describedby="b-wymiar-opis b-blad" />
         </div>
       </div>
       <p id="b-wymiar-opis" class="meta mt-1">Dni. Wymiar na niepełny etat już przeliczony. „Wykorzystany przed”: dni urlopu wypoczynkowego wzięte w roku rozpoczęcia przed urlopem bezpłatnym; ma znaczenie, gdy urlop bezpłatny zaczyna się po 1 stycznia i kończy w tym samym roku.</p>

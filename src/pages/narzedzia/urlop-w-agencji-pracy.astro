@@ -41,21 +41,21 @@ const faq = [
       <h2 id="kalkulator-tytul" class="tytul-m">Praca przez agencję</h2>
       <div class="mt-4">
         <label for="a-miesiace" class="etykieta-pola">Pełne miesiące w dyspozycji użytkownika</label>
-        <input id="a-miesiace" name="miesiace" class="pole mt-1 max-w-24" type="text" inputmode="numeric" autocomplete="off" value={D.miesiace} aria-describedby="a-blad" />
+        <input id="a-miesiace" name="miesiace" class="pole mt-1 max-w-24" type="text" inputmode="numeric" value={D.miesiace} aria-describedby="a-blad" />
       </div>
       <div class="mt-4">
         <label for="a-wynagrodzenie" class="etykieta-pola">Wynagrodzenie brutto za ostatnie 3 miesiące razem (zł)</label>
-        <input id="a-wynagrodzenie" name="wynagrodzenie" class="pole mt-1 max-w-48" type="text" inputmode="decimal" autocomplete="off" value={D.wynagrodzenie3m} aria-describedby="a-wynagrodzenie-opis a-blad" />
+        <input id="a-wynagrodzenie" name="wynagrodzenie" class="pole mt-1 max-w-48" type="text" inputmode="decimal" value={D.wynagrodzenie3m} aria-describedby="a-wynagrodzenie-opis a-blad" />
         <p id="a-wynagrodzenie-opis" class="meta mt-1">Wynagrodzenie z ostatnich 90 dni pracy u tego użytkownika, liczonych wstecz od dnia przed miesiącem urlopu, w ciągu 6 miesięcy (art. 17 ust. 4 i 5).</p>
       </div>
       <div class="mt-4 grid grid-cols-2 items-end gap-3">
         <div>
           <label for="a-godziny" class="etykieta-pola">Godziny pracy w tych 3 miesiącach (90 dniach)</label>
-          <input id="a-godziny" name="godziny" class="pole mt-1" type="text" inputmode="decimal" autocomplete="off" value={D.godziny3m} aria-describedby="a-blad" />
+          <input id="a-godziny" name="godziny" class="pole mt-1" type="text" inputmode="decimal" value={D.godziny3m} aria-describedby="a-blad" />
         </div>
         <div>
           <label for="a-dziennie" class="etykieta-pola">Godzin w dniu pracy</label>
-          <input id="a-dziennie" name="dziennie" class="pole mt-1" type="text" inputmode="decimal" autocomplete="off" value={D.godzinDziennie} aria-describedby="a-blad" />
+          <input id="a-dziennie" name="dziennie" class="pole mt-1" type="text" inputmode="decimal" value={D.godzinDziennie} aria-describedby="a-blad" />
         </div>
       </div>
       <p id="a-blad" class="blad-pola mt-3" data-blad="dane" role="alert" hidden></p>

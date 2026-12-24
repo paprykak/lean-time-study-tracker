@@ -58,11 +58,11 @@ const faq = [
       <div class="mt-4 grid grid-cols-2 gap-4">
         <div>
           <label for="ns-godziny" class="etykieta-pola">Godziny pracy</label>
-          <input id="ns-godziny" name="godziny" class="pole mt-1" type="text" inputmode="decimal" autocomplete="off" value={D.godziny} aria-describedby="ns-liczby-blad" />
+          <input id="ns-godziny" name="godziny" class="pole mt-1" type="text" inputmode="decimal" value={D.godziny} aria-describedby="ns-liczby-blad" />
         </div>
         <div>
           <label for="ns-stawka" class="etykieta-pola">Stawka za godzinę (zł)</label>
-          <input id="ns-stawka" name="stawka" class="pole mt-1" type="text" inputmode="decimal" autocomplete="off" value={D.stawka} aria-describedby="ns-liczby-blad" />
+          <input id="ns-stawka" name="stawka" class="pole mt-1" type="text" inputmode="decimal" value={D.stawka} aria-describedby="ns-liczby-blad" />
         </div>
       </div>
       <p id="ns-liczby-blad" class="blad-pola mt-2" data-blad="liczby" role="alert" hidden></p>

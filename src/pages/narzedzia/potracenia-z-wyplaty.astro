@@ -103,23 +103,23 @@ const DLUGI = [
       <div class="mt-4 grid grid-cols-1 min-[380px]:grid-cols-2 items-end gap-3">
         <div data-dla="etat">
           <label for="pw-brutto" class="etykieta-pola">Brutto w miesiącu (zł)</label>
-          <input id="pw-brutto" name="brutto" class="pole mt-1" type="text" inputmode="decimal" autocomplete="off" value={String(PRZYKLAD.brutto)} aria-describedby="pw-blad" />
+          <input id="pw-brutto" name="brutto" class="pole mt-1" type="text" inputmode="decimal" value={String(PRZYKLAD.brutto)} aria-describedby="pw-blad" />
         </div>
         <div data-dla="etat">
           <label for="pw-etat" class="etykieta-pola">Etat (1 = cały)</label>
-          <input id="pw-etat" name="etat" class="pole mt-1" type="text" inputmode="decimal" autocomplete="off" value="1" aria-describedby="pw-blad" />
+          <input id="pw-etat" name="etat" class="pole mt-1" type="text" inputmode="decimal" value="1" aria-describedby="pw-blad" />
         </div>
         <div data-dla="zlecenie" hidden>
           <label for="pw-na-reke" class="etykieta-pola">Na rękę (zł)</label>
-          <input id="pw-na-reke" name="naReke" class="pole mt-1" type="text" inputmode="decimal" autocomplete="off" value={String(PRZYKLAD.naReke)} aria-describedby="pw-blad" />
+          <input id="pw-na-reke" name="naReke" class="pole mt-1" type="text" inputmode="decimal" value={String(PRZYKLAD.naReke)} aria-describedby="pw-blad" />
         </div>
         <div data-dla="zasilek" hidden>
           <label for="pw-z-brutto" class="etykieta-pola">Świadczenie brutto (zł)</label>
-          <input id="pw-z-brutto" name="zBrutto" class="pole mt-1" type="text" inputmode="decimal" autocomplete="off" value="4000" aria-describedby="pw-blad" />
+          <input id="pw-z-brutto" name="zBrutto" class="pole mt-1" type="text" inputmode="decimal" value="4000" aria-describedby="pw-blad" />
         </div>
         <div data-dla="zasilek" hidden>
           <label for="pw-z-na-reke" class="etykieta-pola">Świadczenie na rękę (zł)</label>
-          <input id="pw-z-na-reke" name="zNaReke" class="pole mt-1" type="text" inputmode="decimal" autocomplete="off" value="3520" aria-describedby="pw-blad" />
+          <input id="pw-z-na-reke" name="zNaReke" class="pole mt-1" type="text" inputmode="decimal" value="3520" aria-describedby="pw-blad" />
         </div>
       </div>
       <p id="pw-blad" class="blad-pola mt-2" data-blad="dane" role="alert" hidden></p>
@@ -137,7 +137,7 @@ const DLUGI = [
             </label>
             <div class="mt-2 ml-7" data-kwota={p.name} hidden={!p.tak}>
               <label for={`pw-k-${p.name}`} class="meta block">{p.ile}</label>
-              <input id={`pw-k-${p.name}`} name={`k-${p.name}`} class="pole mt-1 max-w-40" type="text" inputmode="decimal" autocomplete="off" aria-describedby="pw-kwota-opis pw-blad-dlugi" />
+              <input id={`pw-k-${p.name}`} name={`k-${p.name}`} class="pole mt-1 max-w-40" type="text" inputmode="decimal" aria-describedby="pw-kwota-opis pw-blad-dlugi" />
             </div>
           </div>
         ))}

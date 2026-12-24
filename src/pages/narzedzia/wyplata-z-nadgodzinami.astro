@@ -57,22 +57,22 @@ const faq = [
       </div>
       <div class="mt-4">
         <label for="x-pensja" class="etykieta-pola">Pensja zasadnicza brutto (zł)</label>
-        <input id="x-pensja" name="pensja" class="pole mt-1 max-w-48" type="text" inputmode="decimal" autocomplete="off" value={D.pensja} aria-describedby="x-blad" />
+        <input id="x-pensja" name="pensja" class="pole mt-1 max-w-48" type="text" inputmode="decimal" value={D.pensja} aria-describedby="x-blad" />
       </div>
       <div class="mt-4 grid grid-cols-2 items-end gap-3">
         <div>
           <label for="x-g50" class="etykieta-pola">Nadgodziny z dodatkiem 50%</label>
-          <input id="x-g50" name="g50" class="pole mt-1" type="text" inputmode="decimal" autocomplete="off" value={D.godziny50} aria-describedby="x-blad" />
+          <input id="x-g50" name="g50" class="pole mt-1" type="text" inputmode="decimal" value={D.godziny50} aria-describedby="x-blad" />
         </div>
         <div>
           <label for="x-g100" class="etykieta-pola">Nadgodziny z dodatkiem 100%</label>
-          <input id="x-g100" name="g100" class="pole mt-1" type="text" inputmode="decimal" autocomplete="off" value={D.godziny100} aria-describedby="x-g100-opis x-blad" />
+          <input id="x-g100" name="g100" class="pole mt-1" type="text" inputmode="decimal" value={D.godziny100} aria-describedby="x-g100-opis x-blad" />
         </div>
       </div>
       <p id="x-g100-opis" class="meta mt-1">100%: w nocy, w niedziele i święta, w dniu wolnym za niedzielę lub święto i za przekroczenie normy tygodniowej, na przykład wolna sobota bez oddanego dnia wolnego.</p>
       <div class="mt-4">
         <label for="x-noc" class="etykieta-pola">Godziny pracy w nocy</label>
-        <input id="x-noc" name="noc" class="pole mt-1 max-w-48" type="text" inputmode="decimal" autocomplete="off" value={D.godzinyNocne} aria-describedby="x-blad" />
+        <input id="x-noc" name="noc" class="pole mt-1 max-w-48" type="text" inputmode="decimal" value={D.godzinyNocne} aria-describedby="x-blad" />
       </div>
       <label class="mt-4 flex items-start gap-3 text-[0.9375rem]">
         <input type="checkbox" name="pit2" checked class="mt-1 size-[1.125rem] flex-none accent-[var(--color-akcent-tekst)]" />

@@ -48,23 +48,23 @@ const faq = [
       <h2 id="kalkulator-tytul" class="tytul-m">Dane pracownika</h2>
       <div class="mt-4">
         <label for="p-pensja" class="etykieta-pola">Pensja brutto miesięcznie (zł)</label>
-        <input id="p-pensja" name="pensja" class="pole mt-1 max-w-48" type="text" inputmode="decimal" autocomplete="off" value={D.pensja} aria-describedby="p-pensja-opis p-blad" />
+        <input id="p-pensja" name="pensja" class="pole mt-1 max-w-48" type="text" inputmode="decimal" value={D.pensja} aria-describedby="p-pensja-opis p-blad" />
         <p id="p-pensja-opis" class="meta mt-1">Stała pensja plus średnia zmiennych składników, jak przy ekwiwalencie za urlop.</p>
       </div>
       <div class="mt-4 grid grid-cols-2 items-end gap-3">
         <div>
           <label for="p-lata" class="etykieta-pola">Pełne lata u pracodawcy</label>
-          <input id="p-lata" name="lata" class="pole mt-1" type="text" inputmode="numeric" autocomplete="off" value={D.lata} aria-describedby="p-blad" />
+          <input id="p-lata" name="lata" class="pole mt-1" type="text" inputmode="numeric" value={D.lata} aria-describedby="p-blad" />
         </div>
         <div>
           <label for="p-osoby" class="etykieta-pola">Uprawnione osoby</label>
-          <input id="p-osoby" name="osoby" class="pole mt-1" type="text" inputmode="numeric" autocomplete="off" value={D.osoby} aria-describedby="p-osoby-opis p-blad" />
+          <input id="p-osoby" name="osoby" class="pole mt-1" type="text" inputmode="numeric" value={D.osoby} aria-describedby="p-osoby-opis p-blad" />
         </div>
       </div>
       <p id="p-osoby-opis" class="meta mt-1">Małżonek i członkowie rodziny z prawem do renty rodzinnej, na przykład dzieci do 16 lat, a uczące się do 25 lat.</p>
       <div class="mt-4">
         <label for="p-ubezpieczenie" class="etykieta-pola">Wypłata z ubezpieczenia na życie od pracodawcy (zł)</label>
-        <input id="p-ubezpieczenie" name="ubezpieczenie" class="pole mt-1 max-w-48" type="text" inputmode="decimal" autocomplete="off" value="0" aria-describedby="p-ubezpieczenie-opis p-blad" />
+        <input id="p-ubezpieczenie" name="ubezpieczenie" class="pole mt-1 max-w-48" type="text" inputmode="decimal" value="0" aria-describedby="p-ubezpieczenie-opis p-blad" />
         <p id="p-ubezpieczenie-opis" class="meta mt-1">Tylko gdy składki opłacał pracodawca; w innym wypadku zostaw 0 (art. 93 § 7).</p>
       </div>
       <p id="p-blad" class="blad-pola mt-3" data-blad="dane" role="alert" hidden></p>

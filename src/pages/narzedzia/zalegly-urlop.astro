@@ -60,11 +60,11 @@ const faq = [
           <div class="mt-1 grid grid-cols-2 items-end gap-3">
             <div>
               <label for={`u-rok${i + 1}`} class="meta">Rok</label>
-              <input id={`u-rok${i + 1}`} name={`rok${i + 1}`} type="text" inputmode="numeric" autocomplete="off" class="pole mt-1" value={D[i]?.rok} aria-describedby="u-blad" />
+              <input id={`u-rok${i + 1}`} name={`rok${i + 1}`} type="text" inputmode="numeric" class="pole mt-1" value={D[i]?.rok} aria-describedby="u-blad" />
             </div>
             <div>
               <label for={`u-dni${i + 1}`} class="meta">Dni niewykorzystane</label>
-              <input id={`u-dni${i + 1}`} name={`dni${i + 1}`} type="text" inputmode="numeric" autocomplete="off" class="pole mt-1" value={D[i]?.dni} aria-describedby="u-blad" />
+              <input id={`u-dni${i + 1}`} name={`dni${i + 1}`} type="text" inputmode="numeric" class="pole mt-1" value={D[i]?.dni} aria-describedby="u-blad" />
             </div>
           </div>
         </fieldset>

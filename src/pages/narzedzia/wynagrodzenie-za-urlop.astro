@@ -39,22 +39,22 @@ const faq = [
       <h2 id="kalkulator-tytul" class="tytul-m">Twoje paski z 3 miesięcy</h2>
       <div class="mt-4">
         <label for="wu-zmienne" class="etykieta-pola">Składniki zmienne z 3 miesięcy przed urlopem, razem (zł)</label>
-        <input id="wu-zmienne" name="zmienne" class="pole mt-1 max-w-48" type="text" inputmode="decimal" autocomplete="off" value="1800" aria-describedby="wu-zmienne-opis wu-blad" />
+        <input id="wu-zmienne" name="zmienne" class="pole mt-1 max-w-48" type="text" inputmode="decimal" value="1800" aria-describedby="wu-zmienne-opis wu-blad" />
         <p id="wu-zmienne-opis" class="meta mt-1">Dodatek nocny, nadgodziny, premie miesięczne. Przy stawce godzinowej także wynagrodzenie zasadnicze.</p>
       </div>
       <div class="mt-4 grid grid-cols-2 gap-4">
         <div>
           <label for="wu-godziny" class="etykieta-pola">Przepracowane godziny w tych miesiącach</label>
-          <input id="wu-godziny" name="godziny" class="pole mt-1" type="text" inputmode="decimal" autocomplete="off" value="480" aria-describedby="wu-blad" />
+          <input id="wu-godziny" name="godziny" class="pole mt-1" type="text" inputmode="decimal" value="480" aria-describedby="wu-blad" />
         </div>
         <div>
           <label for="wu-urlop" class="etykieta-pola">Godziny urlopu według grafiku</label>
-          <input id="wu-urlop" name="urlop" class="pole mt-1" type="text" inputmode="decimal" autocomplete="off" value="40" aria-describedby="wu-blad" />
+          <input id="wu-urlop" name="urlop" class="pole mt-1" type="text" inputmode="decimal" value="40" aria-describedby="wu-blad" />
         </div>
       </div>
       <div class="mt-4">
         <label for="wu-stala" class="etykieta-pola">Stała pensja miesięczna (zł, 0 przy stawce godzinowej)</label>
-        <input id="wu-stala" name="stala" class="pole mt-1 max-w-48" type="text" inputmode="decimal" autocomplete="off" value="6000" aria-describedby="wu-blad" />
+        <input id="wu-stala" name="stala" class="pole mt-1 max-w-48" type="text" inputmode="decimal" value="6000" aria-describedby="wu-blad" />
       </div>
       <p id="wu-blad" class="blad-pola mt-3" data-blad="dane" role="alert" hidden></p>
     </div>

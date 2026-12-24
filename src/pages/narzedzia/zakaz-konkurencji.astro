@@ -39,16 +39,16 @@ const faq = [
       <h2 id="kalkulator-tytul" class="tytul-m">Pensja i zakaz</h2>
       <div class="mt-4">
         <label for="z-pensja" class="etykieta-pola">Przeciętna pensja brutto przed odejściem (zł)</label>
-        <input id="z-pensja" name="pensja" class="pole mt-1 max-w-48" type="text" inputmode="decimal" autocomplete="off" value={D.pensja} aria-describedby="z-blad" />
+        <input id="z-pensja" name="pensja" class="pole mt-1 max-w-48" type="text" inputmode="decimal" value={D.pensja} aria-describedby="z-blad" />
       </div>
       <div class="mt-4 grid grid-cols-2 items-end gap-3">
         <div>
           <label for="z-miesiace" class="etykieta-pola">Zakaz na ile miesięcy</label>
-          <input id="z-miesiace" name="miesiace" class="pole mt-1" type="text" inputmode="numeric" autocomplete="off" value={D.miesiace} aria-describedby="z-blad" />
+          <input id="z-miesiace" name="miesiace" class="pole mt-1" type="text" inputmode="numeric" value={D.miesiace} aria-describedby="z-blad" />
         </div>
         <div>
           <label for="z-procent" class="etykieta-pola">Procent z umowy</label>
-          <input id="z-procent" name="procent" class="pole mt-1" type="text" inputmode="decimal" autocomplete="off" value="25" aria-describedby="z-blad" />
+          <input id="z-procent" name="procent" class="pole mt-1" type="text" inputmode="decimal" value="25" aria-describedby="z-blad" />
         </div>
       </div>
       <p id="z-blad" class="blad-pola mt-3" data-blad="dane" role="alert" hidden></p>

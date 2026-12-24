@@ -46,7 +46,7 @@ const faq = [
       <h2 id="kalkulator-tytul" class="tytul-m">Szkolenie i odejście</h2>
       <div class="mt-4">
         <label for="l-koszt" class="etykieta-pola">Koszt opłacony przez pracodawcę (zł)</label>
-        <input id="l-koszt" name="koszt" class="pole mt-1 max-w-40" type="text" inputmode="decimal" autocomplete="off" value={D.koszt} aria-describedby="l-koszt-opis l-blad" />
+        <input id="l-koszt" name="koszt" class="pole mt-1 max-w-40" type="text" inputmode="decimal" value={D.koszt} aria-describedby="l-koszt-opis l-blad" />
         <p id="l-koszt-opis" class="meta mt-1">Opłaty za naukę, przejazdy, podręczniki, noclegi, bez wynagrodzenia za dni szkolenia.</p>
       </div>
       <div class="mt-4 grid grid-cols-1 items-end gap-3 min-[380px]:grid-cols-2">
@@ -56,7 +56,7 @@ const faq = [
         </div>
         <div>
           <label for="l-miesiecy" class="etykieta-pola">Zobowiązanie (mies.)</label>
-          <input id="l-miesiecy" name="miesiecy" class="pole mt-1" type="text" inputmode="numeric" autocomplete="off" value={D.miesiecy} aria-describedby="l-blad" />
+          <input id="l-miesiecy" name="miesiecy" class="pole mt-1" type="text" inputmode="numeric" value={D.miesiecy} aria-describedby="l-blad" />
         </div>
       </div>
       <div class="mt-4">

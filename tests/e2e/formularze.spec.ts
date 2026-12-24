@@ -6,7 +6,8 @@ import { NARZEDZIA, adresNarzedzia } from '../../src/data/narzedzia';
 //    aria-live i nie jest widoczny przy wartościach domyślnych;
 // 2. błąd wywołany wpisaniem złej wartości: pole ma aria-invalid="true", komunikat nie jest wpisywany ponownie przy
 //    kolejnych zdarzeniach input z tą samą wartością (czytnik ogłasza go raz), a po poprawie znika razem z aria-invalid;
-// 3. po przejściu na inną stronę i powrocie „Wstecz” wynik odpowiada polom, które przeglądarka przywróciła.
+// 3. po przejściu na inną stronę i powrocie „Wstecz” przeglądarka przywraca wszystkie pola, a wynik im odpowiada. Dlatego
+//    pola narzędzi nie mają autocomplete="off": z nim listy wracały do wybranych, a kwoty do domyślnych (DECYZJE.md, 2026-12-24).
 // Wzorzec nie zależy od urządzenia, więc test działa tylko w projekcie „komputer”.
 test.beforeEach(({}, info) => test.skip(info.project.name !== 'komputer', 'wzorzec formularza sprawdzamy raz'));
 
@@ -20,9 +21,19 @@ const tekstWyniku = (page: Page) =>
     return czesci.map((el) => el.innerText).join('\n');
   });
 
+/** Wartości wszystkich pól formularza, które przywraca przeglądarka. */
+const stanPol = (page: Page) =>
+  page.evaluate(() =>
+    [...document.querySelectorAll<HTMLInputElement>('form.kalkulator :is(input, select)')]
+      .filter((e) => e.autocomplete !== 'off')
+      .map((e) => `${e.id || e.name}: ${['checkbox', 'radio'].includes(e.type) ? `${e.value} ${e.checked}` : e.value}`),
+  );
+const stanPola = async (pole: Locator) =>
+  ['checkbox', 'radio'].includes((await pole.getAttribute('type')) ?? '') ? String(await pole.isChecked()) : pole.inputValue();
+
 // Strony, na których żadna prosta zła wartość nie wywołuje komunikatu (brak komunikatów albo błędy tylko w innych
-// trybach), i strony, których pól przeglądarka nie przywraca (autocomplete="off"). Każda inna strona musi przejść pełne
-// sprawdzenie; nowa strona bez niego oblewa test, dopóki nie trafi tu z uzasadnieniem.
+// trybach). Każda inna strona musi przejść pełne sprawdzenie; nowa strona bez niego oblewa test, dopóki nie trafi tu
+// z uzasadnieniem.
 const BEZ_PROSTEGO_BLEDU = new Set([
   'szkolenie-okresowe-bhp', 'waznosc-uprawnien-udt', 'badania-udt', 'wymiar-czasu-pracy', 'dni-wolne-od-pracy',
   'wolne-na-dziecko', 'urlop-okolicznosciowy', 'termin-wyplaty-wynagrodzenia', 'kontrola-grafiku', 'okres-wypowiedzenia',
@@ -30,7 +41,9 @@ const BEZ_PROSTEGO_BLEDU = new Set([
   // Data i godzina są w zwiniętych szczegółach; ich komunikaty sprawdza narzedzie-kalendarz-brygadowy.spec.ts.
   'kalendarz-brygadowy',
 ]);
-const BEZ_PRZYWRACANYCH_POL = new Set(['urlop-w-agencji-pracy', 'wynagrodzenie-za-urlop', 'zakaz-konkurencji', 'odprawa-posmiertna']);
+// Jedyny powód na autocomplete="off": strona sama odtwarza pola. Odsetki pamiętają też dopisane wiersze (history.state),
+// a kalendarz brygadowy trzyma grafik w adresie; wartości przywrócone przez przeglądarkę mieszałyby się z tamtymi.
+const SAME_ODTWARZAJA_POLA = new Set(['odsetki-za-spozniona-wyplate', 'kalendarz-brygadowy']);
 
 const POLA_TEKSTOWE = 'input[type="number"], input[type="text"], input:not([type]), input[type="date"], input[type="time"]';
 
@@ -133,12 +146,12 @@ for (const n of NARZEDZIA) {
   test(`${n.slug}: po powrocie „Wstecz” wynik odpowiada polom`, async ({ page }) => {
     await page.goto(adres);
     await page.waitForTimeout(PRZERWA);
+    if (!SAME_ODTWARZAJA_POLA.has(n.slug)) await expect(page.locator('form.kalkulator [autocomplete="off"]')).toHaveCount(0);
     // Pole, którego zmiana zmienia wynik; pola z autocomplete="off" przeglądarka nie przywraca.
     const kandydaci = await page
       .locator('form.kalkulator :is(select, input:not([type="hidden"]):not([type="button"]):not([type="submit"]):not([type="file"]))')
       .all();
     let sonda: Locator | null = null;
-    let wartosc = '';
     let przed = await tekstWyniku(page);
     for (const k of kandydaci.slice(0, 14)) {
       if (!(await k.isVisible()) || !(await k.isEnabled())) continue;
@@ -152,28 +165,22 @@ for (const n of NARZEDZIA) {
         );
         if (!opcje.length) continue;
         await k.selectOption(opcje[opcje.length - 1]);
-        wartosc = await k.inputValue();
       } else if (typ === 'checkbox') {
         await k.setChecked(!(await k.isChecked()));
-        wartosc = String(await k.isChecked());
       } else if (typ === 'radio') {
         if (await k.isChecked()) continue;
         await k.check();
-        wartosc = 'true';
       } else if (typ === 'date') {
         const v = await k.inputValue();
         const d = v ? new Date(`${v}T12:00:00Z`) : new Date('2026-06-15T12:00:00Z');
         d.setUTCDate(d.getUTCDate() + 45);
         await k.fill(d.toISOString().slice(0, 10));
-        wartosc = await k.inputValue();
       } else if (typ === 'time') {
         const v = await k.inputValue();
         await k.fill(v === '07:30' ? '09:15' : '07:30');
-        wartosc = await k.inputValue();
       } else if (['number', 'text', 'search', 'tel'].includes(typ)) {
         const v = Number((await k.inputValue()).replace(/\s/g, '').replace(',', '.'));
         await k.fill(String(Number.isFinite(v) && v > 0 ? Math.round(v * 2) + 1 : 10));
-        wartosc = await k.inputValue();
       } else continue;
       await page.waitForTimeout(150);
       const po = await tekstWyniku(page);
@@ -183,19 +190,29 @@ for (const n of NARZEDZIA) {
       }
       przed = po;
     }
-    if (!sonda) {
-      expect(BEZ_PRZYWRACANYCH_POL.has(n.slug), 'żadne przywracane pole nie zmienia wyniku').toBe(true);
-      return;
-    }
+    if (!sonda) throw new Error('żadne przywracane pole nie zmienia wyniku');
+    // Wszystkie pola tekstowe i liczbowe mają wrócić, nie tylko pierwsze: człowiek nie może zobaczyć mieszanki swoich
+    // i domyślnych kwot.
+    await sonda.evaluate((el) => el.setAttribute('data-sonda', ''));
+    await page.evaluate(() => {
+      for (const p of document.querySelectorAll<HTMLInputElement>('form.kalkulator :is(input[type="text"], input[type="number"], input:not([type]))')) {
+        if (p.hasAttribute('data-sonda') || p.autocomplete === 'off' || !p.getClientRects().length || p.disabled || p.readOnly) continue;
+        const x = Number(p.value.replace(',', '.'));
+        p.value = String(Number.isFinite(x) && x > 1 ? x - 1 : 1);
+        p.dispatchEvent(new Event('input', { bubbles: true }));
+        p.dispatchEvent(new Event('change', { bubbles: true }));
+      }
+    });
+    const wartosc = await stanPola(sonda);
+    const wpisane = await stanPol(page);
     await page.waitForTimeout(PRZERWA);
     const widziane = await tekstWyniku(page);
     await page.goto('/');
     await page.goBack();
     await page.waitForLoadState('load');
     await page.waitForTimeout(PRZERWA);
-    const typ = (await sonda.getAttribute('type')) ?? '';
-    const przywrocone = ['checkbox', 'radio'].includes(typ) ? String(await sonda.isChecked()) : await sonda.inputValue();
-    expect(przywrocone, 'przeglądarka nie przywróciła pola (test nic nie sprawdza)').toBe(wartosc);
+    expect(await stanPola(sonda), 'przeglądarka nie przywróciła pola (test nic nie sprawdza)').toBe(wartosc);
+    expect(await stanPol(page), 'po powrocie część pól ma inne wartości').toEqual(wpisane);
     const poPowrocie = await tekstWyniku(page);
     expect(poPowrocie, 'wynik po powrocie inny niż przed wyjściem').toBe(widziane);
     // Ponowne liczenie z tymi samymi polami niczego nie zmienia.

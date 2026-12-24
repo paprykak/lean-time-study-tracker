@@ -81,7 +81,7 @@ const faq = [
         </div>
         <div data-dla="powrot" hidden>
           <label for="z-przeniesienie" class="etykieta-pola">Rok przeprowadzki do Polski</label>
-          <input id="z-przeniesienie" name="przeniesienie" class="pole mt-1" type="text" inputmode="numeric" autocomplete="off" value={String(rokTeraz - 1)} aria-describedby="z-blad" />
+          <input id="z-przeniesienie" name="przeniesienie" class="pole mt-1" type="text" inputmode="numeric" value={String(rokTeraz - 1)} aria-describedby="z-blad" />
         </div>
         <div data-dla="powrot" hidden>
           <label for="z-start" class="etykieta-pola">Ulga od roku</label>
@@ -104,12 +104,12 @@ const faq = [
       <div class="mt-4 grid grid-cols-1 gap-4 sm:grid-cols-2">
         <div>
           <label for="z-przychody" class="etykieta-pola">Przychody w okresie ulgi (zł)</label>
-          <input id="z-przychody" name="przychody" class="pole mt-1" type="text" inputmode="decimal" autocomplete="off" value="60000" aria-describedby="z-przychody-opis z-blad" />
+          <input id="z-przychody" name="przychody" class="pole mt-1" type="text" inputmode="decimal" value="60000" aria-describedby="z-przychody-opis z-blad" />
           <p id="z-przychody-opis" class="meta mt-1">Brutto: praca, zlecenie, zasiłek macierzyński, przy 3 ulgach też firma.</p>
         </div>
         <div>
           <label for="z-inne" class="etykieta-pola">Zwolnione z innej ulgi (zł)</label>
-          <input id="z-inne" name="inne" class="pole mt-1" type="text" inputmode="decimal" autocomplete="off" value="" aria-describedby="z-inne-opis z-blad" />
+          <input id="z-inne" name="inne" class="pole mt-1" type="text" inputmode="decimal" value="" aria-describedby="z-inne-opis z-blad" />
           <p id="z-inne-opis" class="meta mt-1">W tym roku, z pozostałych ulg z tej listy.</p>
         </div>
       </div>

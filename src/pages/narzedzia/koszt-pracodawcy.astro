@@ -61,11 +61,11 @@ const faq = [
       </div>
       <div class="mt-4">
         <label for="k-brutto" class="etykieta-pola">Wynagrodzenie brutto w miesiącu (zł)</label>
-        <input id="k-brutto" name="brutto" class="pole mt-1 max-w-48" type="text" inputmode="decimal" autocomplete="off" value="6000" aria-describedby="k-blad" />
+        <input id="k-brutto" name="brutto" class="pole mt-1 max-w-48" type="text" inputmode="decimal" value="6000" aria-describedby="k-blad" />
       </div>
       <div class="mt-4">
         <label for="k-wypadkowa" class="etykieta-pola">Stopa składki wypadkowej (%)</label>
-        <input id="k-wypadkowa" name="wypadkowa" class="pole mt-1 max-w-32" type="text" inputmode="decimal" autocomplete="off" value={liczba(WYPADKOWA_DOMYSLNA)} aria-describedby="k-wyp-opis k-blad" />
+        <input id="k-wypadkowa" name="wypadkowa" class="pole mt-1 max-w-32" type="text" inputmode="decimal" value={liczba(WYPADKOWA_DOMYSLNA)} aria-describedby="k-wyp-opis k-blad" />
         <p id="k-wyp-opis" class="meta mt-1">{liczba(WYPADKOWA_DOMYSLNA)}% przy do 9 ubezpieczonych; większy płatnik ma stopę z zawiadomienia ZUS.</p>
       </div>
       <label class="mt-4 flex items-start gap-3 text-[0.9375rem]">

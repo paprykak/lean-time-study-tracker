@@ -140,11 +140,11 @@ const faq = [
         <div class="mt-3 grid grid-cols-2 items-end gap-3">
           <div>
             <label for="o-pran" class="etykieta-pola">Prań w miesiącu</label>
-            <input id="o-pran" name="pranMies" class="pole mt-1" type="text" inputmode="numeric" autocomplete="off" value={PRAN} aria-describedby="o-blad" />
+            <input id="o-pran" name="pranMies" class="pole mt-1" type="text" inputmode="numeric" value={PRAN} aria-describedby="o-blad" />
           </div>
           <div>
             <label for="o-koszt" class="etykieta-pola">Koszt prania (zł)</label>
-            <input id="o-koszt" name="kosztPrania" class="pole mt-1" type="text" inputmode="decimal" autocomplete="off" value={kwota(KOSZT)} aria-describedby="o-blad" />
+            <input id="o-koszt" name="kosztPrania" class="pole mt-1" type="text" inputmode="decimal" value={kwota(KOSZT)} aria-describedby="o-blad" />
           </div>
         </div>
         <p class="meta mt-1">Twój koszt jednego prania: prąd, woda, środek. Do {MAKS_PRAN} prań, do {MAKS_KOSZT_PRANIA} zł.</p>
@@ -159,11 +159,11 @@ const faq = [
             <div class="mt-1 grid grid-cols-2 items-end gap-3">
               <div>
                 <label for={`o-cena${i + 1}`} class="meta">Cena (zł)</label>
-                <input id={`o-cena${i + 1}`} name={`cena${i + 1}`} class="pole mt-1" type="text" inputmode="decimal" autocomplete="off" value={RZECZY[i] ? kwota(RZECZY[i].cena) : ''} aria-describedby="o-blad" />
+                <input id={`o-cena${i + 1}`} name={`cena${i + 1}`} class="pole mt-1" type="text" inputmode="decimal" value={RZECZY[i] ? kwota(RZECZY[i].cena) : ''} aria-describedby="o-blad" />
               </div>
               <div>
                 <label for={`o-mies${i + 1}`} class="meta">Okres (mies.)</label>
-                <input id={`o-mies${i + 1}`} name={`mies${i + 1}`} class="pole mt-1" type="text" inputmode="numeric" autocomplete="off" value={RZECZY[i]?.miesiace ?? ''} aria-describedby="o-blad" />
+                <input id={`o-mies${i + 1}`} name={`mies${i + 1}`} class="pole mt-1" type="text" inputmode="numeric" value={RZECZY[i]?.miesiace ?? ''} aria-describedby="o-blad" />
               </div>
             </div>
           </fieldset>
