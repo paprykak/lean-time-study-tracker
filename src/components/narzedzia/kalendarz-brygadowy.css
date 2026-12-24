@@ -198,7 +198,7 @@ span.znak[data-z="W"] {
 
 /* Krok 3: miejsca w cyklu */
 /* Najważniejsze pytanie na stronie: zwykłe litery, a nie wersaliki etykiety. */
-.miejsce-tytul {
+.etykieta.miejsce-tytul {
   color: var(--color-tekst);
   font-size: 1.125rem;
   line-height: 1.35;
