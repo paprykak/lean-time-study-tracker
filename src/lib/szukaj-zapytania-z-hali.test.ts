@@ -679,7 +679,7 @@ const ZAPYTANIA: [string, string | null, Zrodlo][] = [
   ['wyjazd na L4', 'co-wolno-na-l4', 't'],
   ['chory może chodzić', 'co-wolno-na-l4', 't'],
   ['chory powinien leżeć', 'co-wolno-na-l4', 't'],
-  ['odwołanie od decyzji ZUS', 'co-wolno-na-l4', 't'],
+  ['odwołanie od decyzji ZUS', 'sprzeciw-od-orzeczenia-zus', 't'],
   ['siłownia na L4', 'co-wolno-na-l4', 't'],
   ['sport na L4', 'co-wolno-na-l4', 't'],
   ['remont na L4', 'co-wolno-na-l4', 't'],

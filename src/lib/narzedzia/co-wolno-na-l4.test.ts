@@ -312,7 +312,7 @@ describe('błędne dane', () => {
 });
 
 describe('wyszukiwarka serwisu: frazy z podpowiedzi Google prowadzą do narzędzia', () => {
-  it.each(['czy na l4 można wychodzić z domu', 'czy na L4 można pracować', 'praca na L4 u innego pracodawcy', 'kontrola ZUS L4', 'wyjazd na L4', 'chory może chodzić', 'chory powinien leżeć', 'odwołanie od decyzji ZUS', 'siłownia na L4', 'sport na L4', 'remont na L4', 'spacer na L4', 'maile na L4', 'maile na zwolnieniu lekarskim', 'praca na zwolnieniu lekarskim'])('„%s” → pierwsze miejsce', async (q) => {
+  it.each(['czy na l4 można wychodzić z domu', 'czy na L4 można pracować', 'praca na L4 u innego pracodawcy', 'kontrola ZUS L4', 'wyjazd na L4', 'chory może chodzić', 'chory powinien leżeć', 'siłownia na L4', 'sport na L4', 'remont na L4', 'spacer na L4', 'maile na L4', 'maile na zwolnieniu lekarskim', 'praca na zwolnieniu lekarskim'])('„%s” → pierwsze miejsce', async (q) => {
     const { przygotuj, szukaj } = await import('../szukaj-narzedzi');
     const { indeksNarzedzi } = await import('../indeks-narzedzi');
     expect(szukaj(przygotuj(indeksNarzedzi()), q, 1)[0]?.wpis.s).toBe('co-wolno-na-l4');

@@ -353,6 +353,7 @@ Patryk: bez oznaczeń, że tekst powstał z użyciem AI, a teksty mają być nap
 - **Scalone i wdrożone:** służba i komisja BHP, odsetki za spóźnioną wypłatę, sprzeciw od orzeczenia ZUS, potrącenia z wypłaty (komornik), nieobecność nieusprawiedliwiona; audyt jakości 6 (fundusz socjalny, L4 wstecz, odmowa nadgodzin, terminy).
 - **Test „nowy rok”** (`tests/e2e/nowy-rok.spec.ts`, z audytu 6) otwiera każde narzędzie z zegarem na 2.01.2027, 1.03.2027 i 2.01.2028 r. Od razu po scaleniu złapał cztery nowe strony: kalkulator potrąceń zostałby po Nowym Roku przy 2026 r., a trzy strony mówiły o minionej dacie w czasie przyszłym.
 - **Imienne zezwolenia na wózki** (§ 18 rozporządzenia, t.j. Dz.U. 2020 poz. 852): wystawione od 2005 do 2014 r. tracą ważność 31.12.2026, od 2015 r. 31.12.2027. Serwis tego nie mówił; dopisane do „Ważność uprawnień UDT” z datą, statusem i tym, co dalej.
+- **Sprostowanie wpisu z 2026-11-15 (runda 10):** II PK 12/11 (SAOS, id 95376, wyrok z 6 lipca 2011 r.) zawiera tezę o stażu wprost: „okres zatrudnienia, od którego zależy okres wypowiedzenia, liczy się do jego upływu, czyli do końca zatrudnienia po wypowiedzeniu, a nie do dnia wypowiedzenia”. Zespół „orzecznictwo” przypisał ją dobrze, a pomylił się orkiestrator, który przeczytał tylko część o odszkodowaniu.
 - **Scalanie rejestrów:** przy konfliktach w `prawo.ts` zasada „zostają obie strony” zdublowała pola tego samego aktu. Po każdym scaleniu szukamy powtórzonych kluczy i pól, zanim uruchomimy testy.
 
 ## 2026-12-24 — Kalendarz brygadowy
@@ -364,4 +365,3 @@ Patryk: bez oznaczeń, że tekst powstał z użyciem AI, a teksty mają być nap
 - **Cykle:** 13 gotowych (4 i 5 brygad po 8 h, 12 h, tygodniami) i dowolny własny. Test własności: każdą zmianę każdego dnia ma dokładnie jedna brygada. Liczby zgodne z niezależnym rachunkiem w Pythonie (60 losowych przykładów), plik .ics z biblioteką `recurring-ical-events` (5 kalendarzy po 373 dni).
 - **Nowa zależność `uqr`** (MIT, bez zależności): kod QR powstaje w przeglądarce, ładuje się dopiero po dotknięciu. `jsqr` tylko w testach.
 - **Krótki adres `/grafik`** (301 w workerze) do powiedzenia i na kartkę; wyróżnienie na stronie głównej.
-
