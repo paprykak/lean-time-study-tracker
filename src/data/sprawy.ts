@@ -79,7 +79,10 @@ export const HASLA: Record<string, string[]> = {
   'powierzchnia-na-pracownika': ['ile osób w pomieszczeniu', 'metry na osobę'],
   'odszkodowanie-za-wypadek-przy-pracy': ['wypadek', 'uszczerbek', 'ZUS', 'wypadek przy pracy', 'szkoda na zdrowiu', 'zgłosić wypadek w pracy'],
   'ile-kg-wolno-dzwigac': ['dźwiganie', 'ciężary', 'podnoszenie', 'normy dźwigania', 'kilogramy'],
-  'waznosc-uprawnien-udt': ['UDT', 'wózek widłowy', 'uprawnienia na wózek', 'suwnica', 'przedłużenie uprawnień'],
+  // Zezwolenie od pracodawcy (2026-12-24): podpowiedzi Google „zezwolenie na wózek widłowy”, „ile kosztuje zezwolenie na wózek
+  // widłowy”, „imienne zezwolenie do obsługi wózka na terenie zakładu pracy”. Bez krótszych haseł „zezwolenie na wózek”
+  // i „imienne zezwolenie”: zabierały samo „zezwolenie” pracy cudzoziemca.
+  'waznosc-uprawnien-udt': ['UDT', 'wózek widłowy', 'uprawnienia na wózek', 'suwnica', 'przedłużenie uprawnień', 'zezwolenie na wózek widłowy', 'zezwolenie na wózek od pracodawcy', 'imienne zezwolenie na wózek'],
   'badania-udt': ['przegląd wózka', 'UDT', 'konserwacja', 'wózek widłowy'],
   'mobbing-i-dyskryminacja': ['nękanie', 'molestowanie', 'równe traktowanie', 'odszkodowanie za mobbing', 'gorsze traktowanie'],
   'sad-pracy-czy-pip': ['inspekcja pracy', 'skarga na pracodawcę', 'zgłoszenie do PIP', 'anonimowa skarga', 'pozew', 'koszty sądowe', 'pozwać pracodawcę', 'gdzie zgłosić pracodawcę', 'skarga PIP'],

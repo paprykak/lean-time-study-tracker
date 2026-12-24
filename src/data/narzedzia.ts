@@ -77,8 +77,8 @@ export const NARZEDZIA: Narzedzie[] = [
     nazwa: 'Ważność uprawnień UDT',
     krotko: 'Do kiedy ważne jest zaświadczenie UDT i do kiedy złożyć wniosek o przedłużenie. Wózki, suwnice, podesty.',
     kategoria: 'uprawnienia',
-    przepisy: ['dozorTechniczny', 'kwalifikacjeUdt', 'zmianaUdt2018', 'przecietneWynagrodzenie2025', 'kodeksPracy', 'kodeksCywilny'],
-    sprawdzono: '2026-11-11',
+    przepisy: ['dozorTechniczny', 'kwalifikacjeUdt', 'zmianaUdt2018', 'wozkiBhp', 'zmianaWozkow2019', 'wozkiBhp2002', 'przecietneWynagrodzenie2025', 'kodeksPracy', 'kodeksCywilny'],
+    sprawdzono: '2026-12-24',
   },
   {
     slug: 'badania-udt',
