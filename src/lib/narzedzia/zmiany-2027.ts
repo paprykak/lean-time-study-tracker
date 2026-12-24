@@ -14,7 +14,8 @@
 // - kierowcy cystern: M.P. 2026 poz. 1251, do 16 stycznia 2027 r.;
 // - Krajowa Ewidencja Układów Zbiorowych Pracy: M.P. 2026 poz. 1236 (1 lutego 2027 r.), art. 32 ust. 2 i art. 52 ust. 2
 //   ustawy z 5 listopada 2025 r. (Dz.U. 2025 poz. 1661); tekst układu od pracodawcy: art. 18 ust. 1 pkt 2;
-// - karta pobytu z art. 42c ustawy o pomocy obywatelom Ukrainy: wniosek do 4 marca 2027 r. (art. 42x);
+// - karta pobytu z art. 42c ustawy o pomocy obywatelom Ukrainy: wniosek złożony do 4 marca 2027 r. daje legalny pobyt do
+//   decyzji (art. 42x); nie jest to koniec składania wniosków (komunikat Urzędu do Spraw Cudzoziemców z 17 grudnia 2026 r.);
 // - renta wdowia: 25% zamiast 15% od 1 stycznia 2027 r. (art. 13 ustawy z 26 lipca 2024 r., Dz.U. 2024 poz. 1243; art. 95a
 //   ustawy o emeryturach i rentach z FUS);
 // - PPK: co 4 lata od 1 kwietnia wpłaty wracają mimo rezygnacji (art. 23 ust. 5–9 ustawy o PPK). Ustawa nie podaje roku:
@@ -180,16 +181,16 @@ export const ZMIANY: Zmiana[] = [
     link: { slug: 'kalkulator-ppk', tekst: 'Policz, ile zabiera i daje PPK' },
   },
   {
-    // „od” nie pokazujemy: liczy się tylko termin na wniosek.
+    // „od” nie pokazujemy: liczy się tylko ostatni dzień wniosku z ochroną legalności pobytu.
     id: 'karta-ukr',
     od: '2026-03-05',
     do: '2027-03-04',
     termin: true,
-    coDo: 'ostatni dzień na wniosek o kartę pobytu',
+    coDo: 'ostatni dzień na wniosek o kartę pobytu, który daje legalny pobyt do decyzji',
     sytuacje: ['ukraina'],
-    tytul: 'Wniosek o kartę pobytu dla osób ze statusem UKR',
-    opis: 'Wniosek składasz tylko przez internet. Złożony do 4 marca 2027 r. daje legalny pobyt do odbioru karty albo ostatecznej decyzji. Warunki: status UKR 4 czerwca 2025 r. i w dniu wniosku oraz bez przerwy przez co najmniej 365 dni. Karta to pobyt czasowy na 3 lata i praca bez zezwolenia.',
-    przepis: 'art. 42c, 42f ust. 1, 42p, 42r, 42v i 42x ustawy o pomocy obywatelom Ukrainy',
+    tytul: 'Karta pobytu dla osób ze statusem UKR',
+    opis: 'Wniosek złożony przez internet do 4 marca 2027 r. daje legalny pobyt do odbioru karty albo ostatecznej decyzji. Później też można go złożyć, ale bez tej ochrony. Warunki: status UKR 4 czerwca 2025 r. i w dniu wniosku oraz bez przerwy przez co najmniej 365 dni. Karta to pobyt czasowy na 3 lata i praca bez zezwolenia.',
+    przepis: 'art. 42c, 42f ust. 1, 42p, 42r, 42v i 42x ustawy o pomocy obywatelom Ukrainy; komunikat Urzędu do Spraw Cudzoziemców z 17 grudnia 2026 r.',
     link: { slug: 'praca-cudzoziemca', tekst: 'Sprawdź podstawę pracy' },
   },
   {

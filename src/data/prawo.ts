@@ -573,8 +573,15 @@ export const AKTY = {
   pomocUkrainie: {
     nazwa: 'Ustawa o pomocy obywatelom Ukrainy w związku z konfliktem zbrojnym na terytorium tego państwa',
     publikator: 'Dz.U. 2026 poz. 1293',
-    uwaga: 'tekst jednolity, stan prawny na 8 września 2026 r.; art. 42c–42x: karta pobytu dla byłych beneficjentów ochrony czasowej, wniosek do 4 marca 2027 r.; zmiana Dz.U. 2026 poz. 1604 dotyczy tylko gwarancji (art. 21a–21f)',
+    uwaga: 'tekst jednolity, stan prawny na 8 września 2026 r.; art. 42c–42x: karta pobytu dla byłych beneficjentów ochrony czasowej; wniosek złożony do 4 marca 2027 r. daje legalny pobyt do decyzji (art. 42x), później też można go złożyć (komunikat UdSC z 17 grudnia 2026 r.); zmiana Dz.U. 2026 poz. 1604 dotyczy tylko gwarancji (art. 21a–21f)',
     adres: eli(2026, 1293),
+    sprawdzono: '2026-12-24',
+  },
+  komunikatCukr2026: {
+    nazwa: 'Komunikat Urzędu do Spraw Cudzoziemców: karta pobytu CUKR, składanie wniosków również po 4 marca 2027 r.',
+    publikator: 'UdSC, 17 grudnia 2026 r.',
+    uwaga: 'objaśnienie urzędowe do art. 42x; wskazuje też decyzję wykonawczą Rady (UE) 2026/1912: ochrona czasowa do 4 marca 2028 r.',
+    adres: 'https://mos.cudzoziemcy.gov.pl/artyku-y/cukr_termin-4-marca-2027/',
     sprawdzono: '2026-12-24',
   },
   oswiadczeniaPanstwa: {

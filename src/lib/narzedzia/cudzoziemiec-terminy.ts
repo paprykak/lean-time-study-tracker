@@ -9,8 +9,8 @@
 //   ważności; art. 20 ust. 1), wniosek o kolejne zezwolenie w okresie ważności (art. 21 ust. 1);
 // - ochrona czasowa i obywatele Ukrainy z art. 41 ustawy o wygaszeniu (Dz.U. 2026 poz. 203): powiadomienie PUP w 7 dni od
 //   rozpoczęcia pracy i w 7 dni od zmiany umowy, stanowiska, wymiaru albo stawki (art. 5a ust. 1 i 5, od 5 marca 2026 r.);
-//   wniosek o kartę pobytu z art. 42c do 4 marca 2027 r. (art. 42x ustawy o pomocy obywatelom Ukrainy, t.j. Dz.U. 2026
-//   poz. 1293); okres z art. 41 to 3 lata od 5 marca 2026 r.;
+//   wniosek o kartę pobytu z art. 42c złożony do 4 marca 2027 r. daje legalny pobyt do decyzji (art. 42x ustawy o pomocy
+//   obywatelom Ukrainy, t.j. Dz.U. 2026 poz. 1293), ale można go złożyć też później (komunikat UdSC z 17 grudnia 2026 r.); okres z art. 41 to 3 lata od 5 marca 2026 r.;
 // - kopie dokumentu pobytowego i dane: przez okres pracy i 2 lata od końca roku, w którym umowa ustała (art. 4 ust. 4 i 6).
 //
 // Interpretacje (przepisy tego nie przesądzają; wybieramy datę najwcześniejszą):
@@ -210,7 +210,7 @@ export function terminyOchrony(d: DaneOchrony, dzis = dzisWPolsce()): Termin[] {
     lista.push({ klucz: 'pup-zmiana', nazwa: 'Ponowne powiadomienie urzędu pracy po zmianie', ...wDniach(d.zmiana, 7), podstawa: `art. 5a ust. 5 ${U}` });
   }
   const karta: Termin[] = [
-    { klucz: 'karta', nazwa: 'Wniosek o kartę pobytu CUKR, który zapewnia legalny pobyt do decyzji', data: KARTA_UKR_WNIOSEK_DO, podstawa: 'art. 42c i 42x ustawy o pomocy obywatelom Ukrainy', uwaga: 'Dla osób ze statusem UKR 4 czerwca 2025 r., w dniu wniosku i nieprzerwanie co najmniej 365 dni (art. 42c).' },
+    { klucz: 'karta', nazwa: 'Wniosek o kartę pobytu CUKR, który zapewnia legalny pobyt do decyzji', data: KARTA_UKR_WNIOSEK_DO, podstawa: 'art. 42c i 42x ustawy o pomocy obywatelom Ukrainy', uwaga: 'Dla osób ze statusem UKR 4 czerwca 2025 r., w dniu wniosku i nieprzerwanie co najmniej 365 dni (art. 42c). Później też można złożyć wniosek, ale bez tej ochrony pobytu.' },
   ];
   if (dzis <= KARTA_UKR_WNIOSEK_DO) lista.push(...karta);
   lista.push(

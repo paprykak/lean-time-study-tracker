@@ -96,15 +96,15 @@ describe('zmiany 2027: wybór i daty', () => {
   });
 
   it('podsumowanie: koniec terminu i zmiany czasowej też jest najbliższą datą', () => {
-    expect(opisZmian(['ukraina'], '2026-12-24')).toMatchObject({ liczba: '1 zmiana', najblizsza: 'Najbliższa data: 4 marca 2027 r. (za 70 dni), ostatni dzień na wniosek o kartę pobytu.' });
-    expect(opisZmian(['ukraina'], '2027-03-04').najblizsza).toBe('Najbliższa data: 4 marca 2027 r. (dziś), ostatni dzień na wniosek o kartę pobytu.');
+    expect(opisZmian(['ukraina'], '2026-12-24')).toMatchObject({ liczba: '1 zmiana', najblizsza: 'Najbliższa data: 4 marca 2027 r. (za 70 dni), ostatni dzień na wniosek o kartę pobytu, który daje legalny pobyt do decyzji.' });
+    expect(opisZmian(['ukraina'], '2027-03-04').najblizsza).toBe('Najbliższa data: 4 marca 2027 r. (dziś), ostatni dzień na wniosek o kartę pobytu, który daje legalny pobyt do decyzji.');
     expect(opisZmian(['ukraina'], '2027-03-05')).toMatchObject({ liczba: '0 zmian', najblizsza: 'Terminy z tej listy już minęły.' });
     expect(opisZmian(['kierowca'], '2026-12-24').najblizsza).toBe('Najbliższa data: 16 stycznia 2027 r. (za 23 dni), koniec dłuższej jazdy cystern z paliwem.');
     expect(opisZmian(['kierowca'], '2027-01-16').najblizsza).toBe('Najbliższa data: 16 stycznia 2027 r. (dziś), koniec dłuższej jazdy cystern z paliwem.');
     expect(opisZmian(['kierowca'], '2027-01-17')).toMatchObject({ liczba: '0 zmian', ids: ['cysterny'] });
     // Cała lista: po 1 lutego zostaje termin wniosku o kartę, a cysterny nie wchodzą do liczby.
     expect(opisZmian([], '2027-01-12').najblizsza).toContain('16 stycznia 2027 r. (za 4 dni)');
-    expect(opisZmian([], '2027-02-02')).toMatchObject({ liczba: '14 zmian', najblizsza: 'Najbliższa data: 4 marca 2027 r. (za 30 dni), ostatni dzień na wniosek o kartę pobytu.' });
+    expect(opisZmian([], '2027-02-02')).toMatchObject({ liczba: '14 zmian', najblizsza: 'Najbliższa data: 4 marca 2027 r. (za 30 dni), ostatni dzień na wniosek o kartę pobytu, który daje legalny pobyt do decyzji.' });
     expect(opisZmian([], '2027-03-05').najblizsza).toBe('Najbliższa data: 1 kwietnia 2027 r. (za 27 dni).');
     expect(opisZmian([], '2027-06-01')).toMatchObject({ liczba: '13 zmian', najblizsza: 'Wszystkie zmiany z tej listy już obowiązują.' });
   });

@@ -173,10 +173,10 @@ Od góry według pilności. Każdy punkt to jedna czynność.
   - ~~do 2026-12-31: ustawa okołobudżetowa na 2027 r. (podstawa odpisu ZFŚS) i skala PIT na 2027 r.~~ zrobione 2026-12-24: Dz.U. 2026 poz. 1747 bez przepisu o odpisie ZFŚS, skala PIT bez zmian;
   - 2027-01-02: przebudowa i wdrożenie serwisu (teksty liczone z daty budowania, np. rok i limit w kalkulatorze odprawy); przejrzeć „zmiany w prawie pracy 2027” (nowe akty z ostatnich dni grudnia: `npm run akty`), dopisać ustawę budżetową, gdy będzie w Dzienniku Ustaw;
   - 2027-01-01: w „co wolno na L4” teksty o art. 17 ust. 1d–1e ustawy zasiłkowej z czasu przyszłego na teraźniejszy (przepisy w mocy od tego dnia);
-  - 2027-02-01: czy Rada UE przedłużyła ochronę czasową obywateli Ukrainy po 4.03.2027 r. (praca cudzoziemca, zgłoszenie);
+  - ~~2027-02-01: czy Rada UE przedłużyła ochronę czasową obywateli Ukrainy po 4.03.2027 r.~~ zrobione 2026-12-24: do 4.03.2028 r. (decyzja 2026/1912, komunikat UdSC z 17.12.2026); następne sprawdzenie 2028-01;
   - 2027-02-10 do 02-25: GUS przeciętne wynagrodzenie za 2026 r. (opłata UDT, świadczenie urlopowe), ZUS kwoty od 1.03.2027 r. (dorabianie, świadczenie przedemerytalne, maksymalne zmniejszenia), najniższa renta (ulga na dzieci);
   - 2027-02-20: obwieszczenie Prezesa GUS o przeciętnym wynagrodzeniu za 2026 r. i drugie półrocze 2026 r. (art. 5 ust. 7 ustawy o ZFŚS) do `PODSTAWA_ODPISU` w `swiadczenie-urlopowe.ts` (świadczenie urlopowe i fundusz socjalny), przebudować; ustawa okołobudżetowa na 2027 r. (Dz.U. 2026 poz. 1747) nie ma przepisu o podstawie odpisu.
-  - 2027-03-05: po terminie wniosku o kartę CUKR usunąć pozycję i teksty w czasie przyszłym;
+  - 2027-03-05: po 4 marca przejrzeć teksty o karcie CUKR (wniosek dalej możliwy, ale bez ochrony z art. 42x);
   - 2027-09-15: płaca minimalna na 2028 r. (mobbing, SEP, niepełny miesiąc, dodatek wyrównawczy).
 - [ ] **Dwa odczytania czy jedna wartość:** przy spornych przepisach (np. urlop bezpłatny, praca w sobotę, odpracowanie wyjścia) strona pokazuje główny wariant ostrożny i drugie odczytanie. Zostawiamy tak, czy wolisz jedną wartość?
 - [ ] **Logo: podtytuł „PRODUKCJA · MAGAZYN · DANE”** nie pasuje do serwisu narzędzi. Propozycja: „PRAWO PRACY · BHP · UDT” albo samo „RYTM HALI”; zmiana w `marka/logo` (`npm run logo`) po Twojej decyzji.
