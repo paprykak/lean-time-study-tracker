@@ -1,7 +1,9 @@
 # Pakiet „sprzeciw-zus”: raport (2026-12-24)
 
 Gałąź `fabryka/sprzeciw-zus`. Jedno nowe narzędzie: `/narzedzia/sprzeciw-od-orzeczenia-zus` (nazwa „Sprzeciw i odwołanie od ZUS”,
-kategoria „wynagrodzenie”). @@WYNIK@@
+kategoria „wynagrodzenie”). Pełny check po scaleniu gałęzi orkiestratora (ea61065):
+`BEZ_WEBKIT=1 npm run check` EXIT 0: 2750 testów jednostkowych, E2E 2527 zaliczonych, 361 pominiętych z założenia, 0 „failed” (9,5 min),
+Lighthouse i axe zaliczone, kontrola SEO 152 stron (build testowy) i 141 (produkcja) bez błędów. JS strony 17,6 KB (limit 30 KB).
 
 ## Co powstało
 - Formularz: pismo (pierwsze orzeczenie, orzeczenie komisji albo drugie, decyzja, zaświadczenie po kontroli L4), sprawa (renta,
