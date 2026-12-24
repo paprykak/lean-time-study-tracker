@@ -170,9 +170,16 @@ export const AKTY = {
   ppk: {
     nazwa: 'Ustawa o pracowniczych planach kapitałowych',
     publikator: 'Dz.U. 2026 poz. 192',
-    uwaga: 'tekst jednolity; zmiana Dz.U. 2026 poz. 989 dotyczy art. 8; art. 26–27 (wpłaty), 31–32 (dopłaty państwa), 97, 99 i 105 (wypłata i zwrot)',
+    uwaga: 'tekst jednolity; zmiana Dz.U. 2026 poz. 989 dotyczy art. 8; art. 23 (rezygnacja i ponowne wpłaty co 4 lata), art. 26–27 (wpłaty), 31–32 (dopłaty państwa), 97, 99 i 105 (wypłata i zwrot)',
     adres: eli(2026, 192),
-    sprawdzono: '2026-11-12',
+    sprawdzono: '2026-12-24',
+  },
+  rentaWdowia2024: {
+    nazwa: 'Ustawa z 26 lipca 2024 r. o zmianie ustawy o emeryturach i rentach z Funduszu Ubezpieczeń Społecznych oraz niektórych innych ustaw (renta wdowia)',
+    publikator: 'Dz.U. 2024 poz. 1243',
+    uwaga: 'art. 13: 15% drugiego świadczenia do 31 grudnia 2026 r., 25% od 1 stycznia 2027 r.',
+    adres: eli(2024, 1243),
+    sprawdzono: '2026-12-24',
   },
   swiadczeniaRodzinne: {
     nazwa: 'Ustawa o świadczeniach rodzinnych',

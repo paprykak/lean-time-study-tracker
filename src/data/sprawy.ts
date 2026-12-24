@@ -31,7 +31,7 @@ export const HASLA: Record<string, string[]> = {
   'przedawnienie-wynagrodzenia': ['zaległa wypłata', 'niezapłacone nadgodziny', 'pozew', 'pozwać o wypłatę'],
   'wynagrodzenie-za-przestoj': ['postój', 'brak pracy', 'awaria', 'stoi linia', 'przestój'],
   'koszt-pracodawcy': ['brutto brutto', 'ZUS pracodawcy', 'całkowity koszt'],
-  'kalkulator-ppk': ['oszczędzanie', 'wpłaty PPK'],
+  'kalkulator-ppk': ['oszczędzanie', 'wpłaty PPK', 'rezygnacja z PPK', 'autozapis PPK'],
   'delegacja-krajowa': ['wyjazd służbowy', 'podróż służbowa', 'dieta'],
   'delegacja-zagraniczna': ['wyjazd za granicę', 'podróż służbowa', 'dieta zagraniczna'],
   'zasilek-macierzynski': ['ciąża', 'macierzyński', 'rodzicielski', 'urodzenie dziecka'],
@@ -151,7 +151,7 @@ export const HASLA: Record<string, string[]> = {
   // „czy nadgodziny są obowiązkowe”, „odmowa nadgodzin dziecko do lat 8”, „nadgodziny ile maksymalnie”.
   'odmowa-nadgodzin': ['odmowa nadgodzin', 'czy muszę zostać po godzinach', 'zostać po godzinach', 'każą zostać dłużej', 'czy nadgodziny są obowiązkowe', 'zmuszanie do nadgodzin', 'nadgodziny w ciąży', 'nadgodziny dziecko do lat 8', 'nadgodziny bez zgody', 'limit nadgodzin', 'nadgodziny ile maksymalnie', '150 godzin nadliczbowych'],
   // Podpowiedzi Google (pl) z 2026-12-24: „zmiany w prawie pracy 2027”, „nowe prawo pracy 2027”, „zmiany dla pracowników 2027”, „zmiany w l4 2027”.
-  'zmiany-w-prawie-pracy-2027': ['zmiany w prawie pracy', 'nowe prawo pracy', 'nowe przepisy', 'zmiany dla pracowników', 'zmiany w L4', 'co się zmienia od stycznia'],
+  'zmiany-w-prawie-pracy-2027': ['zmiany w prawie pracy', 'nowe prawo pracy', 'nowe przepisy', 'zmiany dla pracowników', 'zmiany w L4', 'co się zmienia od stycznia', 'renta wdowia'],
 };
 
 /**
