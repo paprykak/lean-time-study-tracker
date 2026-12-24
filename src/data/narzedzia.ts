@@ -157,7 +157,7 @@ export const NARZEDZIA: Narzedzie[] = [
     nazwa: 'Kalkulator urlopu wypoczynkowego',
     krotko: 'Ile dni urlopu: 20 czy 26, ze szkołą i stażem z umów zlecenia od 2026 r., na niepełny etat i część roku.',
     kategoria: 'urlopy',
-    przepisy: ['kodeksPracy', 'zmianaStazu2025'],
+    przepisy: ['kodeksPracy', 'zmianaStazu2025', 'urlopowe'],
     sprawdzono: '2026-11-11',
   },
   {
@@ -958,6 +958,14 @@ export const NARZEDZIA: Narzedzie[] = [
     krotko: 'Co się zmienia od stycznia 2027 r. dla Ciebie: płaca minimalna, L4, ZUS, upał, PIT. Lista z datami.',
     kategoria: 'umowa',
     przepisy: ['placa2027', 'zmianaKontroliZwolnien2026', 'zasilkowa', 'systemUbezpieczen', 'zmianaKpcZus2026', 'temperatura2026', 'zmianaPitInternet2026', 'ukladyZbiorowe', 'ewidencjaUkladow', 'pomocUkrainie', 'komunikatCukr2026', 'odstepstwaCysterny2026', 'kodeksPracy', 'pit', 'zwolnieniaGrupowe', 'minimalneWynagrodzenie', 'okolobudzetowa2027', 'limitSkladek2027', 'emerytury', 'rentaWdowia2024', 'ppk'],
+    sprawdzono: '2026-12-24',
+  },
+  {
+    slug: 'sluzba-i-komisja-bhp',
+    nazwa: 'Służba BHP i komisja BHP',
+    krotko: 'Od ilu pracowników firma musi mieć służbę BHP i komisję BHP, kto to robi w małej firmie i do kogo iść.',
+    kategoria: 'bhp',
+    przepisy: ['kodeksPracy', 'sluzbaBhp', 'szkoleniaBhp', 'wypadkowaStopy', 'pracaTymczasowa', 'spolecznaInspekcja'],
     sprawdzono: '2026-12-24',
   },
   {

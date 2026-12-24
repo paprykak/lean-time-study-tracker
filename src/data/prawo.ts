@@ -212,7 +212,7 @@ export const AKTY = {
   urlopowe: {
     nazwa: 'Rozporządzenie w sprawie szczegółowych zasad udzielania urlopu wypoczynkowego, ustalania i wypłacania wynagrodzenia za czas urlopu oraz ekwiwalentu pieniężnego za urlop',
     publikator: 'Dz.U. 1997 nr 2 poz. 14',
-    uwaga: 'zmiany: Dz.U. 2002 poz. 1810, 2003 poz. 2290, 2006 poz. 1591, 2009 poz. 1353 (bez tekstu jednolitego); § 6 i § 14–19',
+    uwaga: 'zmiany: Dz.U. 2002 poz. 1810, 2003 poz. 2290, 2006 poz. 1591, 2009 poz. 1353 (bez tekstu jednolitego); § 5 (uzgodnienie przesuniętego terminu), § 6 i § 14–19',
     adres: eli(1997, 14),
     sprawdzono: '2026-11-11',
   },
@@ -955,6 +955,20 @@ export const AKTY = {
     publikator: 'Dz.U. 2026 poz. 854',
     uwaga: 'tekst jednolity (stan prawny na 17 czerwca 2026 r.); art. 55 ust. 1–2 i 4, art. 55a ust. 6, 7 i 9, art. 58 ust. 1 i 5, art. 62 ust. 1: zaświadczenie elektroniczne, wydruk, formularz papierowy, udostępnienie płatnikowi; zmiany Dz.U. 2026 poz. 26, 441, 1123 i 1752 tych przepisów nie dotyczą',
     adres: eli(2026, 854),
+    sprawdzono: '2026-12-24',
+  },
+  sluzbaBhp: {
+    nazwa: 'Rozporządzenie Rady Ministrów w sprawie służby bezpieczeństwa i higieny pracy',
+    publikator: 'Dz.U. 1997 nr 109 poz. 704',
+    uwaga: 'zmiany: Dz.U. 2004 nr 246 poz. 2468 i Dz.U. 2005 nr 117 poz. 986 (bez tekstu jednolitego); § 1 (liczebność i podległość), § 2 (zadania), § 3–3a (uprawnienia), § 4 (kwalifikacje)',
+    adres: eli(1997, 704),
+    sprawdzono: '2026-12-24',
+  },
+  spolecznaInspekcja: {
+    nazwa: 'Ustawa o społecznej inspekcji pracy',
+    publikator: 'Dz.U. 2015 poz. 567',
+    uwaga: 'tekst jednolity; art. 4, 6, 9 i 11: uprawnienia, wybór, uwagi i zalecenia społecznego inspektora pracy; wyrok Trybunału Konstytucyjnego Dz.U. 2018 poz. 830 tych przepisów nie uchylił',
+    adres: eli(2015, 567),
     sprawdzono: '2026-12-24',
   },
 } as const satisfies Record<string, Akt>;

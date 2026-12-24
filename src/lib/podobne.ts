@@ -36,7 +36,9 @@ const POMIJANE = new Set(['w', 'i', 'na', 'do', 'za', 'od', 'z', 'po', 'ile', 'p
   // konkurencji, praca przy monitorze ≁ monitoring (pomijamy samo słowo „monitoring”, „monitor” zostaje), okres próbny ≁ okres zasiłkowy, wyjazd służbowy ≁ wyjazd na L4,
   // pracownik niepełnosprawny ≁ niepełny miesiąc (pomijamy samo „niepełny”).
   'pracod', 'pracow', 'kontro', 'wolno', 'swiadc', 'odszko', 'monitoring', 'okres', 'sluzbo', 'stanow', 'wyjazd', 'pozew', 'koszty',
-  'zmiana', 'kiedy', 'pierws', 'dostan', 'trzeci', 'osobe', 'brak', 'przy', 'niepelny']);
+  'zmiana', 'kiedy', 'pierws', 'dostan', 'trzeci', 'osobe', 'brak', 'przy', 'niepelny',
+  // „Odmówić urlopu” to hasło kilku urlopów: „odmówić” jest ogólne, a „urlopu” to drugi raz to samo słowo co „urlop”.
+  'odmowi', 'urlopu']);
 
 const slowa = (tekst: string) =>
   new Set(
